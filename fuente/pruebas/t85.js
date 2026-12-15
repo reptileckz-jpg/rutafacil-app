@@ -13,7 +13,7 @@ r=await ev(()=>({ch:S.cli.filter(c=>/^Adm /.test(c.n)).every(c=>+c.chofer===DANU
 r=await ev(()=>{S.admRep85='';render();return {rutas:chs81().map(c=>c.n),ped:pedChoferes().map(c=>c.n),sw:!!document.querySelector('[data-x="adm85"]'),ruta:chNuevo(2).stops.length,ar:arTiene()}});
 ok(!r.rutas.some(n=>/Ricardo/.test(n))&&!r.ped.some(n=>/Ricardo/.test(n))&&r.sw&&r.ruta===0&&!r.ar,'64 · sin prender "¿Repartes hoy?": no sales en Rutas ni en pedidos, ni se te arma ruta',r);
 // 64 · prendido: sale en Rutas con ruta vacía; se pasa clientes; "Mi ruta de hoy"
-r=await ev(()=>{document.querySelector('[data-act="adm85"]').click();var a=chs81().map(c=>c.n);S.rt81={dia:'hoy',sel:{}};var c=S.cli.find(x=>/^Adm 0/.test(x.n));S.rt81.sel[c.id+'|'+DANU]=1;S.rt81.dest84=2;aplica83(2);S.rt81=null;render();return {a,on:admRep85(),mio:lista81(2,iso(TODAY)).L.length,ar:arTiene()}});
+r=await ev(()=>{/* 47: el botón ahora es "Salir a repartir" (pasos); prenderlo = lo mismo que hace al guardar */S.admRep85=iso(TODAY);render();var a=chs81().map(c=>c.n);S.rt81={dia:'hoy',sel:{}};var c=S.cli.find(x=>/^Adm 0/.test(x.n));S.rt81.sel[c.id+'|'+DANU]=1;S.rt81.dest84=2;aplica83(2);S.rt81=null;render();return {a,on:admRep85(),mio:lista81(2,iso(TODAY)).L.length,ar:arTiene()}});
 ok(r.on&&r.a.some(n=>/Ricardo/.test(n))&&r.mio===1&&r.ar,'64 · "Sí, hoy reparto": sales en Rutas, te pasas un cliente y aparece "Mi ruta de hoy"',r);
 r=await ev(()=>{document.querySelector('[data-act="adm85"]').click();return {on:admRep85(),sel:S.rt81?Object.keys(S.rt81.sel).length:0}});ok(r.on&&r.sel===1,'64 · para apagarlo con clientes te pide pasarlos primero (los deja marcados en Rutas)',r);
 // 65 · sin días: al pasarlo se preguntan sus días

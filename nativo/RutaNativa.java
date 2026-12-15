@@ -88,6 +88,12 @@ public class RutaNativa extends Plugin {
         final String titulo = call.getString("title", "Entrar con tu huella");
         final String sub = call.getString("subtitle", "");
         final String no = call.getString("negativeButtonText", "Usar mi PIN");
+        /* 46 · sin huella guardada no se abre el aviso del sistema (en algunos celulares nunca contestaba y trababa la app) */
+        int disp = BiometricManager.from(getContext()).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK);
+        if (disp != BiometricManager.BIOMETRIC_SUCCESS) {
+            call.reject("Este celular no tiene huella configurada", "sin_huella");
+            return;
+        }
         getActivity().runOnUiThread(() -> {
             try {
                 FragmentActivity act = (FragmentActivity) getActivity();

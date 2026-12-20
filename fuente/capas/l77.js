@@ -41,9 +41,10 @@ function vwVivo77(){try{if(!S.vw||!S.vws)return;if(S.vws.indexOf(S.vw)>-1)return
 /* la carga de la nube: si algo se rompe, se salta y deja entrar */
 /* nbPrimera: pasó a tema-nube.js */
 /* nbAplica: pasó a tema-fresco2.js */
-/* si la carga se queda más de 25 segundos en "Cargando…", ofrece salir */
+/* si la carga se queda más de 40 segundos en el MISMO paso, ofrece salir (48 · 20 dic: el tiempo se cuenta desde que empieza cada paso;
+   antes contaba desde que abrió la app y, si tardaba en escribir su usuario y contraseña, al entrar salía el error de una vez) */
 (function(){var t0=Date.now();var iv=setInterval(function(){try{if(typeof NB==='undefined'||!NB.on){if(Date.now()-t0>120000)clearInterval(iv);return}if(NB.est==='listo'){clearInterval(iv);return}
- if((NB.est==='cargando'||NB.est==='conectando'||NB.est==='perfil'||NB.est==='auth')&&Date.now()-(NB._t77||(NB._t77=Date.now()))>40000){clearInterval(iv);falloPantalla77(falloAnota77(new Error('La carga de la nube tardó más de 40 segundos ('+NB.est+')'),'al cargar'))}}catch(x){}},1000)})();
+ if((NB.est==='cargando'||NB.est==='conectando'||NB.est==='perfil'||NB.est==='auth')&&(NB._e77!==NB.est&&(NB._e77=NB.est,NB._t77=Date.now()),Date.now()-NB._t77>40000)){clearInterval(iv);falloPantalla77(falloAnota77(new Error('La carga de la nube tardó más de 40 segundos ('+NB.est+')'),'al cargar'))}}catch(x){}},1000)})();
 /* errores en los botones: se anotan (sin tumbar la app) */
 window.addEventListener('error',function(ev){try{if(ev&&ev.error)falloAnota77(ev.error,'en un botón')}catch(x){}});
 /* después de "Volver a bajar los datos de la nube" */

@@ -49,10 +49,14 @@ Instala, en este orden:
    ```
    cd %USERPROFILE%
    git clone https://github.com/reptileckz-jpg/rutafacil-app.git
-   cd rutafacil-app\herramientas\celulares
+   cd rutafacil-app
+   git checkout ccr-9313fe8c-6vvl6f
+   cd herramientas\celulares
    npm install
    npx playwright install chromium
    ```
+
+   (El `git checkout` es mientras esto no esté publicado en `main`; después ya no hace falta.)
 
 ## Parte 4 · Preparar los 2 celulares
 

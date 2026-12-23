@@ -4,7 +4,7 @@ const {chromium}=require('playwright');let nOK=0,nF=0;const ok=(c,m,x)=>{c?nOK++
 const PNG='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 (async()=>{const b=await chromium.launch();const errs=[];
 const p=await (await b.newContext({viewport:{width:412,height:820},hasTouch:true})).newPage();p.on('pageerror',e=>errs.push(e.message));
-await p.addInitScript(()=>{window.__pnTest=1;window.__hora93=9});await p.goto('file:///mnt/user-data/outputs/prototipo-platanos.html');await p.waitForTimeout(1200);const ev=(f,a)=>p.evaluate(f,a);let r;
+await p.addInitScript(()=>{window.__pnTest=1;window.__vac62No=1;window.__hora93=9});await p.goto('file:///mnt/user-data/outputs/prototipo-platanos.html');await p.waitForTimeout(1200);const ev=(f,a)=>p.evaluate(f,a);let r;
 await ev(()=>{var bv=document.getElementById('bienv');if(bv)bv.remove();S.role='rep';S.chofHoy=1;S.pinOk[pinKey()]=true;S.pinOk['c:1']=true;S.salida.ok=true;S.salida.f7=iso(TODAY);S.rutaDia80=iso(TODAY);S.cierre.sent=false;S.tutVisto={rep:true,admin:true};S.inv.reparto=Math.max(S.inv.reparto,20);
  var c=cl(S.stops[0].c);S.cur=0;S.tab.rep='entrega';resetDraft(c);S.d.R=2;S.d.M=0;S.d.mode='todo';render()});
 await p.waitForTimeout(400);
@@ -25,7 +25,7 @@ ok(Math.abs(r.s1-r.s0)<=2,'un redibujo sin cambios no mueve la pantalla',r);
 /* barrido: toda la app, a media pantalla y hasta abajo, 4 redibujos */
 for(const arch of ['prototipo-platanos.html','platanos-primera-vez.html']){
 const p=await (await b.newContext({viewport:{width:412,height:820},hasTouch:true})).newPage();
-await p.addInitScript(()=>{window.__pnTest=1;window.__hora93=9});await p.goto('file:///mnt/user-data/outputs/'+arch);await p.waitForTimeout(1200);
+await p.addInitScript(()=>{window.__pnTest=1;window.__vac62No=1;window.__hora93=9});await p.goto('file:///mnt/user-data/outputs/'+arch);await p.waitForTimeout(1200);
 await p.evaluate(()=>{var bv=document.getElementById('bienv');if(bv)bv.remove();if(S.setup&&!S.setup.fin){var U=S.setup;U.veh=[{n:'Camioneta Uno',pl:'AAA1',plEdo:'Baja California',comb:'Gasolina',img:0,odo:1000}];U.per=[{n:'Danu',puesto:'chofer',tel:'1'}];U.cli=[];for(var i=0;i<12;i++)U.cli.push({n:'Cliente '+i,a:'x'+i,tel:''+i,dias:[0,1,2,3,4,5,6],cred:i%3?200:0,vac:i%2,ch:'0'});U.prov=[];S.precio.R=275;S.precio.M=20;suAplicar();_pin.modo=null}S.tutVisto={rep:true,admin:true}});
 const pant=[['admin','inicio'],['admin','rutas'],['admin','clientes'],['admin','bodega'],['admin','cargas'],['admin','mas'],['admin','gastos'],['admin','personal'],['admin','estadisticas'],['admin','vehiculos'],['admin','cuadre121'],['admin','desc6'],['rep','ruta'],['rep','entrega'],['rep','cierre'],['rep','nota']];
 for(const [rol,tab] of pant){

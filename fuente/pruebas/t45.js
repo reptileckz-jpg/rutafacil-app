@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');let nOK=0,nF=0;const ok=(c,m,x)=>{c?nOK++:nF++;console.log((c?'OK   ':'FAIL ')+m+(x!==undefined?' '+JSON.stringify(x).slice(0,350):''))};
 (async()=>{const b=await chromium.launch();const errs=[];
 const p=await (await b.newContext({viewport:{width:412,height:900}})).newPage();p.on('pageerror',e=>errs.push(String(e)));p.on('dialog',d=>d.accept());
-await p.addInitScript(()=>{window.__pnTest=1;window.__imp=[];window.Capacitor={Plugins:{RutaNativa:{btLista:()=>Promise.resolve({lista:[{nombre:'PT-210',mac:'AA:BB'}]}),btImprimir:(o)=>{window.__imp.push(o);return Promise.resolve({})}}}}});
+await p.addInitScript(()=>{window.__pnTest=1;window.__vac62No=1;window.__imp=[];window.Capacitor={Plugins:{RutaNativa:{btLista:()=>Promise.resolve({lista:[{nombre:'PT-210',mac:'AA:BB'}]}),btImprimir:(o)=>{window.__imp.push(o);return Promise.resolve({})}}}}});
 await p.goto('file:///mnt/user-data/outputs/prototipo-platanos.html');await p.waitForTimeout(1100);const ev=(f,a)=>p.evaluate(f,a);let r;
 const clic=(act,extra)=>ev(([act,extra])=>{var d=document.createElement('button');d.dataset.act=act;Object.assign(d.dataset,extra||{});document.body.appendChild(d);d.click();d.remove()},[act,extra]);
 for(const rol of ['admin','rep']){

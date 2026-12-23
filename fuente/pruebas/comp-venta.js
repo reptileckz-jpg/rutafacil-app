@@ -15,7 +15,7 @@ const CASOS=[
  ['centavos',2,'{"R":1,"M":7.5}'],['cliente3',3,'{}'],['cliente4-vacias',4,'{"V":1,"abono":120.5}'],['tope-vacias',2,'{"R":6,"V":0,"_tope":"1"}'],['calle',-1,'{"R":2,"M":0}']];
 async function corre(b,url,nuevo){const out={};
  for(const [nom,i,mod,regla] of CASOS){const p=await (await b.newContext({viewport:{width:390,height:844}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));p.on('dialog',d=>d.accept());
-  await p.addInitScript(()=>{window.__pnTest=1;window.__hora93=11;Math.random=(function(){var x=7;return function(){x=(x*16807)%2147483647;return (x-1)/2147483646}})();Date.now=(function(){var t=1794979200000;return function(){return t+=1000}})()});
+  await p.addInitScript(()=>{window.__pnTest=1;window.__vac62No=1;window.__hora93=11;Math.random=(function(){var x=7;return function(){x=(x*16807)%2147483647;return (x-1)/2147483646}})();Date.now=(function(){var t=1794979200000;return function(){return t+=1000}})()});
   await p.goto('file://'+url);await p.waitForTimeout(800);
   const ok=await p.evaluate(([i,mod])=>{if(window.PN_MODO==='vacio'){var U=S.setup;U.veh=[{n:'Camioneta Uno',pl:'AAA1',plEdo:'Baja California',comb:'Gasolina',img:0,odo:1000}];U.per=[{n:'Chofer Uno',puesto:'chofer',tel:'1'}];
     U.cli=[{n:'Cliente Uno',a:'x',tel:'6640000001',dias:[0,1,2,3,4,5,6],cred:0,vac:0,ch:'0'},{n:'Cliente Dos',a:'y',tel:'6640000002',dias:[0,1,2,3,4,5,6],cred:900,vac:3,ch:'0'},{n:'Cliente Tres',a:'z',tel:'6640000003',dias:[0,1,2,3,4,5,6],cred:0,vac:5,ch:'0'},{n:'Cliente Cuatro',a:'w',tel:'6640000004',dias:[0,1,2,3,4,5,6],cred:250,vac:0,ch:'0'},{n:'Cliente Cinco',a:'v',tel:'6640000005',dias:[0,1,2,3,4,5,6],cred:0,vac:2,ch:'0'}];

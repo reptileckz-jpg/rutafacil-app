@@ -11,7 +11,7 @@ Dos celulares al mismo tiempo: el dueño en el Redmi y el chofer en el S7 (lo ma
 
 **Qué pasó**
 - Después del paso 2, al chofer se le reinicia el día: "Paso 1 de 7", 0 cajas, 0 fotos, odómetro 89,110. Conserva los 4 clientes, así que 14 y 16 quedan duplicados con el dueño. No le llega ningún aviso. Se esfuman 10 cajas y 30 kg (taras 170 → 160).
-- Después del paso 3, la salida del chofer regresa (12 cajas y 40 kg, clientes 11 y 12), pero **su venta de $630 desaparece en los dos celulares** y el cliente 11 sale como pendiente. Los clientes 14 y 16 no los tiene nadie.
+- Después del paso 3, la salida del chofer regresa (12 cajas y 40 kg, clientes 11 y 12), pero **su venta de $630 desaparece en los dos celulares** y el cliente 11 sale como pendiente. Los clientes 14 y 16 siguen en "Mi ruta de hoy" del dueño (2 clientes), pero en Rutas y en el celular del chofer aparece que no los lleva nadie.
 - Lo confirmó el chofer desde su celular.
 
 **Qué se esperaba:** al chofer solo se le quitan 14 y 16, con aviso, y conserva su salida y su venta.

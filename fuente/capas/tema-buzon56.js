@@ -27,11 +27,12 @@ nbEmpezarSync = function () {
       var w = NB.ad.watch; NB.ad._w56 = 1;
       NB.ad.watch = function (path, cb) {
         if (path !== nbP('d')) return w.apply(this, arguments);
-        NB.fresco56 = false; clearTimeout(NB56.t);
-        NB56.t = setTimeout(function () { if (!NB.fresco56) nb56Fresco('sinRed'); }, NB56.espera);
+        NB.fresco56 = undefined; clearTimeout(NB56.t);
         return w.call(this, path, function (docs, cache) {
+          /* la primera respuesta viene de lo guardado en el celular: se espera a la de la nube (30 s máximo para el chofer sin señal) */
+          if (cache && NB.fresco56 === undefined) { NB.fresco56 = false; clearTimeout(NB56.t); NB56.t = setTimeout(function () { if (NB.fresco56 === false) nb56Fresco('sinRed'); }, NB56.espera); }
           var r = cb.apply(this, arguments);
-          if (!cache && NB.fresco56 !== true) nb56Fresco(true);
+          if (!cache && NB.fresco56 !== true && NB.fresco56 !== undefined) nb56Fresco(true); else if (!cache && NB.fresco56 === undefined) NB.fresco56 = true;
           return r;
         });
       };
@@ -43,7 +44,7 @@ nbEmpezarSync = function () {
 var _cdd56 = cambioDeDia;
 cambioDeDia = function (viejo) {
   try {
-    if (NB.on && NB.fresco56 !== true && _nbDiaOk && viejo && viejo !== iso(TODAY)) {
+    if (NB.on && (NB.fresco56 === false || NB.fresco56 === 'sinRed') && _nbDiaOk && viejo && viejo !== iso(TODAY)) {
       _nbDiaOk = false; NB.dia56 = viejo; NB.dia56v = viejo; return;
     }
   } catch (e) {}
@@ -57,7 +58,7 @@ nbPrimera = function () {
   return r;
 };
 /* el chofer: su ruta nueva espera a la nube (o 30 s sin señal) */
-nb55Espera = function () { try { return typeof NB !== 'undefined' && NB.on && (!NB.listo || !NB.fresco56); } catch (e) { return false; } };
+nb55Espera = function () { try { return typeof NB !== 'undefined' && NB.on && (!NB.listo || NB.fresco56 === false); } catch (e) { return false; } };
 /* el dueño recuerda los cierres que recibe el mismo día */
 function rec56Anota() {
   try {

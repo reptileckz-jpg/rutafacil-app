@@ -119,3 +119,20 @@ provEstadoHTML = function (n) {
       + add + '<div class="row" style="min-height:48px"><b>Saldo</b><span class="mid' + (sal > 0.005 ? ' neg' : '') + '">' + money(sal) + '</span></div>' + provPagoForm(n) + '</details>';
   } catch (e) { return h; }
 };
+/* ---------- Historial contradictorio (reporte 0728 #12): al cerrar un viaje que salió y regresó sin carga quedaban
+   "Canceló el viaje… (nunca salió)" y "Cerró el viaje… (regresó sin carga)". La primera línea ahora dice "Se quitó la carga del viaje…".
+   No se borra ninguna línea. ---------- */
+function hist74Arregla() {
+  try {
+    var H = S.hist || [];
+    for (var i = Math.max(0, H.length - 60); i + 1 < H.length; i++) {
+      var a = H[i], b = H[i + 1]; if (!a || !b || a.h74) continue;
+      var m = /^Canceló el viaje de carga a (.+) del (.+?) \(nunca salió\)/.exec(String(a.x || ''));
+      if (!m) continue;
+      var mb = /^Cerró el viaje a (.+) del (.+?) que no llegó \((regresó sin carga|otra cosa)\)/.exec(String(b.x || ''));
+      if (mb && mb[1] === m[1] && mb[2] === m[2]) { a.x = String(a.x).replace('Canceló el viaje de carga a', 'Se quitó la carga del viaje a').replace(' (nunca salió)', ''); a.h74 = 1; }
+    }
+  } catch (e) {}
+}
+var _rdH74 = render;
+render = function () { hist74Arregla(); return _rdH74.apply(this, arguments); };

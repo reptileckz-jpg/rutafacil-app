@@ -77,3 +77,26 @@ if (typeof WZ !== 'undefined' && WZ.suel35 && typeof WZ.suel35.guardar === 'func
     return r;
   };
 }
+/* ---------- Descuadres (reporte 0529 #4): si la caja o el banco quedaron en negativo, sale como caso "Por resolver".
+   Es solo para verlo y anotar; no cambia ningún número. Se quita solo cuando vuelve a quedar en cero o más. ---------- */
+var _cs74 = casos6;
+casos6 = function () {
+  var L = _cs74.apply(this, arguments);
+  try {
+    var hoy = iso(TODAY), C6 = S.casos6 || {};
+    var cj = r2(cajaEsp()), bn = typeof bancoSaldo === 'function' ? bancoSaldo() : 0;
+    [['N|caja', cj, 'La caja está en negativo: '], ['N|banco', bn, 'El banco está en negativo: ']].forEach(function (x) {
+      if (x[1] < -0.5) L.unshift({ k: x[0], tipo: 'E', f: hoy, dif: x[1], tit: x[2] + '−' + money(Math.abs(x[1])), vivo: true, neg74: x[0], s: C6[x[0]] || {}, est: C6[x[0]] && C6[x[0]].est === 'rev' ? 'rev' : 'ab' });
+    });
+  } catch (e) {}
+  return L;
+};
+var _dc74 = detCaso6;
+detCaso6 = function (c) {
+  if (c && c.neg74) {
+    var cj = c.neg74 === 'N|caja';
+    return [card6('Qué pasa', '<div style="font-size:16px">' + (cj ? 'La app calcula que en la caja hay <b>' + money(c.dif) + '</b>. No puede haber menos de cero billetes: se pagó algo con dinero que no estaba, o falta registrar un ingreso.' : 'El banco quedó en <b>' + money(c.dif) + '</b>: se transfirió más de lo que había, o falta registrar un depósito.') + '</div>'),
+      card6('Dónde buscar', '<div style="font-size:15px">' + (cj ? 'Revisa los últimos pagos (proveedores, gastos fijos, sueldos) y los cierres sin recibir. Si el dinero salió de tu bolsa, anótalo como préstamo tuyo al negocio.' : 'Revisa las transferencias a proveedores y los depósitos en Caja → Banco.') + '</div>')];
+  }
+  return _dc74.apply(this, arguments);
+};

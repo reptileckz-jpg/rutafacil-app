@@ -6,7 +6,7 @@ await p.goto('file:///mnt/user-data/outputs/prototipo-platanos.html');await p.wa
 const clic=(act,extra)=>ev(([act,extra])=>{var d=document.createElement('button');d.dataset.act=act;Object.assign(d.dataset,extra||{});document.body.appendChild(d);d.click();d.remove()},[act,extra]);
 r=await ev(()=>{S.role='admin';S.encOn=false;S.pinOk[pinKey()]=true;S.tutVisto={admin:true,rep:true};S.popVisto={admin:iso(TODAY)};S.cajaAyerSkip=true;
  var c=S.choferes.filter(c=>esCh(c)&&!esAdm(c))[0];c.sz={tipo:'semana',monto:'2100'};c.ing='2020-01-01';c.agui118={};c.aguiP36={};c.aguiAj36={};c.faltas118=[];window.__C=c;S.tab.admin='personal';S.per92='sue';S.szOpen=c.id;render();var bx=document.querySelector('main [data-x="ag36"]');return {id:c.id,t:bx?bx.innerText:'',sd:sdLey118(c),obj:ag36Obj(c,TODAY.getFullYear())}});
-ok(/Cómo se calcula/.test(r.t)&&/\$300 por día/.test(r.t)&&/× 15 días/.test(r.t)&&/Pagar la mitad/.test(r.t),'en Sueldos: el desglose del aguinaldo (salario diario × 15 días) y "Pagar la mitad"',r.t.slice(0,300));
+ok(/Cómo se calcula/.test(r.t)&&/\$300 por día/.test(r.t)&&/× 15 días/.test(r.t)&&(/Pagar la mitad/.test(r.t)||/Todavía no toca pagarlo[\s\S]*Adelantarle una parte/.test(r.t)),'en Sueldos: el desglose del aguinaldo (salario diario × 15 días) y "Pagar la mitad" (antes de noviembre: lo ganado y "Adelantarle una parte")',r.t.slice(0,300));
 const id=String(r.id),obj=r.obj.obj;
 await clic('ag36mitad',{id});
 r=await ev(()=>{var x=ag36Obj(__C,TODAY.getFullYear());return {pag:x.pag,falta:x.falta,rec:!!document.getElementById('rec36ov'),g:S.gastos.slice(-1)[0]}});

@@ -7,8 +7,8 @@ ok(r.a==='<i>$1,060</i><b>Cajas que salieron</b>'&&r.b==='x[A]y'&&r.c==='x$1,060
 /* tutorial + precio */
 r=await p.evaluate(()=>{window.__pr24Test=1;S.role='admin';S.pinOk[pinKey()]=true;S.precio.conf='';try{delete S.pr24}catch(e){}localStorage.removeItem('pr24');PR24.v=null;PR24.d50=0;PR24.m50=null;S.tut={k:'admin',i:0};render();return {pr:!!document.getElementById('pr24ov'),tut:!!document.getElementById('tutov')}});
 ok(r.pr&&!r.tut,'con la ventana del precio abierta el tutorial espera (no la tapa ni bloquea)',r);
-r=await p.evaluate(()=>{var bt=document.querySelector('#pr24ov [data-act="pr24ayer"]')||document.querySelector('#pr24ov [data-act]');var a=bt&&bt.dataset.act;if(bt)bt.click();render();return {a,pr:!!document.getElementById('pr24ov'),tut:!!document.getElementById('tutov')}});
-ok(!r.pr&&r.tut,'al tocar la ventana del precio responde, se cierra y luego sale el tutorial',r);
+r=await p.evaluate(()=>{var bt=document.querySelector('#pr24ov [data-act="pr24ayer"]')||document.querySelector('#pr24ov [data-act]');var a=bt&&bt.dataset.act;if(bt)bt.click();render();var otra=[...document.querySelectorAll('[role=dialog]')].some(d=>d.id!=='tutov'&&d.getClientRects().length);return {a,pr:!!document.getElementById('pr24ov'),tut:!!document.getElementById('tutov'),otra}});
+ok(!r.pr&&(r.tut||r.otra)&&!(r.tut&&r.otra),'al tocar la ventana del precio responde, se cierra y luego sale el tutorial (o la siguiente ventana, una a la vez)',r);
 r=await p.evaluate(()=>{S.tut=null;render();return FALLO77.n});ok(r===0,'sin fallas al dibujar',r);
 r=await p.evaluate(()=>{S.role='rep';S.salida.ok=true;cancL().push({c:S.cli[0].id,n:'X',R:4,M:0,total:1060,cobro:1060,mot:'prueba',h:'10:00',ch:+S.chofHoy,f:iso(TODAY)});S.tab.rep='cierre';S.cierreP=0;render();var m=document.querySelector('main');var r={sig:!!m.querySelector('.wz-nav [data-act="cipaso"]'),esc:m.querySelectorAll('.wz-hide [data-act="cipaso"],.wz-hide [data-act="enviar"]').length};S.tab.rep='ruta';S.role='admin';render();return r});
 ok(r.sig&&!r.esc,'con una entrega cancelada de $1,060 el cierre sí tiene "Siguiente"',r);

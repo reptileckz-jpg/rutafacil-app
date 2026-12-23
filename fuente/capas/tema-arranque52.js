@@ -31,9 +31,10 @@ function arr52Veh() {
   } catch (e) { return false; }
 }
 /* ---------- 2) la ruta de hoy del primer chofer ---------- */
-function arr52Ruta() {
+function arr52Ruta(desdeRender) {
   try {
-    if (S.chofHoy == null || typeof plan81 !== 'function') return false;
+    if (desdeRender && (S.role !== 'rep' || S.arOn)) return false;
+    if (S.arOn || S.chofHoy == null || typeof plan81 !== 'function') return false;
     if (S.setup && !S.setup.fin) return false;
     if (Array.isArray(S.stops) && S.stops.length) return false;
     if (S.salida && S.salida.ok) return false;
@@ -87,10 +88,15 @@ window.addEventListener('click', function (e) {
 ['input', 'change'].forEach(function (t) {
   window.addEventListener(t, function (e) { if (S.setup && !S.setup.fin && arr52NoAdm() && e.target && e.target.closest && e.target.closest('#setov')) { e.stopImmediatePropagation(); } }, true);
 });
+/* "Ya no vayas con…" (av90) es de la ruta del chofer en la que se generó: si en este celular se cambia a otra ruta
+   (el administrador entra a "Mi ruta"), no se le enseña el aviso de la ruta del chofer. */
 var _rdArr52 = render;
 render = function () {
-  try { var c = arr52Veh(); if (arr52Ruta() || c) { try { if (typeof nbEmpuja === 'function') nbEmpuja(); } catch (er) {} } } catch (e) {}
-  return _rdArr52.apply(this, arguments);
+  try { var c = arr52Veh(); if (arr52Ruta(true) || c) { try { if (typeof nbEmpuja === 'function') nbEmpuja(); } catch (er) {} } } catch (e) {}
+  try { if (S.av90 && S.av90.ch52 != null && +S.av90.ch52 !== +S.chofHoy) S.av90 = null; } catch (e) {}
+  var r = _rdArr52.apply(this, arguments);
+  try { if (S.av90 && S.av90.ch52 == null) S.av90.ch52 = +S.chofHoy; } catch (e) {}
+  return r;
 };
 
 /* ---------- 5) asignarle un pedido al chofer que ya lleva a ese cliente hoy ----------
@@ -100,7 +106,7 @@ var _p57Arr52 = p57Asigna;
 p57Asigna = function (c, id) {
   try {
     var e = est57(c);
-    if (e.ch && +e.ch.id === +id) {
+    if (e.ch && +e.ch.id === +id && !(typeof cerro82 === 'function' && cerro82(id))) {
       var st = p57Stops(id);
       if (st) for (var i = 0; i < (st.length || 0); i++) { var s0 = st[i]; if (s0 && +s0.c === +c.id && !s0.done) s0.ped = true; }
       var tx = c.n + ' (' + (num(c.ped.R) ? num(c.ped.R) + ' cajas' : '') + (num(c.ped.R) && num(c.ped.M) ? ', ' : '') + (num(c.ped.M) ? num(c.ped.M) + ' kg' : '') + ')';

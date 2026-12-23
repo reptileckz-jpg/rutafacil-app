@@ -15,7 +15,7 @@ r=await p.evaluate(()=>{var U=S.setup;U.veh=[{n:'Camión A',pl:'A1',plEdo:'Verac
  var ch=S.chofHoy;return {veh:S.veh.map(v=>[v.n,!!v.noRuta,v.motor||'',v.viajesMes||0]),libres:vehLibres(ch).length,stops:(S.stops||[]).map(s=>cl(s.c).n),lista:lista81(ch,hoy81()).L.length,fall:FALLO77.n}});
 ok(r.veh.every(v=>!v[1]&&!v[2]&&!v[3])&&r.libres===2,'los camiones de la configuración sí salen a ruta (sin datos del tráiler de ejemplo)',r);
 ok(r.stops.join()==='C1,C2'&&r.lista===2,'el primer chofer amanece con sus clientes de hoy',r);
-r=await p.evaluate(()=>{S.veh.forEach(v=>v.noRuta=true);S.stops=[];render();return {libres:vehLibres(S.chofHoy).length,h:S.hist.slice(-1)[0].x,stops:S.stops.length}});
+r=await p.evaluate(()=>{S.veh.forEach(v=>v.noRuta=true);S.stops=[];S.role='rep';render();S.role='admin';return {libres:vehLibres(S.chofHoy).length,h:S.hist.slice(-1)[0].x,stops:S.stops.length}});
 ok(r.libres===2&&/Ningún vehículo podía salir/.test(r.h),'negocio ya hecho con todos los vehículos marcados: se les quita la marca (con historial)',r);
 ok(r.stops===2,'negocio ya hecho con la ruta de hoy vacía y sin salir: se le arma',r);
 r=await p.evaluate(()=>{S.salida.ok=true;S.stops=[];render();return S.stops.length});ok(r===0,'si ya salió, no se toca su ruta',r);

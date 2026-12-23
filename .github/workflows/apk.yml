@@ -77,7 +77,12 @@ jobs:
         env:
           PN_FB_PRUEBAS: ${{ secrets.PN_FB_PRUEBAS }}
         run: |
-          if [ -z "$PN_FB_PRUEBAS" ]; then echo "::error::Falta el secreto PN_FB_PRUEBAS (la configuración web del proyecto de Firebase de PRUEBAS)."; exit 1; fi
+          # la configuración web de la nube de pruebas no es secreta (como la de la real en l28.js): va en herramientas/celulares/nube-pruebas.json.
+          # El secreto PN_FB_PRUEBAS, si está y es válido, la reemplaza.
+          if ! node -e 'const c=JSON.parse(process.env.PN_FB_PRUEBAS||"{}");process.exit(/^AIza[A-Za-z0-9_-]{35}$/.test(c.apiKey||"")?0:1)'; then
+            echo "::warning::El secreto PN_FB_PRUEBAS no está o no es válido: uso herramientas/celulares/nube-pruebas.json."
+            PN_FB_PRUEBAS=$(cat herramientas/celulares/nube-pruebas.json); export PN_FB_PRUEBAS
+          fi
           node -e '
             const c = JSON.parse(process.env.PN_FB_PRUEBAS);
             if (!c.apiKey || !c.projectId) { console.error("PN_FB_PRUEBAS no trae apiKey/projectId"); process.exit(1); }

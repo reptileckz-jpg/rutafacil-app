@@ -8,7 +8,7 @@ let r=await ev(()=>{S.role='admin';S.pinOk[pinKey()]=true;S.tab.admin='inicio';S
 ok(!r[0]&&r[1]&&r[2],'un viaje a medias ya no tumba Inicio del administrador: se quita y la app sigue',r);
 r=await ev(()=>{var d=nbAplica;S.vws.push({k:'fin',quien:3});return vwLimpia77()&&S.vws.every(v=>Array.isArray(v.par))});ok(r,'si llega de la nube un viaje a medias, también se quita');
 /* 2 · la pantalla de rescate en su propio cuadro */
-await ev(()=>{NB.on=true;NB.est='cargando';NB._t77=Date.now()-60000;window.addEventListener('click',function(e){e.stopImmediatePropagation();e.preventDefault()},true);window.addEventListener('touchmove',function(e){e.preventDefault()},{capture:true,passive:false});console.error('nube escuchar','permission-denied');});
+await ev(()=>{NB.on=true;NB.est='cargando';NB._e77='cargando';NB._t77=Date.now()-60000;window.addEventListener('click',function(e){e.stopImmediatePropagation();e.preventDefault()},true);window.addEventListener('touchmove',function(e){e.preventDefault()},{capture:true,passive:false});console.error('nube escuchar','permission-denied');});
 await p.waitForTimeout(1800);
 const fr=p.frameLocator('#fallo77');r=await fr.locator('body').innerText();ok(/La app encontró un problema/.test(r)&&/Diagnóstico/.test(r)&&/permission-denied/.test(r),'sale la pantalla de rescate con el diagnóstico',r.slice(0,60));
 await fr.locator('#cp').click();await p.waitForTimeout(300);ok(/Copiado/.test(await fr.locator('#cp').innerText()),'"Copiar el error" responde aunque la app se coma los toques');

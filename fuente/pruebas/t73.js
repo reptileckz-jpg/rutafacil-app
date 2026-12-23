@@ -20,4 +20,6 @@ r=await p.evaluate(()=>{var A=avisos;avisos=function(){var L=A.apply(this,argume
  S.tab.admin='personal';render();var d=document.querySelector('main [data-x="pnd86"]');if(!d)return {sin:1,n:pend86('personal').length,tab:S.tab.admin};var vis=[...d.querySelectorAll('.it88, button.it')].filter(x=>x.style.display!=='none').length,tot=d.querySelectorAll('.it88, button.it').length;var m=d.querySelector('[data-act="pn73mas"]');
  if(m)m.click();var vis2=[...d.querySelectorAll('.it88, button.it')].filter(x=>x.style.display!=='none').length;avisos=A;avDestino=D;return {vis,tot,mas:m&&m.textContent,vis2}});
 ok(r.vis===5&&r.tot>6&&/Ver los otros/.test(r.mas||'')&&r.vis2===r.tot,'Personal con muchos pendientes: enseña 5 y "Ver los otros N"',r);
+r=await p.evaluate(()=>{var P=pendTodos92;pendTodos92=function(){return [{x:'Falta la foto de la fachada de C1',t:'clientes',u:true},{x:'Visita pendiente a C1',t:'clientes',u:true},{x:'URGENTE: Danu dejó a C1 sin ticket: debe $520',t:'clientes',u:true}]};var L=c30Items().map(o=>o.t);pendTodos92=P;return L});
+ok(/ticket|\$520/.test(r[0]||''),'el aviso de dinero (sin ticket, debe $520) sale primero',r);
 ok(!errs.length,'sin errores',errs);console.log(nOK+' OK · '+nF+' FAIL');await b.close()})();

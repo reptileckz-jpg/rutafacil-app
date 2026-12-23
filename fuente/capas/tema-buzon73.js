@@ -72,3 +72,19 @@ window.addEventListener('click', function (e) {
   e.stopImmediatePropagation(); PN73.abierto[S.tab.admin] = 1;
   var d = b.closest('[data-x="pnd86"]'); if (d) d.querySelectorAll('.it88, button.it').forEach(function (x) { x.style.display = ''; }); b.remove();
 }, true);
+/* ---------- Avisos al abrir el día (reporte 0951 #3: 11 seguidos y el del ticket, que es de dinero, en el lugar 10):
+   los de dinero (efectivo, ticket, deuda, faltante, pago, caja, banco) van primero; luego cajas y fruta; luego lo demás (fotos, visitas). ---------- */
+function pri73(o) {
+  var t = String((o && (o.t + ' ' + (o.d || ''))) || '');
+  if (/\$|efectivo|ticket|debe|deuda|faltante|faltaron|pag[oóa]|cobr|caja|banco|abono|crédito/i.test(t)) return 2;
+  if (/cajas|taras|vac[ií]as|fruta|merma|kilos|bodega/i.test(t)) return 1;
+  return 0;
+}
+if (typeof c30Items === 'function') {
+  var _c30I73 = c30Items;
+  c30Items = function () {
+    var L = _c30I73.apply(this, arguments);
+    try { L = L.map(function (o, i) { return [o, i]; }).sort(function (a, b) { return (pri73(b[0]) - pri73(a[0])) || (a[1] - b[1]); }).map(function (x) { return x[0]; }); } catch (e) {}
+    return L;
+  };
+}

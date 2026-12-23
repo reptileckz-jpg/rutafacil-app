@@ -1,3 +1,3 @@
-pruebas-1.0.87
-https://github.com/reptileckz-jpg/rutafacil-app/releases/download/pruebas-1.0.87/RutaFacil-PRUEBAS-1.0.87.apk
-Arreglos del punto 52 (reportes 0251, 0256, 0312-dia1). Ver buzon/respuesta más nueva.
+pruebas-1.0.88
+https://github.com/reptileckz-jpg/rutafacil-app/releases/download/pruebas-1.0.88/RutaFacil-PRUEBAS-1.0.88.apk
+Arreglos del punto 53 (reportes urgentes 0331, 0337, 0351, 0355). Ver buzon/respuesta más nueva.

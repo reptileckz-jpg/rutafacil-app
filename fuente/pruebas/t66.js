@@ -1,0 +1,26 @@
+/* 66 · cambio por fruta mala: el chofer ve qué debe traer; el dueño no confirma sin contarlas; si faltan, faltante + taras + aviso */
+const {chromium}=require('playwright');let nOK=0,nF=0;const ok=(c,m,x)=>{c?nOK++:nF++;console.log((c?'OK   ':'FAIL ')+m+(x!==undefined?' '+JSON.stringify(x).slice(0,300):''))};
+(async()=>{const b=await chromium.launch();const errs=[];
+const p=await (await b.newContext({viewport:{width:412,height:900}})).newPage();p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());
+await p.addInitScript(()=>{window.__pnTest=1;window.__hora93=9;window.__vac62No=1});await p.goto('file:///mnt/user-data/outputs/platanos-primera-vez.html');await p.waitForTimeout(800);
+let r=await p.evaluate(()=>{var U=S.setup;U.veh=[{n:'Camioneta Uno',pl:'AAA1',plEdo:'Baja California',comb:'Gasolina',img:0,odo:1000}];U.per=[{n:'Danu',puesto:'chofer',tel:'1'}];
+ U.cli=[{n:'C1',a:'x',tel:'1',dias:[0,1,2,3,4,5,6],cred:0,vac:0,ch:'0'}];U.prov=[];S.precio.R=275;S.precio.M=20;suAplicar();_pin.modo=null;
+ S.role='rep';S.salida.ok=true;S.inv.reparto=6;S.inv.repartoKg=20;S.cierre.salioR=6;S.cierre.salioM=20;S.tab.rep='entrega';var i=curStop();resetDraft(cl(S.stops[i].c));
+ S.cbx={R:2,M:'',foto:'data:image/png;base64,iVBORw0KGgo='};render();
+ var bt=document.createElement('button');bt.dataset.act='cambio';document.body.appendChild(bt);bt.click();bt.remove();
+ return new Promise(res=>setTimeout(()=>{var x=S.cambios[S.cambios.length-1];res({ch:x.ch66,f:x.f66===iso(TODAY),n:fm66N()})},40))});
+ok(r.n===2&&r.f&&r.ch!=null,'el cambio queda a nombre del chofer y de hoy (debe traer 2)',r);
+r=await p.evaluate(()=>{S.tab.rep='cierre';render();var c=document.querySelector('.fm66r');return c?c.textContent:''});
+ok(/Fruta mala que debes traer: 2 cajas/.test(r),'en su cierre el chofer ve "Fruta mala que debes traer: 2 cajas"',r);
+r=await p.evaluate(()=>{S.cierre.sent=true;S.cierre.res=cierreRes();S.role='admin';S.tab.admin='inicio';S.recep=null;
+ var h='<div data-key="recep"><input id="rcR" value="4"><input id="rcM" value="20"><input id="rcV" value="0"><button data-act="recep">x</button></div>';
+ var w=document.createElement('div');w.id='w66';w.innerHTML=h;document.body.appendChild(w);render();
+ return {campo:!!document.getElementById('rcFM66'),fotos:document.querySelectorAll('.fm66 img').length}});
+ok(r.campo&&r.fotos===1,'al recibir sale el campo "Cajas con fruta mala · debía traer 2" con la foto',r);
+r=await p.evaluate(()=>{var n0=S.faltantes.length;document.querySelector('#w66 [data-act="recep"]').click();return {rec:S.recep,falt:S.faltantes.length-n0,toast:(document.querySelector('.toast')||{}).textContent||''}});
+ok(!r.rec&&r.falt===0,'sin contar la fruta mala no confirma la recepción',r);
+r=await p.evaluate(()=>{var n0=S.faltantes.length,m0=(S.cajasMov||[]).length;document.getElementById('rcFM66').value='0';document.querySelector('#w66 [data-act="recep"]').click();
+ return new Promise(res=>setTimeout(()=>{var f=S.faltantes.slice(n0)[0];res({rec:!!S.recep,fm:S.recep&&S.recep.fm66,m:f&&f.m,ch:f&&f.ch,tar:(S.cajasMov||[]).slice(m0).map(x=>x.n),av:(S.avPrecio||[]).some(x=>/no trajo 2 cajas con fruta mala/.test(x)),n:fm66N()})},60))});
+ok(r.rec&&r.m===550&&r.ch!=null,'trajo 0: se le anota faltante de $550 (2 cajas al precio de venta)',r);
+ok(JSON.stringify(r.tar)==='[-2]'&&r.av&&r.n===0,'faltan 2 taras y le llega un aviso al dueño; ya no queda pendiente',r);
+ok(!errs.length,'sin errores',errs);console.log(nOK+' OK · '+nF+' FAIL');await b.close()})();

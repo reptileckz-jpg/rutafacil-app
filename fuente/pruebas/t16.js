@@ -27,7 +27,8 @@ ok(r.hist&&!r.aviso&&r.tab==='cuadre121',arch+' · queda en el historial "de 50,
 r=await ev(()=>{var D=S.choferes.filter(c=>esCh(c))[0];S.role='rep';S.chofHoy=+D.id;S.pinOk[pinKey()]=true;S.pinOk['c:'+D.id]=true;S.salida.ok=true;S.salida.f7=iso(TODAY);S.rutaDia80=iso(TODAY);S.cierre.sent=false;S.cierre.odoIni='';S.cierre.odo=50593;S.tab.rep='cierre';render();
  var bt=document.createElement('button');bt.dataset.act='enviar';document.querySelector('main').appendChild(bt);bt.click();bt.remove();return {sent:!!S.cierre.sent,campo:!!document.getElementById('odoIni181'),falta:!!S.cierre.odoFalta181}});
 ok(!r.sent&&r.campo&&r.falta,arch+' · el chofer sin odómetro de salida no puede mandar: sale "Odómetro con el que SALIÓ"',r);
-r=await ev(()=>{S.cierre.odoIni=100;S.cierre.odo=50593;return !!km16Cierre()});ok(r,arch+' · con un odómetro de salida que da más de 1,000 km en un día, tampoco',r);
+/* 52: con el odómetro de salida ya anotado, km16Cierre deja pasar al chofer (lo detiene el aviso de la capa 52); la detección sigue en _kmC52 */
+r=await ev(()=>{S.cierre.odoIni=100;S.cierre.odo=50593;return !!(typeof _kmC52==='function'?_kmC52():km16Cierre())});ok(r,arch+' · con un odómetro de salida que da más de 1,000 km en un día, tampoco',r);
 r=await ev(()=>{S.cierre.odoIni=50437;S.cierre.odo=50593;var x=km16Cierre();var res=cierreRes();return {x,km:res.km,odo:res.odo16,oi:res.odoIni16}});
 ok(!r.x&&r.km===156&&r.odo===50593&&r.oi===50437,arch+' · con el odómetro bien (156 km) sí deja, y el cierre guarda sus dos odómetros',r);
 /* un cierre normal no se toca */

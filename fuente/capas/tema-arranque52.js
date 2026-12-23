@@ -112,3 +112,59 @@ p57Asigna = function (c, id) {
   } catch (er) {}
   return _p57Arr52.apply(this, arguments);
 };
+
+/* ---------- 6) carga de gasolina: no más litros de los que caben en el tanque ----------
+   El chofer podía anotar 300 litros en una camioneta de 80 (y se descontaban del efectivo sin aviso).
+   Ahora: más de lo que cabe en el tanque no se acepta; si es más de lo que le faltaba según la aguja, se acepta pero le llega un aviso al dueño. */
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="recargar"]'); if (!b || !S.rc) return;
+  try {
+    var v = vehHoy(), cap = num(v && v.capL), lt = num(S.rc.litros); if (!(cap > 0) || !(lt > 0)) return;
+    if (lt > cap * 1.05) { e.preventDefault(); e.stopImmediatePropagation(); toast('No caben ' + lt + ' litros: el tanque de ' + (v.n || 'este vehículo') + ' es de ' + cap + ' litros. Revisa el ticket.'); return; }
+    var niv = (S.cierre && (S.cierre.tank || S.cierre.tankIni)) || '', fr = (typeof TANK !== 'undefined' && TANK[niv] != null) ? TANK[niv] : null;
+    if (fr != null && lt > cap * (1 - fr) * 1.15 + 5) {
+      S.avPrecio = S.avPrecio || [];
+      S.avPrecio.push('Revisa la gasolina de ' + chofN(S.chofHoy) + ': anotó ' + lt + ' litros, pero con el tanque en ' + niv + ' solo le cabían unos ' + Math.round(cap * (1 - fr)) + ' (' + (v.n || '') + ')');
+    }
+  } catch (er) {}
+}, true);
+
+/* ---------- 7) odómetro de salida: no se cambia en el cierre, y un salto enorme se confirma ----------
+   El chofer salía con 88,412 y en el cierre cambiaba "Odómetro con el que SALIÓ" a 88,460: el dueño veía 10 km en vez de 58.
+   Ahora el de salida queda fijo (el que se anotó al iniciar el día): el chofer no lo puede cambiar en el cierre (el administrador sí lo puede corregir).
+   Al salir, si el odómetro es más de 1,500 km arriba del último registrado (ej. 99,999), pide escribirlo otra vez y le avisa al dueño. */
+var ARR52 = { odoMax: 1500 };
+var _sf52 = salFalta124;
+salFalta124 = function (p) {
+  var r = _sf52.apply(this, arguments); if (r) return r;
+  try {
+    if (p === 3 && S.role === 'rep') {
+      var v = vehHoy(), o = num(S.cierre && S.cierre.odoIni), ult = num(v && v.odo);
+      if (ult > 0 && o > ult + ARR52.odoMax && S.salida.odoConf52 !== o) {
+        S.salida.odoConf52 = o;
+        S.avPrecio = S.avPrecio || [];
+        S.avPrecio.push('Revisa el odómetro de ' + chofN(S.chofHoy) + ': salió con ' + o.toLocaleString('es-MX') + ' km y el último registrado de ' + (v.n || 'su vehículo') + ' era ' + ult.toLocaleString('es-MX') + ' km');
+        return 'Ese odómetro es ' + (o - ult).toLocaleString('es-MX') + ' km más que el último (' + ult.toLocaleString('es-MX') + '). Revísalo; si está bien, toca Siguiente otra vez';
+      }
+    }
+  } catch (e) {}
+  return r;
+};
+function arr52Fijo() { return S.role === 'rep' && S.salida && S.salida.ok && S.cierre && !S.cierre.sent && num(S.cierre.odoIni) > 0; }
+var _rdOdo52 = render;
+render = function () { try { if (arr52Fijo()) S.cierre.odoFalta181 = false; } catch (e) {} return _rdOdo52.apply(this, arguments); };
+document.addEventListener('input', function (e) {
+  var t = e.target; if (!t || !t.dataset || t.dataset.bind !== 'cierre.odoIni' || !arr52Fijo()) return;
+  e.stopImmediatePropagation(); t.value = num(S.cierre.odoIni);
+}, true);
+/* km imposibles con el de salida ya fijo: el chofer revisa el FINAL; si insiste, manda su cierre (no se queda atorado) y al dueño le llega el aviso */
+var _kmC52 = km16Cierre;
+km16Cierre = function () { if (arr52Fijo()) return null; return _kmC52.apply(this, arguments); };
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="enviar"]'); if (!b || !arr52Fijo()) return;
+  var x = null; try { x = _kmC52(); } catch (er) {} if (!x) return;
+  var k = num(S.cierre.odo);
+  if (S.cierre.km52 === k) { if (S.cierre.km52av !== k) { S.cierre.km52av = k; S.avPrecio = S.avPrecio || []; S.avPrecio.push('Revisa los km de ' + chofN(S.chofHoy) + ': salió con ' + num(S.cierre.odoIni).toLocaleString('es-MX') + ' km y cerró con ' + k.toLocaleString('es-MX') + ' km (' + Math.round(x.km).toLocaleString('es-MX') + ' km)'); } return; }
+  e.preventDefault(); e.stopImmediatePropagation(); S.cierre.km52 = k;
+  toast('Revisa el odómetro FINAL: así saldrían ' + Math.round(x.km).toLocaleString('es-MX') + ' km (saliste con ' + num(S.cierre.odoIni).toLocaleString('es-MX') + '). Si está bien, toca Enviar otra vez y el administrador lo revisa.');
+}, true);

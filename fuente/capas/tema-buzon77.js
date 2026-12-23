@@ -37,3 +37,17 @@ abrirModal = function (t, m) {
   } catch (e) {}
   return _abM77.apply(this, arguments);
 };
+/* ---------- "Todo cuadra ✓ · Recibiste −$1,460" (reporte 0512 b6): cuando lo que debía entregar es negativo (gastó más de lo que
+   cobró), ya no dice "Recibiste −$…": explica que el chofer puso ese dinero de su bolsa y que se le debe. Solo texto. ---------- */
+var _rcH77 = rcHTML;
+rcHTML = function () {
+  var h = _rcH77.apply(this, arguments);
+  try {
+    if (typeof h === 'string' && /Recibiste (?:[−-]\$|\$[−-])/.test(h)) {
+      h = h.replace(/<div class="card good">Recibiste (?:[−-]\$|\$[−-])([0-9.,]+)\.<\/div>/, function (all, m0) { var m = '$' + m0;
+        return '<div class="card note"><b>No recibiste dinero.</b><div style="margin-top:4px">' + esc(chofN(S.chofHoy)) + ' gastó ' + m + ' más de lo que cobró: los puso de su bolsa. <b>Le debes ' + m + '</b> (dáselo o tómalo en cuenta al pagarle su semana).</div></div>';
+      });
+    }
+  } catch (e) {}
+  return h;
+};

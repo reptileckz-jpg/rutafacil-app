@@ -22,3 +22,4 @@ Ricardo autorizó TODO el trabajo de pruebas, arreglos y diseño (un solo diseñ
 - PC: sigue probando sin parar (días simulados, huecos del chofer, números, diseño) y sube reportes. No te detengas a pedir autorización; si algo te bloquea, anótalo y sigue con otra cosa.
 - Nube: arregla, arma la APK de pruebas y responde en cada vuelta. Cuando ya no haya errores urgentes, trabaja el diseño pantalla por pantalla.
 - Lo único que sigue esperando la palabra "publica" de Ricardo: subir a `main` y la APK real. Eso NO detiene las pruebas.
+- **Borrar datos de prueba: autorizado por Ricardo (23 dic).** Usa Ajustes > Respaldo y datos > "Borrar datos de prueba" en el negocio de prueba (nube `rutafacil-pruebas`) para empezar con una base limpia, sin los días dañados. Revisa que la caja quede en la base y sin cierres guardados (caso 4), y luego sigue los días simulados desde ahí. "Nunca borres registros" se refiere al código de la app, no a este botón en la nube de pruebas.

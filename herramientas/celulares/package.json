@@ -1,0 +1,7 @@
+{
+  "name": "rf-celulares",
+  "private": true,
+  "description": "Pruebas de Ruta Fácil en celulares Android reales por USB (solo la app RF Pruebas y la nube de pruebas).",
+  "dependencies": { "playwright": "^1.50.0" },
+  "scripts": { "lista": "node celulares.js lista" }
+}

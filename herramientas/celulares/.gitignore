@@ -1,0 +1,4 @@
+node_modules/
+fotos/
+capturas/
+*.json.local

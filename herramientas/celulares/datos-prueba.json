@@ -1,0 +1,390 @@
+{
+ "_nota": "Datos INVENTADOS para la nube de PRUEBAS. Ningún nombre, teléfono o dirección es real.",
+ "yo": "Dueño Prueba",
+ "precio": {
+  "R": 260,
+  "M": 18
+ },
+ "veh": [
+  {
+   "n": "🧪 NP300 Prueba",
+   "pl": "PRB-001",
+   "plEdo": "Veracruz",
+   "comb": "Gasolina Magna",
+   "img": 0,
+   "odo": 120000
+  },
+  {
+   "n": "🧪 Tornado Prueba",
+   "pl": "PRB-002",
+   "plEdo": "Veracruz",
+   "comb": "Gasolina Magna",
+   "img": 1,
+   "odo": 85000
+  }
+ ],
+ "per": [
+  {
+   "n": "🧪 Chofer Uno",
+   "puesto": "chofer",
+   "tel": "5500000001"
+  },
+  {
+   "n": "🧪 Chofer Dos",
+   "puesto": "chofer",
+   "tel": "5500000002"
+  },
+  {
+   "n": "🧪 Ayudante",
+   "puesto": "ayudante",
+   "tel": "5500000003"
+  }
+ ],
+ "prov": [
+  {
+   "n": "🧪 Proveedor Prueba",
+   "tipo": "Fruta",
+   "tel": "5500000099",
+   "deb": 0
+  }
+ ],
+ "cli": [
+  {
+   "n": "🧪 Abarrotes La Esperanza",
+   "a": "Calle Prueba 10, Col. Ejemplo",
+   "tel": "5500000010",
+   "dias": [
+    1,
+    3,
+    5
+   ],
+   "cred": 1,
+   "vac": 0,
+   "ch": "0"
+  },
+  {
+   "n": "🧪 Tienda Don Beto",
+   "a": "Calle Prueba 17, Col. Ejemplo",
+   "tel": "5500000011",
+   "dias": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "cred": 0,
+   "vac": 3,
+   "ch": "1"
+  },
+  {
+   "n": "🧪 Frutería El Sol",
+   "a": "Calle Prueba 24, Col. Ejemplo",
+   "tel": "5500000012",
+   "dias": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "cred": 0,
+   "vac": 6,
+   "ch": "0"
+  },
+  {
+   "n": "🧪 Mini Súper Lupita",
+   "a": "Calle Prueba 31, Col. Ejemplo",
+   "tel": "5500000013",
+   "dias": [
+    1,
+    3,
+    5
+   ],
+   "cred": 0,
+   "vac": 9,
+   "ch": "1"
+  },
+  {
+   "n": "🧪 Mercado Pepe",
+   "a": "Calle Prueba 38, Col. Ejemplo",
+   "tel": "5500000014",
+   "dias": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "cred": 1,
+   "vac": 0,
+   "ch": "0"
+  },
+  {
+   "n": "🧪 Abarrotes Chuy",
+   "a": "Calle Prueba 45, Col. Ejemplo",
+   "tel": "5500000015",
+   "dias": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "cred": 0,
+   "vac": 3,
+   "ch": "1"
+  },
+  {
+   "n": "🧪 Tienda La Güera",
+   "a": "Calle Prueba 52, Col. Ejemplo",
+   "tel": "5500000016",
+   "dias": [
+    1,
+    3,
+    5
+   ],
+   "cred": 0,
+   "vac": 6,
+   "ch": "0"
+  },
+  {
+   "n": "🧪 Frutas Doña Mary",
+   "a": "Calle Prueba 59, Col. Ejemplo",
+   "tel": "5500000017",
+   "dias": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "cred": 0,
+   "vac": 9,
+   "ch": "1"
+  },
+  {
+   "n": "🧪 Súper El Puerto",
+   "a": "Calle Prueba 66, Col. Ejemplo",
+   "tel": "5500000018",
+   "dias": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "cred": 1,
+   "vac": 0,
+   "ch": "0"
+  },
+  {
+   "n": "🧪 Abarrotes San Juan",
+   "a": "Calle Prueba 73, Col. Ejemplo",
+   "tel": "5500000019",
+   "dias": [
+    1,
+    3,
+    5
+   ],
+   "cred": 0,
+   "vac": 3,
+   "ch": "1"
+  },
+  {
+   "n": "🧪 Tienda Los Primos",
+   "a": "Calle Prueba 80, Col. Ejemplo",
+   "tel": "5500000020",
+   "dias": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "cred": 0,
+   "vac": 6,
+   "ch": "0"
+  },
+  {
+   "n": "🧪 Frutería La Palma",
+   "a": "Calle Prueba 87, Col. Ejemplo",
+   "tel": "5500000021",
+   "dias": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "cred": 0,
+   "vac": 9,
+   "ch": "1"
+  },
+  {
+   "n": "🧪 Tienda El Faro",
+   "a": "Calle Prueba 94, Col. Ejemplo",
+   "tel": "5500000022",
+   "dias": [
+    1,
+    3,
+    5
+   ],
+   "cred": 1,
+   "vac": 0,
+   "ch": "0"
+  },
+  {
+   "n": "🧪 Abarrotes Rosita",
+   "a": "Calle Prueba 101, Col. Ejemplo",
+   "tel": "5500000023",
+   "dias": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "cred": 0,
+   "vac": 3,
+   "ch": "1"
+  },
+  {
+   "n": "🧪 Mini Súper Alex",
+   "a": "Calle Prueba 108, Col. Ejemplo",
+   "tel": "5500000024",
+   "dias": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "cred": 0,
+   "vac": 6,
+   "ch": "0"
+  },
+  {
+   "n": "🧪 Tienda La Esquina",
+   "a": "Calle Prueba 115, Col. Ejemplo",
+   "tel": "5500000025",
+   "dias": [
+    1,
+    3,
+    5
+   ],
+   "cred": 0,
+   "vac": 9,
+   "ch": "1"
+  },
+  {
+   "n": "🧪 Frutería Tere",
+   "a": "Calle Prueba 122, Col. Ejemplo",
+   "tel": "5500000026",
+   "dias": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "cred": 1,
+   "vac": 0,
+   "ch": "0"
+  },
+  {
+   "n": "🧪 Abarrotes El Güero",
+   "a": "Calle Prueba 129, Col. Ejemplo",
+   "tel": "5500000027",
+   "dias": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "cred": 0,
+   "vac": 3,
+   "ch": "1"
+  },
+  {
+   "n": "🧪 Tienda Mely",
+   "a": "Calle Prueba 136, Col. Ejemplo",
+   "tel": "5500000028",
+   "dias": [
+    1,
+    3,
+    5
+   ],
+   "cred": 0,
+   "vac": 6,
+   "ch": "0"
+  },
+  {
+   "n": "🧪 Súper Don Toño",
+   "a": "Calle Prueba 143, Col. Ejemplo",
+   "tel": "5500000029",
+   "dias": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "cred": 0,
+   "vac": 9,
+   "ch": "1"
+  }
+ ],
+ "rutaEjemplo": [
+  [
+   19.1738,
+   -96.1342
+  ],
+  [
+   19.176,
+   -96.1311
+  ],
+  [
+   19.1795,
+   -96.129
+  ],
+  [
+   19.1832,
+   -96.1305
+  ],
+  [
+   19.1856,
+   -96.1349
+  ],
+  [
+   19.184,
+   -96.1398
+  ],
+  [
+   19.1801,
+   -96.142
+  ],
+  [
+   19.1765,
+   -96.1395
+  ],
+  [
+   19.1738,
+   -96.1342
+  ]
+ ]
+}

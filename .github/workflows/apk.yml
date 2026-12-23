@@ -5,6 +5,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      pruebas:
+        description: 'APK de PRUEBAS (otra app, nube de pruebas, se puede revisar desde la PC por USB)'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -12,6 +17,9 @@ permissions:
 jobs:
   apk:
     runs-on: ubuntu-latest
+    env:
+      # 51 · APK de pruebas: solo a mano (Actions → Armar APK → Run workflow → palomita "pruebas")
+      PRUEBAS: ${{ inputs.pruebas && '1' || '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -64,6 +72,40 @@ jobs:
           cp node_modules/html2canvas-pro/dist/html2canvas-pro.min.js www/h2c/html2canvas.min.js
           ls -la www/h2c
 
+      - name: Modo PRUEBAS (nube de pruebas, otra app, revisar desde la PC)
+        if: env.PRUEBAS == '1'
+        env:
+          PN_FB_PRUEBAS: ${{ secrets.PN_FB_PRUEBAS }}
+        run: |
+          if [ -z "$PN_FB_PRUEBAS" ]; then echo "::error::Falta el secreto PN_FB_PRUEBAS (la configuración web del proyecto de Firebase de PRUEBAS)."; exit 1; fi
+          node -e '
+            const c = JSON.parse(process.env.PN_FB_PRUEBAS);
+            if (!c.apiKey || !c.projectId) { console.error("PN_FB_PRUEBAS no trae apiKey/projectId"); process.exit(1); }
+            if (c.projectId === "platanos-nietos") { console.error("PN_FB_PRUEBAS apunta a la nube REAL (platanos-nietos). Debe ser el proyecto de pruebas."); process.exit(1); }
+            require("fs").writeFileSync("www/pruebas-cfg.js", "window.PN_FB=" + JSON.stringify(c) + ";window.PN_PRUEBAS=1;");
+            const k = require("./capacitor.config.json"); k.appName = "RF Pruebas"; k.android = Object.assign({}, k.android, {webContentsDebuggingEnabled: true});
+            require("fs").writeFileSync("capacitor.config.json", JSON.stringify(k, null, 2));
+            console.log("nube de pruebas:", c.projectId);
+          '
+          sed -i 's#<script src="firebase.js"></script>#<script src="pruebas-cfg.js"></script><script src="firebase.js"></script>#' www/index.html
+          grep -c 'pruebas-cfg.js' www/index.html
+          # sin Google Maps nativo (la llave es solo para la app real): mapas de siempre
+          echo "window.PN_GMAPS=false" > www/mapas-cfg.js
+
+      - name: Reglas a la nube de PRUEBAS (las mismas de la real)
+        if: env.PRUEBAS == '1'
+        env:
+          SA: ${{ secrets.FIREBASE_SA_PRUEBAS }}
+        run: |
+          if [ -z "$SA" ]; then echo "::warning::No está el secreto FIREBASE_SA_PRUEBAS: no se publican las reglas en la nube de pruebas."; exit 0; fi
+          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+          P=$(node -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).project_id||"")' "$RUNNER_TEMP/sa.json")
+          if [ -z "$P" ] || [ "$P" = "platanos-nietos" ]; then echo "::error::La llave FIREBASE_SA_PRUEBAS no es del proyecto de PRUEBAS."; rm -f "$RUNNER_TEMP/sa.json"; exit 1; fi
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          npm i -g firebase-tools@14 --no-audit --no-fund
+          firebase deploy --only firestore:rules --project "$P" --non-interactive --force
+          rm -f "$RUNNER_TEMP/sa.json"
+
       - name: Crear el proyecto de Android
         run: npx cap add android
 
@@ -87,10 +129,10 @@ jobs:
           M=android/app/src/main/AndroidManifest.xml
           sed -i 's#</manifest>#    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />\n    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />\n    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />\n    <uses-permission android:name="android.permission.USE_BIOMETRIC" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />\n    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />\n    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />\n    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />\n    <queries><package android:name="com.whatsapp" /><package android:name="com.whatsapp.w4b" /><intent><action android:name="android.media.action.IMAGE_CAPTURE" /></intent><intent><action android:name="android.intent.action.MAIN" /></intent></queries>\n</manifest>#' $M
           sed -i 's#</application>#    <receiver android:name=".RutaAdmin" android:exported="true" android:permission="android.permission.BIND_DEVICE_ADMIN"><meta-data android:name="android.app.device_admin" android:resource="@xml/ruta_admin" /><intent-filter><action android:name="android.app.action.DEVICE_ADMIN_ENABLED" /></intent-filter></receiver>\n    <service android:name=".RutaGps" android:exported="false" android:foregroundServiceType="location" />\n    <receiver android:name=".RutaArranque" android:exported="true"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /><action android:name="android.intent.action.QUICKBOOT_POWERON" /><action android:name="android.intent.action.MY_PACKAGE_REPLACED" /><action android:name="android.intent.action.ACTION_SHUTDOWN" /><action android:name="android.intent.action.QUICKBOOT_POWEROFF" /></intent-filter></receiver>\n    <meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="barcode_ui" />\n    </application>#' $M
-          if [ -n "$MAPS_KEY" ]; then sed -i "s#</application>#    <meta-data android:name=\"com.google.android.geo.API_KEY\" android:value=\"$MAPS_KEY\" />\n    </application>#" $M; fi
+          if [ -n "$MAPS_KEY" ] && [ "$PRUEBAS" != "1" ]; then sed -i "s#</application>#    <meta-data android:name=\"com.google.android.geo.API_KEY\" android:value=\"$MAPS_KEY\" />\n    </application>#" $M; fi
           # 132 · avisos push: el canal "avisos" es el de los push de Firebase; google-services.json sale del secreto (si no está, se arma igual sin push)
           sed -i "s#</application>#    <meta-data android:name=\"com.google.firebase.messaging.default_notification_channel_id\" android:value=\"avisos\" />\n    </application>#" $M
-          if [ -n "$GOOGLE_SERVICES_JSON" ]; then printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json; echo "google-services.json: sí (avisos push)"; else echo "google-services.json: no está el secreto GOOGLE_SERVICES_JSON (sin avisos push)"; fi
+          if [ -n "$GOOGLE_SERVICES_JSON" ] && [ "$PRUEBAS" != "1" ]; then printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json; echo "google-services.json: sí (avisos push)"; else echo "google-services.json: no está el secreto GOOGLE_SERVICES_JSON (sin avisos push)"; fi
           grep -n "BLUETOOTH\|queries\|CAMERA\|NOTIF\|RutaAdmin\|RutaGps\|RutaArranque\|BACKGROUND\|mlkit" $M
           grep -c "geo.API_KEY" $M || true
 
@@ -106,6 +148,16 @@ jobs:
           sed -i "s/versionCode [0-9]*/versionCode $N/; s/versionName \"[^\"]*\"/versionName \"1.0.$N\"/" android/app/build.gradle
           grep -E "versionCode|versionName" android/app/build.gradle
 
+      - name: Otra app para PRUEBAS (se instala junto a la real)
+        if: env.PRUEBAS == '1'
+        run: |
+          sed -i 's/applicationId "com.rutafacil.app"/applicationId "com.rutafacil.pruebas"/' android/app/build.gradle
+          grep -n "applicationId" android/app/build.gradle
+          grep -q 'applicationId "com.rutafacil.pruebas"' android/app/build.gradle
+          S=android/app/src/main/res/values/strings.xml
+          sed -i 's#<string name="app_name">[^<]*</string>#<string name="app_name">RF Pruebas</string>#; s#<string name="title_activity_main">[^<]*</string>#<string name="title_activity_main">RF Pruebas</string>#' $S
+          grep -n "RF Pruebas" $S
+
       - name: Armar el APK firmado
         env:
           RF_PASS: ${{ secrets.RF_PASS }}
@@ -118,19 +170,31 @@ jobs:
             -Pandroid.injected.signing.key.alias=rutafacil \
             -Pandroid.injected.signing.key.password="$RF_PASS"
           mkdir -p $GITHUB_WORKSPACE/salida
-          cp app/build/outputs/apk/release/*.apk $GITHUB_WORKSPACE/salida/RutaFacil-1.0.${{ github.run_number }}.apk
+          if [ "$PRUEBAS" = "1" ]; then NOM=RutaFacil-PRUEBAS-1.0.${{ github.run_number }}; else NOM=RutaFacil-1.0.${{ github.run_number }}; fi
+          cp app/build/outputs/apk/release/*.apk $GITHUB_WORKSPACE/salida/$NOM.apk
           ls -la $GITHUB_WORKSPACE/salida
 
       - uses: actions/upload-artifact@v4
         with:
-          name: RutaFacil-1.0.${{ github.run_number }}
+          name: RutaFacil${{ env.PRUEBAS == '1' && '-PRUEBAS' || '' }}-1.0.${{ github.run_number }}
           path: salida/*.apk
 
       - name: Publicar en Releases
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && env.PRUEBAS != '1'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
           name: Ruta Fácil 1.0.${{ github.run_number }}
           body: APK armado automáticamente. Descárgalo e instálalo en el celular.
+          files: salida/*.apk
+
+      # 51 · la de PRUEBAS va aparte (marcada "pre-release"): no cambia el link de la última APK real
+      - name: Publicar la APK de PRUEBAS
+        if: env.PRUEBAS == '1'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: pruebas-1.0.${{ github.run_number }}
+          name: Ruta Fácil PRUEBAS 1.0.${{ github.run_number }}
+          prerelease: true
+          body: APK de PRUEBAS (app aparte "RF Pruebas", nube de pruebas). No es para el negocio.
           files: salida/*.apk

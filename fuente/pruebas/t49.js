@@ -19,4 +19,5 @@ await p.evaluate(()=>{var b=document.querySelector('main [data-act="precioconf"]
 ok(r.conf&&r.pop.length===1,'al fijar el precio sale el urgente',r);await p.close();
 p=await nueva();await p.tap('#pr24ov [data-act="pr24x"]');await p.waitForTimeout(500);r=await st(p);
 ok(!r.pr&&r.pop.length===1,'"Después" en el precio: sale el urgente',r);await p.close();
+r=await b.newPage().then(async q=>{await q.addInitScript(()=>{window.__pnTest=1});await q.goto('file:///mnt/user-data/outputs/platanos-primera-vez.html');await q.waitForTimeout(800);const n=await q.evaluate(()=>{S.role='admin';S.pinOk[pinKey()]=true;render();return FALLO77.n});await q.close();return n});ok(r===0,'la app dibuja sin fallas',r);
 ok(!errs.length,'sin errores',errs);console.log(nOK+' OK · '+nF+' FAIL');await b.close()})();

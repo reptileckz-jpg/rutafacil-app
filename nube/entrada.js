@@ -42,7 +42,7 @@ window.NUBE_AD = {
   set(path, obj, merge) { return setDoc(doc(db, path), obj, {merge: !!merge}); },
   borrar(path) { return deleteDoc(doc(db, path)); },
   watch(path, cb) {
-    return onSnapshot(collection(db, path), snap => {
+    return onSnapshot(collection(db, path), {includeMetadataChanges: true}, snap => {
       cb(snap.docChanges().map(ch => ({id: ch.doc.id, data: ch.doc.data(), removed: ch.type === 'removed'})), snap.metadata.fromCache);
     }, err => console.error('nube escuchar', path, err));
   },

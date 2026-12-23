@@ -1,3 +1,3 @@
-pruebas-1.0.94
-https://github.com/reptileckz-jpg/rutafacil-app/releases/download/pruebas-1.0.94/RutaFacil-PRUEBAS-1.0.94.apk
-Puntos 57 y 58: copias viejas de una ruta ya no pisan otro día; el dueño repara la ruta guardada con lo que recibió; "Buscando los datos de hoy". Ver buzon/respuesta más nueva.
+pruebas-1.0.96
+https://github.com/reptileckz-jpg/rutafacil-app/releases/download/pruebas-1.0.96/RutaFacil-PRUEBAS-1.0.96.apk
+Puntos 58b, 59, 60 y 61 (ticket obligatorio, carga sin señal, faltante de venta local, reparación de días con marca de atrasado). Ver buzon/respuesta más nueva.

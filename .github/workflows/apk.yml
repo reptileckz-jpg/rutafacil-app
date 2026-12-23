@@ -81,6 +81,7 @@ jobs:
           node -e '
             const c = JSON.parse(process.env.PN_FB_PRUEBAS);
             if (!c.apiKey || !c.projectId) { console.error("PN_FB_PRUEBAS no trae apiKey/projectId"); process.exit(1); }
+            if (!/^AIza[A-Za-z0-9_-]{35}$/.test(c.apiKey)) { console.error("La apiKey de PN_FB_PRUEBAS no es válida (¿se copió con puntitos •?). Debe empezar con AIza y tener 39 caracteres."); process.exit(1); }
             if (c.projectId === "platanos-nietos") { console.error("PN_FB_PRUEBAS apunta a la nube REAL (platanos-nietos). Debe ser el proyecto de pruebas."); process.exit(1); }
             require("fs").writeFileSync("www/pruebas-cfg.js", "window.PN_FB=" + JSON.stringify(c) + ";window.PN_PRUEBAS=1;");
             const k = require("./capacitor.config.json"); k.appName = "RF Pruebas"; k.android = Object.assign({}, k.android, {webContentsDebuggingEnabled: true});

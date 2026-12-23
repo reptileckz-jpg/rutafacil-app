@@ -57,10 +57,19 @@ render = function () { var r = _rdToq50.apply(this, arguments); t50Bloqueo(); re
 
 /* ---------- 2) el botón del precio responde aunque el celular no mande el click ---------- */
 window.addEventListener('pointerup', function (e) {
-  var b = e.target.closest && e.target.closest('#pr24ov [data-act]'); if (!b) return;
+  var ov = document.getElementById('pr24ov'); if (!ov) return;
+  if (T50.pd && (Math.abs(e.clientX - T50.pd.x) > 12 || Math.abs(e.clientY - T50.pd.y) > 12)) return;
+  var b = e.target.closest && e.target.closest('#pr24ov [data-act]');
+  /* el toque cayó en otro lado pero el dedo estaba sobre un botón del precio: es ese botón */
+  if (!b) {
+    b = Array.prototype.filter.call(ov.querySelectorAll('[data-act]'), function (x) { var R = x.getBoundingClientRect(); return e.clientX >= R.left && e.clientX <= R.right && e.clientY >= R.top && e.clientY <= R.bottom; })[0];
+    if (!b) return;
+    t50Pon('toque desviado: era ' + b.dataset.act);
+  }
   T50.pend = b;
   setTimeout(function () { if (T50.pend === b && document.body.contains(b)) { T50.pend = null; t50Pon('sin click: lo hago yo ' + b.dataset.act); b.click(); } }, 350);
 }, true);
+window.addEventListener('pointerdown', function (e) { T50.pd = { x: e.clientX, y: e.clientY }; }, true);
 window.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('#pr24ov [data-act]'); if (b && T50.pend === b) T50.pend = null; }, true);
 
 /* ---------- 3) el rastro va en el reporte ---------- */
@@ -74,3 +83,20 @@ window.addEventListener('click', function (e) {
     } catch (er) {}
   }, 80);
 }, true);
+
+/* ---------- 4) que la ventana del precio no regrese sola después de tocarla ----------
+   Si el celular no puede guardar la marca de "ya la vi" (almacenamiento lleno o bloqueado) o la nube regresa el precio de antes
+   por un momento, la ventana volvía a salir al instante y parecía que los botones no hacían nada. Ahora la marca también se guarda
+   en la memoria de la app: "Cambiar" y "el de ayer" = ya no sale hoy; "Después" = no sale en 1 hora. */
+var _pvToq50 = pr24Visto;
+pr24Visto = function () {
+  try { if (PR24.m50 === iso(TODAY)) return true; if (PR24.d50 && Date.now() - PR24.d50 < 3600e3) return true; } catch (e) {}
+  return _pvToq50.apply(this, arguments);
+};
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('#pr24ov [data-act]'); if (!b) return;
+  if (b.dataset.act === 'pr24x') PR24.d50 = Date.now(); else PR24.m50 = iso(TODAY);
+}, true);
+(function () {
+  try { new MutationObserver(function (M) { M.forEach(function (m) { Array.prototype.forEach.call(m.addedNodes, function (n) { if (n.id === 'pr24ov') { T50.nPr = (T50.nPr || 0) + 1; t50Pon('sale la ventana del precio (vez ' + T50.nPr + ')'); } }); }); }).observe(document.body, { childList: true }); } catch (e) {}
+})();

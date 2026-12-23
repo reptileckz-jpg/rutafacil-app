@@ -21,5 +21,15 @@ p=await nueva();
 r=await p.evaluate(()=>new Promise(res=>{window.addEventListener('click',e=>{if(e.isTrusted&&e.target.closest('#pr24ov')){e.stopImmediatePropagation();e.preventDefault()}},true);var b=document.querySelector('#pr24ov [data-act="pr24x"]');var R=b.getBoundingClientRect();
  b.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,clientX:R.left+5,clientY:R.top+5}));setTimeout(()=>res({pr:!!document.getElementById('pr24ov'),root:document.getElementById('root').inert}),600)}));
 ok(!r.pr&&!r.root,'si no llega el click, el botón responde igual',r);await p.close();
+/* el toque le llega a otra cosa (lo de atrás) aunque el dedo estaba sobre "Está bien, el de ayer" */
+p=await nueva();
+r=await p.evaluate(()=>new Promise(res=>{var b=document.querySelector('#pr24ov [data-act="pr24ayer"]');var R=b.getBoundingClientRect(),x=R.left+R.width/2,y=R.top+R.height/2;
+ window.dispatchEvent(new PointerEvent('pointerdown',{clientX:x,clientY:y}));document.body.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,clientX:x,clientY:y}));
+ setTimeout(()=>res({pr:!!document.getElementById('pr24ov'),conf:S.precio.conf===iso(TODAY),t:T50.L.slice(-3).join(' | ')}),600)}));
+ok(!r.pr&&r.conf,'si el toque se desvía, cuenta el botón que estaba bajo el dedo',r);await p.close();
+/* el celular no puede guardar la marca (almacenamiento lleno): la ventana no regresa sola */
+for(const a of ['pr24cam','pr24x']){p=await nueva();
+ r=await p.evaluate(a=>new Promise(res=>{var o=Storage.prototype.setItem;Storage.prototype.setItem=function(){throw new DOMException('lleno','QuotaExceededError')};document.querySelector('#pr24ov [data-act="'+a+'"]').click();render();setTimeout(()=>{render();Storage.prototype.setItem=o;res({pr:!!document.getElementById('pr24ov')})},400)}),a);
+ ok(!r.pr,'con el almacenamiento lleno, "'+a+'" no hace que la ventana regrese',r);await p.close()}
 r=await b.newPage().then(async q=>{await q.addInitScript(()=>{window.__pnTest=1});await q.goto('file:///mnt/user-data/outputs/platanos-primera-vez.html');await q.waitForTimeout(800);const n=await q.evaluate(()=>{S.role='admin';S.pinOk[pinKey()]=true;render();return FALLO77.n});await q.close();return n});ok(r===0,'la app dibuja sin fallas',r);
 ok(!errs.length,'sin errores',errs);console.log(nOK+' OK · '+nF+' FAIL');await b.close()})();

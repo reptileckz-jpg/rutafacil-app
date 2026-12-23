@@ -76,6 +76,7 @@ window.addEventListener('click', function (e) {
    los de dinero (efectivo, ticket, deuda, faltante, pago, caja, banco) van primero; luego cajas y fruta; luego lo demás (fotos, visitas). ---------- */
 function pri73(o) {
   var t = String((o && (o.t + ' ' + (o.d || ''))) || '');
+  if (/sin señal|última ubicación/i.test(t)) return 3;
   if (/\$|efectivo|ticket|debe|deuda|faltante|faltaron|pag[oóa]|cobr|caja|banco|abono|crédito/i.test(t)) return 2;
   if (/cajas|taras|vac[ií]as|fruta|merma|kilos|bodega/i.test(t)) return 1;
   return 0;

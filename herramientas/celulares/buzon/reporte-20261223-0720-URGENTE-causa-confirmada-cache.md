@@ -44,3 +44,8 @@ El cierre del 31 dic, que se recibió por "cierre atrasado", ya no revive: `rec5
 
 ## Otra falla encontrada
 **SERIO · El odómetro final viene llenado con un número equivocado.** Cierre, paso 1: nadie escribió nada y ya decía 88,855 (90 km). La app misma avisa "la ruta era de ~20 km: 70 km de más". Si el chofer no lo nota, al dueño le llega una alarma falsa.
+
+## Ojo al arreglarlo (visto en `nube/entrada.js`, línea 45)
+`onSnapshot(collection(db, path), snap => …)` está **sin** `{ includeMetadataChanges: true }`. Con esa forma, si el caché ya es igual a la nube, Firestore no manda un segundo aviso con `fromCache = false`. Si solo se espera "la primera respuesta que no sea caché", en un día sin cambios la app se quedaría esperando para siempre.
+
+Opciones: usar `includeMetadataChanges: true` (y cuidar que no redibuje de más), o al arrancar pedir una vez los datos del servidor con `getDocsFromServer`, con un límite de tiempo por si no hay señal.

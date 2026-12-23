@@ -39,7 +39,10 @@ function rec58Repara() {
       if (!h || h.parcial120 || h.recibido94 || h.cierreReg82) return;
       var m = M[(+h.ch) + '|' + h.f]; if (!m || !m.reg) return;
       /* un cierre recibido no se recibe dos veces: si ya está como atrasado recibido, no se suma aquí */
-      var atr = (S.atras93 || {})[(+h.ch) + '|' + h.f]; if (atr && atr.hecho) return;
+      /* 58b · solo se salta si su dinero de verdad entró por "cierre atrasado" (cierresPrev); las marcas de la memoria no suman dinero */
+      var porAtr = (S.cierresPrev || []).some(function (c) { return c && c.atras94 && +c.ch === +h.ch && c.f === h.f; })
+        || (S.rutasHist || []).some(function (x) { return x && x !== h && x.recibido94 && +x.ch === +h.ch && x.f === h.f; });
+      if (porAtr) return;
       h.log = JSON.parse(JSON.stringify(m.log || [])); h.res = JSON.parse(JSON.stringify(m.res)); h.enviado = true;
       h.cierreReg82 = JSON.parse(JSON.stringify(m.reg)); if (m.recep && !h.recep82) h.recep82 = JSON.parse(JSON.stringify(m.recep)); h.rep58 = 1;
       S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: 'La app', x: 'La ruta guardada del ' + fCorta91(h.f) + ' de ' + chofN(+h.ch) + ' había perdido su cierre: se regresaron sus ' + (m.log || []).length + ' venta(s) y lo recibido (' + money(num(m.reg.rec)) + ')' });

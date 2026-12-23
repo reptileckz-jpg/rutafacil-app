@@ -20,6 +20,14 @@ ok(r.log===1&&r.rec===520&&r.env,'si una copia vieja lo pisa, se regresan sus ve
 ok(r.hist,'queda anotado en el historial',r);
 r=await p.evaluate(()=>{var h=S.rutasHist.filter(x=>x.rep58)[0];var n=S.hist.length;render();render();return {n2:S.hist.length-n}});
 ok(r.n2===0,'no se repara dos veces',r);
+r=await p.evaluate(()=>{var D=+S.chofHoy,ay=iso(new Date(TODAY.getTime()-864e5));var h=S.rutasHist.filter(x=>+x.ch===D&&x.f===ay)[0];
+ /* marca de atrasado puesta por la memoria (sin dinero): sí se repara */
+ S.atras93=S.atras93||{};S.atras93[D+'|'+ay]={id:D,f:ay,hecho:1,ef:520};h.log=[{id:'q1'},{id:'q2'}];h.res=null;h.enviado=false;delete h.cierreReg82;render();var a=!!h.cierreReg82&&h.log.length===1;
+ /* si su dinero sí entró por cierre atrasado (cierresPrev), no se suma otra vez */
+ S.cierresPrev=(S.cierresPrev||[]).concat([{n:9,ch:D,f:ay,atras94:1,ef:520}]);h.log=[{id:'q1'}];delete h.cierreReg82;h.res=null;render();var b=!h.cierreReg82;
+ S.cierresPrev.pop();return {a,b}});
+ok(r.a,'con marca de atrasado de la memoria (sin dinero) sí se repara',r);
+ok(r.b,'si el dinero ya entró por cierre atrasado, no se repara (no se cuenta doble)',r);
 r=await p.evaluate(()=>{var ay=iso(new Date(TODAY.getTime()-864e5));S.role='rep';S.rutaDia80=ay;var on=NB.on,li=NB.listo,fr=NB.fresco56;NB.on=true;NB.listo=true;NB.fresco56=false;var h=ruta();NB.on=on;NB.listo=li;NB.fresco56=fr;S.role='admin';return /Buscando los datos de hoy/.test(h)&&!/JORNADA FINALIZADA/.test(h)});
 ok(r,'el chofer, mientras llega la nube, ve "Buscando los datos de hoy…"',r);
 ok(!errs.length,'sin errores',errs);console.log(nOK+' OK · '+nF+' FAIL');await b.close()})();

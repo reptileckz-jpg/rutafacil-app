@@ -100,3 +100,22 @@ detCaso6 = function (c) {
   }
   return _dc74.apply(this, arguments);
 };
+/* ---------- Estado de cuenta del proveedor (reporte 0529 #5: "Le debes $10,900" y solo listaba una carga de $2,400):
+   ahora también lista la deuda anotada a mano (la "deuda vieja") y sus pagos, en efectivo o transferencia. El saldo ya la incluía. ---------- */
+var _pE74 = provEstadoHTML;
+provEstadoHTML = function (n) {
+  var h = _pE74.apply(this, arguments);
+  try {
+    var D = (S.prov || []).filter(function (d) { return d && d.n === n && num(d.tot) > 0.005; });
+    var P = (S.provPag || []).filter(function (p) { return p && p.n === n; }).map(function (p) { return { f: p.f, m: p.m, forma: 'Efectivo' }; })
+      .concat((S.provPagT || []).filter(function (p) { return p && p.n === n; }).map(function (p) { return { f: p.f, m: p.m, forma: p.forma || 'Transferencia' }; }));
+    if (!D.length && !P.length) return h;
+    var add = (D.length ? '<div class="lbl" style="margin-top:6px"><b>Deuda anotada a mano</b></div>' + D.map(function (d) { var pen = r2(num(d.tot) - num(d.ab)); return rw((d.f ? fmtF(d.f) : 'Deuda vieja') + '<br><span class="lbl">' + money(num(d.tot)) + (num(d.ab) > 0.005 ? ' · pagado ' + money(num(d.ab)) : '') + (d.nota || d.n2 ? ' · ' + esc(d.nota || d.n2) : '') + '</span>', pen > 0.005 ? money(pen) : 'Pagada', pen > 0.005 ? 'neg' : ''); }).join('') : '')
+      + (P.length ? '<div class="lbl" style="margin-top:6px"><b>Pagos de la deuda anotada</b></div>' + P.slice().reverse().map(function (p) { return rw(fmtF(p.f) + ' · ' + esc(p.forma), money(num(p.m))); }).join('') : '');
+    var k = '<div class="row" style="min-height:48px"><b>Saldo</b>';
+    if (h && h.indexOf(k) > -1) return h.replace(k, add + k);
+    var sal = provSaldo(n), kk = 'pe' + encodeURIComponent(n).replace(/%/g, '');
+    return '<details class="card" data-k="' + kk + '"' + (S.dOpen[kk] ? ' open' : '') + ' style="padding:8px 10px;margin:8px 0"><summary><b>Estado de cuenta</b><span class="lbl">' + (sal > 0.005 ? 'Le debes ' + money(sal) : 'Sin deuda') + '</span></summary>'
+      + add + '<div class="row" style="min-height:48px"><b>Saldo</b><span class="mid' + (sal > 0.005 ? ' neg' : '') + '">' + money(sal) + '</span></div>' + provPagoForm(n) + '</details>';
+  } catch (e) { return h; }
+};

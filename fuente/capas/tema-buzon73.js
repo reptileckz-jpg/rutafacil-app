@@ -88,3 +88,32 @@ if (typeof c30Items === 'function') {
     return L;
   };
 }
+/* ---------- Teclado abierto (reporte 0951 #5: en el paso 1 de la entrega la barra "Siguiente" y el menú de abajo tapaban cajas y kilos):
+   mientras el teclado está abierto, se esconde la barra de abajo y la de "Atrás / Siguiente" deja de flotar (queda en su lugar, al final). ---------- */
+(function () {
+  try {
+    var st = document.createElement('style'); st.id = 'kb73';
+    st.textContent = 'html.kbopen nav.tabs,html.kbopen .tabs.bottom,html.kbopen #fab88,html.kbopen .fabbar{display:none!important}'
+      + 'html.kbopen .wz-nav{position:static!important}';
+    (document.head || document.documentElement).appendChild(st);
+  } catch (e) {}
+})();
+/* ---------- Si lo que falta es una foto o un botón (reporte 1039 #2), se cierra el teclado para que se vea el botón de la foto ---------- */
+if (typeof faltaPon === 'function') {
+  var _fP73 = faltaPon;
+  faltaPon = function (sel) {
+    var r = _fP73.apply(this, arguments);
+    try {
+      var el = typeof faltaEl === 'function' ? faltaEl() : null, a = document.activeElement;
+      if (el && el.tagName !== 'INPUT' && el.tagName !== 'SELECT' && el.tagName !== 'TEXTAREA' && a && /^(INPUT|TEXTAREA)$/.test(a.tagName)) a.blur();
+    } catch (e) {}
+    return r;
+  };
+}
+/* ---------- "Borrar datos de prueba" también borra la copia de los cierres recibidos (58), para que no regresen ventas viejas ---------- */
+var _bp73 = borrarPrueba;
+borrarPrueba = function () {
+  var r = _bp73.apply(this, arguments);
+  try { if (typeof REC58 !== 'undefined') { REC58.m = {}; try { localStorage.removeItem(REC58.k); } catch (e) {} } } catch (e) {}
+  return r;
+};

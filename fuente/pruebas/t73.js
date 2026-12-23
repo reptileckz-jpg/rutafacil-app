@@ -22,4 +22,8 @@ r=await p.evaluate(()=>{var A=avisos;avisos=function(){var L=A.apply(this,argume
 ok(r.vis===5&&r.tot>6&&/Ver los otros/.test(r.mas||'')&&r.vis2===r.tot,'Personal con muchos pendientes: enseña 5 y "Ver los otros N"',r);
 r=await p.evaluate(()=>{var P=pendTodos92;pendTodos92=function(){return [{x:'Falta la foto de la fachada de C1',t:'clientes',u:true},{x:'Visita pendiente a C1',t:'clientes',u:true},{x:'URGENTE: Danu dejó a C1 sin ticket: debe $520',t:'clientes',u:true}]};var L=c30Items().map(o=>o.t);pendTodos92=P;return L});
 ok(/ticket|\$520/.test(r[0]||''),'el aviso de dinero (sin ticket, debe $520) sale primero',r);
+r=await p.evaluate(()=>{document.documentElement.classList.add('kbopen');var n=document.querySelector('nav.tabs');var d=n?getComputedStyle(n).display:'none';var w=document.createElement('div');w.className='wz-nav';document.body.appendChild(w);var ps=getComputedStyle(w).position;w.remove();document.documentElement.classList.remove('kbopen');return {d,ps}});
+ok(r.d==='none'&&r.ps==='static','con el teclado abierto no flotan la barra de abajo ni "Siguiente"',r);
+r=await p.evaluate(()=>{var M=rec58();M['x|1']={rec:100};rec58Guarda&&rec58Guarda();var cf=window.confirm;window.confirm=()=>true;try{borrarPrueba()}catch(e){return 'err '+e.message}window.confirm=cf;return {n:Object.keys(rec58()).length,ls:localStorage.getItem('rec58')}});
+ok(r&&r.n===0&&!r.ls,'"Borrar datos de prueba" también borra la copia de cierres recibidos',r);
 ok(!errs.length,'sin errores',errs);console.log(nOK+' OK · '+nF+' FAIL');await b.close()})();

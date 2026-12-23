@@ -6,7 +6,7 @@ await ev(()=>{S.popVisto={admin:iso(TODAY),cont:iso(TODAY)};S.precio.conf=iso(TO
 let r=await ev(()=>({pill:(document.querySelector('.compill')||{}).innerText,tip:[...document.querySelectorAll('.card.next .comtip')].map(x=>x.innerText)}));
 ok(r.pill&&/Hoy llevas ganado/.test(r.pill)&&/Esta semana/.test(r.pill)&&/(vs la pasada|La pasada)/.test(r.pill)&&/3 días/.test(r.pill),'"Hoy llevas", la semana contra la pasada y la racha',r.pill);
 ok(r.tip.some(x=>/Esta entrega te deja ~\$/.test(x)),'"Esta entrega te deja ~$"',r.tip);
-await p.screenshot({path:'v50/com1.png'});
+await p.screenshot({path:'v50/comida1.png'});
 // entrega de contado: sube lo ganado y sale el +$
 let h0=await ev(()=>r2(logCash()*comPct(chofHoyObj())));
 await ev(()=>{var i=curStop();S.cur=i;resetDraft(cl(S.stops[i].c));S.d.R=4;S.d.M=0;S.d.V=0;S.d.mode='todo';S.tab.rep='entrega';render()});await W(150);
@@ -14,7 +14,7 @@ r=await ev(()=>{var t=document.querySelector('main').innerText;return /Si te pag
 await click('[data-act="entconf"]');await W(150);await click('[data-act="guardar"]');await W(300);
 await ev(()=>{S.tab.rep='ruta';render()});await W(120);
 r=await ev(()=>({v:num(document.querySelector('.compill').getAttribute('data-v')),fl:!!document.querySelector('.comfloat'),t:(document.querySelector('.comfloat')||{}).textContent}));ok(r.v>h0&&r.fl,'al entregar sube y sale el +$',r);
-await p.screenshot({path:'v50/com2.png'});
+await p.screenshot({path:'v50/comida2.png'});
 // a crédito no suma
 let v1=r.v;await ev(()=>{var i=curStop();S.cur=i;var c=cl(S.stops[i].c);c.credOk=true;S.permOk[c.id]=iso(TODAY);resetDraft(c);S.d.R=3;S.d.M=0;S.d.V=0;S.d.abono=0;S.d.mode='credito';S.tab.rep='entrega';render()});await click('[data-act="entconf"]');await W(150);await click('[data-act="guardar"]');await W(300);
 await ev(()=>{S.nota.waOk=true;S.tab.rep='ruta';render()});await W(150);r=await ev(()=>num(document.querySelector('.compill').getAttribute('data-v')));ok(Math.abs(r-v1)<0.01,'lo fiado no suma comisión',[v1,r]);

@@ -36,3 +36,44 @@ salirHTML = function () {
   } catch (e) {}
   return h;
 };
+/* ---------- "Gastos fijos" (reporte 0529 #6: decía $0 con un sueldo del dueño de $9,533 por quincena):
+   el total del negocio sigue sin tu sueldo (no es gasto del negocio, decisión de Ricardo), pero ahora se ve aparte cuánto es tu sueldo al mes
+   y cuánto sale en total de la caja al mes. ---------- */
+function ret74Mes() {
+  return sum((S.fijos || []).filter(function (f) { return f && f.retiro; }), function (f) { var fr = f.frec || 'mensual'; return num(f.m) * ({ semanal: 4.33, quincenal: 2, mensual: 1, bimestral: 0.5, anual: 1 / 12 }[fr] || 1); });
+}
+var _fH74 = fijosHTML;
+fijosHTML = function () {
+  var h = _fH74.apply(this, arguments);
+  try {
+    var rm = r2(ret74Mes()); if (!(rm > 0) || typeof h !== 'string') return h;
+    var k = 'se restan de la utilidad</span></div>';
+    if (h.indexOf(k) > -1) h = h.replace(k, k + '<div class="lbl" style="margin-top:4px">Más tu sueldo: <b>' + money(rm) + '</b> al mes (baja la caja, pero no es gasto del negocio).</div><div style="margin-top:2px">Todo lo que sale de la caja al mes: <b>' + money(r2(fijoMes() + rm)) + '</b></div>');
+  } catch (e) {}
+  return h;
+};
+/* ---------- Gastos fijos dados de alta hoy (reporte 0529 #7: la renta dada de alta el 23 dic salía "vencida desde el 28 nov";
+   el sueldo del dueño pedía el del 15 dic cuando el negocio empezó el 23): un gasto fijo nuevo empieza a contar desde que se dio de alta
+   (o desde que se borraron los datos de prueba). Los que ya existían siguen igual. ---------- */
+var _fPr74 = fijoPrev;
+fijoPrev = function (f) {
+  var p = _fPr74.apply(this, arguments);
+  try {
+    var ini = f && f.alta74; if (S.borrado68 && (!ini || S.borrado68 > ini)) ini = ini ? S.borrado68 : null;
+    if (p && ini && iso(p) < ini) return null;
+  } catch (e) {}
+  return p;
+};
+document.addEventListener('click', function (e) {
+  var b = e.target && e.target.closest && e.target.closest('[data-act="fijoadd"]'); if (!b) return;
+  setTimeout(function () { try { var f = (S.fijos || [])[S.fijos.length - 1]; if (f && !f.alta74 && !f.pag) f.alta74 = iso(TODAY); } catch (er) {} }, 0);
+});
+if (typeof WZ !== 'undefined' && WZ.suel35 && typeof WZ.suel35.guardar === 'function') {
+  var _wzG74 = WZ.suel35.guardar;
+  WZ.suel35.guardar = function () {
+    var antes = (S.fijos || []).filter(function (x) { return x && x.retiro && x.s35; })[0];
+    var r = _wzG74.apply(this, arguments);
+    try { if (!antes) { var f = (S.fijos || []).filter(function (x) { return x && x.retiro && x.s35; })[0]; if (f && !f.alta74) f.alta74 = iso(TODAY); } } catch (e) {}
+    return r;
+  };
+}

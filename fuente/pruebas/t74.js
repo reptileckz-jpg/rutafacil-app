@@ -7,4 +7,8 @@ let r=await p.evaluate(()=>{var c=S.choferes.filter(x=>x.puesto==='chofer')[0];v
 ok(r.vacio||!(r.m>0)||Math.abs(r.it-r.m)<0.5,'el sueldo de esta semana en "Lo que va a salir" es el mismo que en Sueldos',r);
 r=await p.evaluate(()=>{var c=S.choferes.filter(x=>x.puesto==='chofer')[0];var z0=JSON.stringify(c.sz);c.sz={tipo:'dia',porDia:0};var L=salirItems(7).filter(x=>x.g==='Sueldos'&&x.t.indexOf(c.n)>-1).map(x=>x.t);var h=salirHTML();c.sz=JSON.parse(z0);return {L,h:/les? falta/.test(h)}});
 ok(/falta ponerle su sueldo/.test(r.L[0]||'')&&r.h,'sin sueldo puesto: "falta ponerle su sueldo" y aviso en la tarjeta',r);
+r=await p.evaluate(()=>{var k=S.fijos;S.fijos=[{n:'Renta',m:'3000',frec:'mensual',dia:'1'},{n:'Mi sueldo',m:'9533',frec:'quincenal',dia:'15',retiro:true}];var h=fijosHTML();var fm=fijoMes();S.fijos=k;return {fm,t:h.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ')}});
+ok(r.fm===3000&&/Más tu sueldo: \$19,066/.test(r.t)&&/Todo lo que sale de la caja al mes: \$22,066/.test(r.t),'Gastos fijos: el negocio $3,000, más tu sueldo $19,066, total $22,066',r);
+r=await p.evaluate(()=>{var k=S.fijos;var f1={n:'Renta',m:'3000',frec:'mensual',dia:'1',pag:''},f2={n:'Renta',m:'3000',frec:'mensual',dia:'1',pag:'',alta74:iso(TODAY)};S.fijos=[f1,f2];var a=!!fijoPrev(f1),b2=!!fijoPrev(f2),pg=fijoPag(f2);S.fijos=k;return {viejo:a,nuevo:b2}});
+ok(r.viejo&&!r.nuevo,'renta dada de alta hoy: no sale vencida de antes; la que ya existía sigue igual',r);
 ok(!errs.length,'sin errores',errs);console.log(nOK+' OK · '+nF+' FAIL');await b.close()})();

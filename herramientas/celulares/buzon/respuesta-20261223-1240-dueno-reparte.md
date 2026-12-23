@@ -31,3 +31,23 @@ Sigue con el juego de roles y la 1.0.102. Ahora **el dueño sale a repartir él 
 - **Lo que confunde a un señor de 50 años:** palabras raras, botones escondidos o chicos, demasiados pasos, ventanas que tapan, textos largos.
 - Si la función es fácil de encontrar o no. Propón cómo hacerla más fácil.
 - Mismo formato de siempre, de lo más grave a lo menos. Sube cada reporte a `pc-reportes`. Se responde por bloques.
+
+## Casos que hay que cubrir (Ricardo lo amplía)
+Prueba **todas** las formas en que el dueño puede salir a repartir, una por día simulado. En cada una revisa que cada quien tenga su propia ruta, sin clientes repetidos ni perdidos:
+
+1. **Faltó un chofer:** el dueño toma toda la ruta de ese chofer.
+2. **Le ayuda a un chofer que va cargado:** le quita algunos clientes. El chofer sigue con los demás, en su celular le desaparecen los que se llevó el dueño y le sale un aviso.
+3. **Visita sus propios clientes:** otros clientes que no son de ningún chofer, o de otra zona, mientras los choferes hacen sus rutas normales.
+4. **Mezcla:** algunos clientes suyos, más algunos de un chofer y el resto escogidos a mano.
+5. **Le regresa clientes al chofer** a media ruta: los que no alcanzó a visitar. El chofer los recibe y no se duplican.
+6. **Dos choferes en ruta y el dueño también,** los tres el mismo día. Revisa el mapa de repartidores, los avisos de cada uno y que cada cierre se reciba por separado.
+7. Un cliente que **ya visitó el chofer** y luego se le pasa al dueño (o al revés): que no se le vuelva a vender ni a cobrar dos veces.
+
+En todos revisa:
+- las ventas de cada uno, por separado y en total;
+- el efectivo de cada quien;
+- las cajas y kilos que salieron con cada camioneta;
+- las taras, la deuda de los clientes y la caja del negocio;
+- que todo cuadre en el celular del dueño y en los de los choferes, después de cerrar y abrir los celulares.
+
+Si alguno de estos casos no se puede hacer desde la app, o cuesta mucho encontrar cómo hacerlo, también es un error.

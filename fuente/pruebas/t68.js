@@ -14,6 +14,6 @@ ok(r.a[0]===21,'sin fecha de inicio cuenta todos los días (como antes)',r);
 ok(r.b[0]===4&&r.b[2]&&r.b[1]<r.a[1]&&r.a[1]>0,'después de borrar datos de prueba, el Mes empieza ese día (menos sueldos)',r);
 r=await p.evaluate(()=>{S.borrado68=null;borrarPrueba();return S.borrado68===iso(TODAY)});
 ok(r,'"Borrar datos de prueba" guarda la fecha',r);
-r=await p.evaluate(()=>{S.role='rep';S.salida.ok=true;S.inv.reparto=10;S.tab.rep='entrega';var i=curStop(),c=cl(S.stops[i].c);c.vac=2;resetDraft(c);S.d.R=4;S.d.V=4;S.d._vAuto=true;render();S.d.R=0;render();var v=S.d.V;S.role='admin';return v});
-ok(r===2,'68b · sin dejarle cajas y debiendo 2, la propuesta de vacías baja a 2 (no 4)',r);
+r=await p.evaluate(()=>{S.role='rep';S.salida.ok=true;S.inv.reparto=10;S.tab.rep='entrega';var i=curStop(),c=cl(S.stops[i].c);c.vac=2;resetDraft(c);S.d.R=4;S.d.V=4;S.d._vAuto=true;window.__vac62No=0;render();S.d.R=0;render();var v=S.d.V,bt=(document.getElementById('vok62')||{}).textContent;window.__vac62No=1;S.role='admin';return [v,bt]});
+ok(r[0]===2&&/me dio 2/.test(r[1]),'68b · sin dejarle cajas y debiendo 2, la propuesta de vacías baja a 2 (no 4)',r);
 ok(!errs.length,'sin errores',errs);console.log(nOK+' OK · '+nF+' FAIL');await b.close()})();

@@ -24,12 +24,13 @@ borrarPrueba = function () {
 };
 try { if (NB_SH.indexOf('borrado68') < 0) NB_SH.push('borrado68'); } catch (e) {}
 
-/* ---------- 68b · vacías propuestas: nunca más de las que puede devolver (lo que le dejas + lo que debe) — reporte 1049 #2 ---------- */
+/* ---------- 68b · vacías propuestas: nunca más de las que puede devolver (lo que le dejas + lo que debe) — reporte 1049 #2 ----------
+   Se ajusta solo cuando sale el botón "✓ Sí, me dio X" (antes de dibujarlo), así se confirma el mismo número que se guarda. */
+function v68Tope() {
+  try { var d = S.d; if (S.role === 'rep' && S.tab && S.tab.rep === 'entrega' && d && d._vAuto && !d.vOk62 && typeof tope5 === 'function') { var t = tope5(d); if (t && num(d.V) > t.max) { var lim = S._d0 === JSON.stringify(d); d.V = t.max; if (lim) S._d0 = JSON.stringify(d); } } } catch (e) {}
+}
 var _rdV68 = render;
 render = function () {
-  try {
-    var d = S.d;
-    if (S.role === 'rep' && d && d._vAuto && !d.vOk62 && typeof tope5 === 'function') { var t = tope5(d); if (t && num(d.V) > t.max) d.V = t.max; }
-  } catch (e) {}
+  try { if (!window.__vac62No && typeof vac62Falta === 'function' && vac62Falta()) v68Tope(); } catch (e) {}
   return _rdV68.apply(this, arguments);
 };

@@ -94,6 +94,8 @@ jobs:
 
       - name: Reglas a la nube de PRUEBAS (las mismas de la real)
         if: env.PRUEBAS == '1'
+        # si la llave no tiene permiso para publicar reglas, la APK se arma igual (las reglas se pegan a mano en la consola)
+        continue-on-error: true
         env:
           SA: ${{ secrets.FIREBASE_SA_PRUEBAS }}
         run: |

@@ -19,3 +19,21 @@ function t77Arregla() {
 }
 var _rdT77 = render;
 render = function () { var r = _rdT77.apply(this, arguments); t77Arregla(); return r; };
+/* ---------- "Toca pagarle su semana: $0" sin explicar (reporte 0512 b8): si sale $0 (o menos que su sueldo) por adelantos o
+   faltantes, el aviso dice de cuánto era la semana y cuánto se le descontó. Solo texto. ---------- */
+function sz77Expl(k) {
+  try {
+    var ad = num(k.ad), fa = num(k.fa); if (!(ad + fa > 0.5)) return '';
+    return ' (semana ' + money(k.br) + ' − ' + [ad > 0.5 ? 'adelantos ' + money(ad) : '', fa > 0.5 ? 'faltantes ' + money(fa) : ''].filter(Boolean).join(' − ') + (num(k.resto) > 0.5 ? '; todavía debe ' + money(k.resto) : '') + ')';
+  } catch (e) { return ''; }
+}
+var _sz9T77 = sz9Txt;
+sz9Txt = function (x) { var t = _sz9T77.apply(this, arguments); try { t += sz77Expl(x.k); } catch (e) {} return t; };
+var _abM77 = abrirModal;
+abrirModal = function (t, m) {
+  try {
+    var mm = /^Ya recibiste el cierre de (.+)$/.exec(String(t || ''));
+    if (mm) { var c = (S.choferes || []).filter(function (ch) { return esc(ch.n) === mm[1]; })[0]; if (c) { var e2 = sz77Expl(szCalc(c)); if (e2) { var a = [].slice.call(arguments); a[1] = String(m || '').replace(/\.$/, '') + e2 + '.'; return _abM77.apply(this, a); } } }
+  } catch (e) {}
+  return _abM77.apply(this, arguments);
+};

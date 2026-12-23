@@ -17,8 +17,8 @@ const URL=process.argv[2]||'/mnt/user-data/outputs/platanos-primera-vez.html';
  /* cliente que debe dinero y vacías: 3 pasos */
  let r=await est();ok(/Paso 1 de 3 · Qué le dejas/.test(r.paso)&&r.deja&&!r.vacias&&r.noEstaba&&r.parada&&r.bar&&r.siguiente&&!r.guardar,'paso 1: qué le dejas, "No estaba", la parada y la barra con Siguiente',r);
  await p.evaluate(()=>{S.d.R=0;S.d.M=0;S.d.abono=0;render()});await sig();r=await est();
- ok(/Paso 1 de 3/.test(r.paso)&&/Agrega cajas, kilos o un abono/.test(r.toast),'sin cajas, kilos ni abono no avanza',r);
- await p.evaluate(()=>{S.d.R=4;S.d.M=3;render()});await sig();r=await est();
+ ok(/Paso 2 de 3 · Cobro/.test(r.paso),'63 · el cliente debe: sin cajas ni kilos pasa al cobro para dejar solo un abono',r);
+ await p.evaluate(()=>{entPon125(0);S.d.R=4;S.d.M=3;render()});await sig();r=await est();
  ok(/Paso 2 de 3 · Cobro/.test(r.paso)&&!r.deja&&!r.vacias&&r.bar,'paso 2: el cobro',r);
  ok(await p.evaluate(()=>{var m=document.querySelector('main'),hd=m.querySelector('[data-x="ent125hd"]'),av=m.querySelector('.entav');return !!(hd&&(!av||hd.compareDocumentPosition(av)&Node.DOCUMENT_POSITION_FOLLOWING))}),'los avisos del cobro van debajo del título del paso');
  await sig();r=await est();ok(/Paso 3 de 3 · Cajas vacías y taras/.test(r.paso)&&r.vacias&&r.guardar&&r.guardarTxt==='Revisar y guardar'&&!r.siguiente,'paso 3: vacías y "Revisar y guardar"',r);

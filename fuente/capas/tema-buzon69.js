@@ -35,7 +35,7 @@ rest65Aplica = function (o) {
   try {
     var fb = String(o && o.fecha || '').slice(0, 10), L = rest69Hoy();
     if (fb && fb < iso(TODAY) && L.length) {
-      abrirModal('No se puede restaurar ahorita', 'Ese respaldo es del ' + esc(fCorta91(fb)) + ' y hoy ya hubo ventas o salidas (' + esc(L.join(', ')) + '). Si lo restauras se perderían las deudas, abonos y cajas de hoy.<br><br>Usa un respaldo de hoy, o restáuralo mañana temprano antes de que salgan las rutas.', [['Entendido', 'modalx']]);
+      abrirModal('No se puede restaurar ahorita', 'Ese respaldo es del ' + esc(fCorta91(fb)) + ' y hoy ya hubo ventas o salidas (' + esc(L.join(', ')) + '). Si lo restauras se perderían las deudas, abonos y cajas de hoy.<br><br>Usa un respaldo de hoy, o restáuralo mañana temprano antes de que salgan las rutas.', []);
       return;
     }
   } catch (e) {}

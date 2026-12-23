@@ -60,6 +60,12 @@ window.addEventListener('change', function (e) {
     var o = null; try { o = JSON.parse(fr.result); } catch (er) {} t.value = '';
     if (!o || !o.datos || o.app !== 'Ruta Fácil') { toast('Ese archivo no es un respaldo de Ruta Fácil'); return; }
     var fb = String(o.fecha || '').slice(0, 10), er = rest65EnRuta();
+    /* 70: si es de otro día y hoy ya hubo movimiento, avisar desde el principio (antes decía "su ruta se conserva" y luego no dejaba) */
+    var L69 = typeof rest69Hoy === 'function' ? rest69Hoy() : [];
+    if (fb && fb < iso(TODAY) && L69.length) {
+      abrirModal('No se puede restaurar ahorita', 'Ese respaldo es del ' + esc(fCorta91(fb)) + ' y hoy ya hubo ventas o salidas (' + esc(L69.join(', ')) + '). Si lo restauras se perderían las deudas, abonos y cajas de hoy.<br><br>Usa un respaldo de hoy, o restáuralo mañana temprano antes de que salgan las rutas.', []);
+      return;
+    }
     wzSeguro('Se reemplaza todo lo de este celular por el respaldo del ' + esc(fb) + '. Lo que hiciste después se pierde. Si hay nube, también se sube.'
       + (er.length ? ' Están en ruta: ' + esc(er.join(', ')) + '. Su ruta de hoy se conserva.' : ''), function () { rest65Aplica(o); }, 'Sí, restaurar');
   };

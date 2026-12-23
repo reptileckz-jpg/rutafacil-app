@@ -1,3 +1,3 @@
-pruebas-1.0.90
-https://github.com/reptileckz-jpg/rutafacil-app/releases/download/pruebas-1.0.90/RutaFacil-PRUEBAS-1.0.90.apk
-Arreglo del punto 55 (cambio de día: ventas de ayer borradas, salida del chofer reiniciada, cierre recibido que revive). Ver buzon/respuesta más nueva.
+pruebas-1.0.92
+https://github.com/reptileckz-jpg/rutafacil-app/releases/download/pruebas-1.0.92/RutaFacil-PRUEBAS-1.0.92.apk
+Arreglo del punto 56 (esperar a la nube y no a la caché al cambiar de día; memoria de cierres recibidos el mismo día). Ver buzon/respuesta más nueva.

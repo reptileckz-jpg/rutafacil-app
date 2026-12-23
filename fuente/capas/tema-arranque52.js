@@ -127,7 +127,7 @@ window.addEventListener('click', function (e) {
   try {
     var v = vehHoy(), cap = num(v && v.capL), lt = num(S.rc.litros); if (!(cap > 0) || !(lt > 0)) return;
     if (lt > cap * 1.05) { e.preventDefault(); e.stopImmediatePropagation(); toast('No caben ' + lt + ' litros: el tanque de ' + (v.n || 'este vehículo') + ' es de ' + cap + ' litros. Revisa el ticket.'); return; }
-    var niv = (S.cierre && (S.cierre.tank || S.cierre.tankIni)) || '', fr = (typeof TANK !== 'undefined' && TANK[niv] != null) ? TANK[niv] : null;
+    var niv = (S.cierre && (S.cierre.tankIni || S.cierre.tank)) || '', fr = (typeof TANK !== 'undefined' && TANK[niv] != null) ? TANK[niv] : null;
     if (fr != null && lt > cap * (1 - fr) * 1.15 + 5) {
       S.avPrecio = S.avPrecio || [];
       S.avPrecio.push('Revisa la gasolina de ' + chofN(S.chofHoy) + ': anotó ' + lt + ' litros, pero con el tanque en ' + niv + ' solo le cabían unos ' + Math.round(cap * (1 - fr)) + ' (' + (v.n || '') + ')');

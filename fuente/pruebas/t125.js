@@ -5,7 +5,7 @@ const {chromium}=require('playwright');
 const URL=process.argv[2]||'/mnt/user-data/outputs/platanos-primera-vez.html';
 (async()=>{const b=await chromium.launch();let nOK=0,nF=0;const ok=(c,m,x)=>{c?nOK++:nF++;console.log((c?'OK   ':'FAIL ')+m+(x!==undefined?' '+JSON.stringify(x).slice(0,300):''))};
  const p=await (await b.newContext({viewport:{width:360,height:780}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(String(e)));p.on('dialog',d=>d.accept());
- await p.addInitScript(()=>{window.__pnTest=1;window.__hora93=11});await p.goto('file://'+URL);await p.waitForTimeout(900);
+ await p.addInitScript(()=>{window.__pnTest=1;window.__vac62No=1;/*62: vacías se confirman aparte (t62)*/window.__hora93=11});await p.goto('file://'+URL);await p.waitForTimeout(900);
  await p.evaluate(()=>{window.__t=[];var _tt=toast;toast=function(m){__t.push(String(m));return _tt.apply(this,arguments)};
   if(window.PN_MODO==='vacio'){var U=S.setup;U.veh=[{n:'Camioneta Uno',pl:'AAA1',plEdo:'Baja California',comb:'Gasolina',img:0,odo:1000}];U.per=[{n:'Chofer Uno',puesto:'chofer',tel:'1'}];
    U.cli=[{n:'Cliente Debe',a:'x',tel:'6640000001',dias:[0,1,2,3,4,5,6],cred:900,vac:3,ch:'0'},{n:'Cliente Limpio',a:'y',tel:'6640000002',dias:[0,1,2,3,4,5,6],cred:0,vac:0,ch:'0'}];U.prov=[];S.precio.R=275;S.precio.M=20;suAplicar()}

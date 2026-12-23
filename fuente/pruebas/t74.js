@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();let nOK=0,nF=0;const ok=(c,m,x)=>{c?nOK++:nF++;console.log((c?'OK   ':'FAIL ')+m+(x!==undefined?' '+JSON.stringify(x).slice(0,300):''))};
 let p=await b.newPage({viewport:{width:400,height:860}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.addInitScript(()=>{window.__pnTest=1});await p.goto('file:///mnt/user-data/outputs/prototipo-platanos.html');await p.waitForTimeout(700);let ev=(f,a)=>p.evaluate(f,a);
+await p.addInitScript(()=>{window.__pnTest=1;window.__vac62No=1});await p.goto('file:///mnt/user-data/outputs/prototipo-platanos.html');await p.waitForTimeout(700);let ev=(f,a)=>p.evaluate(f,a);
 const ck=s=>ev(s=>{var e=document.querySelector(s);if(!e)return false;e.click();return true},s);let r;
 await ev(()=>{S.role='admin';render();wzAbre('veh',{plEdo:'Veracruz',tipo:'carga',marca:'Nissan',modelo:'NP300',anio:'2020',pl:'ABC',comb:'Diésel',capL:'80',capC:'40',odo:'100000'});S.wz.p=wzPasos().findIndex(x=>/Cada cuántos/.test(x.q));render()});
 await ck('[data-act="wzop"][data-v="10000"]');await p.waitForTimeout(80);ok(/último cambio de aceite/.test(await ev(()=>document.getElementById('wzov').innerText)),'alta de vehículo: pregunta cada cuánto y cuándo fue el último cambio');
@@ -33,7 +33,7 @@ r=await ev(()=>{var c=S.cargas.find(x=>x.vw)||S.cargas[0];c.vw=true;c.est='Recib
 r=await ev(()=>{var c=S.cargas.find(x=>x.dsg74);return desg(c,cC(c))});ok(/Desgaste al ir por la fruta/.test(r)&&/Repartirla: desgaste de la camioneta/.test(r),'el desglose enseña el desgaste al ir y al repartir');
 await p.close();
 // 71 revisión de la semana
-p=await b.newPage({viewport:{width:400,height:860}});p.on('pageerror',e=>errs.push(e.message));await p.addInitScript(()=>{window.__pnTest=1});await p.goto('file:///mnt/user-data/outputs/platanos-primera-vez.html');await p.waitForTimeout(800);ev=(f,a)=>p.evaluate(f,a);
+p=await b.newPage({viewport:{width:400,height:860}});p.on('pageerror',e=>errs.push(e.message));await p.addInitScript(()=>{window.__pnTest=1;window.__vac62No=1});await p.goto('file:///mnt/user-data/outputs/platanos-primera-vez.html');await p.waitForTimeout(800);ev=(f,a)=>p.evaluate(f,a);
 const ck2=s=>ev(s=>{var e=document.querySelector(s);if(!e)return false;e.click();return true},s);
 await ev(()=>{S.setup=null;S.veh.push({id:1,n:'Nissan NP300',pl:'YKL',plEdo:'Veracruz',comb:'Gasolina Premium',odo:1000});var c=S.choferes[0];S.role='rep';S.chofHoy=c.id;S.vehHoy=1;S.pinOk['c:'+c.id]=true;S.tab.rep='ruta';inspTipoRep=function(){return 'dia+sem+mes'};render()});
 await ev(()=>{var b=[...document.querySelectorAll('button')].find(x=>/Iniciar ruta/.test(x.innerText));if(b)b.click()});await p.waitForTimeout(300);

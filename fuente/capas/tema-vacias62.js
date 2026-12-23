@@ -2,7 +2,7 @@
    Reporte 0707 del Claude de la PC: "Cajas vacías que devuelve" venía llenado con lo mismo que se dejaba y nadie las contaba.
    Ricardo escogió: que siga saliendo la cantidad propuesta, pero el chofer tiene que tocar "Sí, me dio X" o cambiarla antes de guardar.
    ============================================================================================ */
-function vac62Falta() { try { var d = S.d; return S.role === 'rep' && S.tab && S.tab.rep === 'entrega' && d && d._vAuto && num(d.V) > 0 && !d.vOk62; } catch (e) { return false; } }
+function vac62Falta() { try { var d = S.d; if (window.__vac62No) return false; return S.role === 'rep' && S.tab && S.tab.rep === 'entrega' && d && d._vAuto && num(d.V) > 0 && !d.vOk62; } catch (e) { return false; } }
 window.addEventListener('click', function (e) {
   try {
     var b = e.target && e.target.closest && e.target.closest('[data-act]'); if (!b) return;

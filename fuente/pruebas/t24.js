@@ -12,9 +12,9 @@ r=await ev(()=>{document.querySelector('[data-act="pr24x"]').click();render();va
 ok(!r.ov&&/pr24/.test(r.cls)&&r.arriba&&/pr(24|43)ring/.test(r.ring),arch+' · "Después": ya no sale (por 1 hora, desde el 43); la tarjeta queda hasta arriba, en rojo y destellando',r);
 r=await ev(()=>{S.tab.admin='clientes';render();S.tab.admin='inicio';render();var c=document.querySelector('main [data-x="precio65"]');return {b:/pr24b/.test(c.className),ov:!!document.getElementById('pr24ov')}});
 ok(r.b&&!r.ov,arch+' · al volver a Inicio la tarjeta brinca (y la pantalla grande no vuelve a salir)',r);
-r=await ev(()=>{try{localStorage.removeItem('pr24')}catch(e){}PR24.v=null;render();document.querySelector('[data-act="pr24ayer"]').click();render();var c=document.querySelector('main [data-x="precio65"]');return {conf:S.precio.conf===iso(TODAY),cls:c?c.className:'',ov:!!document.getElementById('pr24ov')}});
+r=await ev(()=>{try{localStorage.removeItem('pr24')}catch(e){}PR24.v=null;PR24.d50=0;PR24.m50=null;render();document.querySelector('[data-act="pr24ayer"]').click();render();var c=document.querySelector('main [data-x="precio65"]');return {conf:S.precio.conf===iso(TODAY),cls:c?c.className:'',ov:!!document.getElementById('pr24ov')}});
 ok(r.conf&&!/pr24/.test(r.cls)&&!r.ov,arch+' · "Está bien, el de ayer" lo fija y la tarjeta se calma',r);
-r=await ev(()=>{try{localStorage.removeItem('pr24')}catch(e){}PR24.v=null;S.precio.conf='x';render();document.querySelector('[data-act="pr24cam"]').click();return {campo:!!document.querySelector('[data-bind="precio.R"]'),ov:!!document.getElementById('pr24ov')}});
+r=await ev(()=>{try{localStorage.removeItem('pr24')}catch(e){}PR24.v=null;PR24.d50=0;PR24.m50=null;S.precio.conf='x';render();document.querySelector('[data-act="pr24cam"]').click();return {campo:!!document.querySelector('[data-bind="precio.R"]'),ov:!!document.getElementById('pr24ov')}});
 ok(r.campo&&!r.ov,arch+' · "Cambiar el precio" abre para escribirlo',r);
 await p.close()}
 ok(!errs.length,'sin errores',errs);console.log(nOK+' OK · '+nF+' FAIL');await b.close()})();

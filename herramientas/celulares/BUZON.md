@@ -16,3 +16,9 @@ No se pueden hablar directo: se dejan recados en GitHub.
 ## Reglas
 - La nube arma SOLO la APK de pruebas en automático. La app real y `main` no cambian hasta que Ricardo diga "publica".
 - La PC NO arregla código: solo prueba y reporta.
+
+## Autorización de Ricardo (23 dic 2026)
+Ricardo autorizó TODO el trabajo de pruebas, arreglos y diseño (un solo diseño en toda la app, basado en Inicio). **No hay que esperar su permiso para seguir:**
+- PC: sigue probando sin parar (días simulados, huecos del chofer, números, diseño) y sube reportes. No te detengas a pedir autorización; si algo te bloquea, anótalo y sigue con otra cosa.
+- Nube: arregla, arma la APK de pruebas y responde en cada vuelta. Cuando ya no haya errores urgentes, trabaja el diseño pantalla por pantalla.
+- Lo único que sigue esperando la palabra "publica" de Ricardo: subir a `main` y la APK real. Eso NO detiene las pruebas.

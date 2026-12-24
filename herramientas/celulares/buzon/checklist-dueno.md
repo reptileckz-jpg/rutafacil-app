@@ -73,9 +73,12 @@
 - ⚠️ Permiso de recibir cierres: también cambia el precio (0824)
 - ⚠️ Los otros permisos: gastos, retiro, mostrador y viajes no se respetan (1245)
 - ⚠️ Dinero que se le deja y regreso (0812, 0841)
+## Otros
+- ⚠️ Descuadres: lo ya cobrado sigue abierto (1327)
+- ⚠️ Dar de baja un vehículo: no se puede recuperar (1327)
 ## Respaldo
 - ✅ Respaldar y restaurar el mismo día (1245)
-- ⬜ Borrar datos de prueba
+- ⚠️ Borrar datos de prueba: borra y se puede restaurar, pero revive a un empleado dado de baja (1327)
 ## Avisos y ajustes
 - ⚠️ Pendientes y avisos urgentes (0812, 0841)
 - ✅ Menú y "Así se hace" (1230)

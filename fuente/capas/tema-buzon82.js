@@ -454,3 +454,18 @@ cierreAdm = function () {
   try { S.gastos = [{ t: 'Gasto de ruta', m: gchTot(), n: '' }]; return _cA82.apply(this, arguments); }
   finally { S.gastos = G; }
 };
+
+/* ---------- 19 · Comprar un vehículo el 29, 30 o 31: el primer pago no se salta un mes (0332 dueño #3) ----------
+   Pasaba: el 31 de enero el primer pago quedaba el 3 de marzo (31 de febrero se pasa a marzo). Ahora queda el último día de febrero. */
+var _rdC82 = render;
+render = function () {
+  try {
+    (S.veh || []).forEach(function (v) {
+      var c = v.cred; if (!c || c.prim82 || !c.primer) return;
+      var d = new Date(c.primer + 'T12:00:00'), dia = num(c.dia);
+      if (dia > 28 && d.getDate() < dia && d.getDate() <= 3 && num(c.pagados) === 0) { c.primer = iso(dia82(d.getFullYear(), d.getMonth() - 1, dia)); }
+      c.prim82 = 1;
+    });
+  } catch (e) {}
+  return _rdC82.apply(this, arguments);
+};

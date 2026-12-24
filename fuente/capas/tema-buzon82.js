@@ -419,3 +419,19 @@ credInfo = function (c) {
   } catch (e) {}
   return I;
 };
+
+/* ---------- 16 · "Cerrar el mes" cuenta todos los gastos del mes (0716 dueño #6) ----------
+   Pasaba: solo contaba los gastos con fecha g.f (4 de 16); los de choferes y sueldos traen la fecha en g.f82, y además se podían
+   editar o borrar aunque el mes ya estuviera cerrado. */
+function gF82(g) { return g ? (g.f || g.f82 || '') : ''; }
+mesCardHTML = function () {
+  if ((S.role !== 'admin' && S.role !== 'cont') || S.encOn) return '';
+  var prev = new Date(TODAY.getFullYear(), TODAY.getMonth() - 1, 15), mp = mesDe(iso(prev)), nom = prev.toLocaleDateString('es-MX', { month: 'long', year: 'numeric' }), ce = mesCerrado(iso(prev));
+  var fac = (S.gastos || []).filter(function (g) { return mesDe(gF82(g)) === mp; }), cf = fac.filter(function (g) { return g.fac; }).length;
+  return '<div class="card" data-key="mescerr"><b>Cerrar el mes</b><div class="lbl">' + esc(nom) + ': ' + fac.length + ' gastos (' + cf + ' con factura).</div>' + (ce ? '<div style="color:var(--accent);font-weight:700;margin-top:6px">✓ Cerrado. Ya no se puede cambiar; las correcciones van con fecha nueva.</div>' : '<button class="btn sm sec" style="margin-top:8px" data-act="mescierra" data-m="' + mp + '">Cerrar ' + esc(nom) + '</button>') + '</div>';
+};
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="gedit"],[data-act="gxdel"],[data-act="gxdel2"]'); if (!b) return;
+  var i = b.dataset.i != null ? +b.dataset.i : (S.gsheet && S.gsheet.i), g = i != null ? S.gastos[i] : null;
+  if (g && !g.f && g.f82 && mesCerrado(g.f82)) { e.stopImmediatePropagation(); S.gsheet = null; S.modal = null; toast('Ese mes ya está cerrado. Si hay que corregir, regístralo con fecha de hoy.'); render(); }
+}, true);

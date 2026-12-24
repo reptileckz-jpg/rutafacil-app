@@ -33,3 +33,36 @@ render = function () {
   } catch (e) {}
   return r;
 };
+
+/* ---------- 2 · Pago con tarjeta: igual que la transferencia, cuenta en el banco hasta que el dueño confirma (0304 #2, 0308 a#2) ----------
+   Pasaba: el chofer cobraba en efectivo, lo anotaba "Mixto" con más tarjeta que la venta, y el banco subía solo, sin preguntar.
+   Ahora: (a) en "Mixto" no deja poner más de lo que se cobra; (b) la venta con tarjeta queda "por confirmar" como las transferencias,
+   en Inicio sale en "¿Te llegaron…?", y si "No llegó" se le anota el faltante al chofer. */
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="guardar"]'); if (!b || !S.d || (S.role !== 'rep' && !S.arOn)) return;
+  try {
+    if ((S.d.forma || 'efe') !== 'mixto') return;
+    var k = entregaCalc(); if (!k || !k.c) return;
+    var cob = r2(num(k.pago) + num(k.abono)), m = num(S.d.mixM);
+    if (m > cob + 0.005) { e.stopImmediatePropagation(); e.preventDefault(); toast((S.d.mixT === 'trans' ? 'Por transferencia' : 'Con tarjeta') + ' no puede ser más que lo que cobras (' + money(cob) + '). Corrige la cantidad.'); return; }
+  } catch (er) {}
+}, true);
+var _trM82 = tr79Marca;
+tr79Marca = function () {
+  _trM82.apply(this, arguments);
+  var t = iso(TODAY);
+  (S.bancoMov || []).forEach(function (x) { if (x && x.t === 'Venta con tarjeta' && !('pend79' in x) && x.f === t) x.pend79 = 1; });
+};
+tr79Pend = function () { return (S.bancoMov || []).filter(function (x) { return x && (x.t === 'Transferencia' || x.t === 'Venta con tarjeta') && x.pend79 === 1; }); };
+var _bS82 = bancoSaldo;
+bancoSaldo = function () {
+  var r = _bS82.apply(this, arguments);
+  try { r = r2(r - sum((S.bancoMov || []).filter(function (x) { return x && x.t === 'Venta con tarjeta' && (x.pend79 === 1 || x.pend79 === 'no'); }), function (x) { return num(x.m); })); } catch (e) {}
+  return r;
+};
+var _trH82 = tr79HTML;
+tr79HTML = function () {
+  var h = _trH82.apply(this, arguments);
+  if (h && tr79Pend().some(function (x) { return x.t === 'Venta con tarjeta'; })) h = h.replace('¿Te llegaron estas transferencias?', '¿Te llegaron estos pagos (transferencia o tarjeta)?');
+  return h;
+};

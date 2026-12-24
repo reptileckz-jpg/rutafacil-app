@@ -155,7 +155,7 @@ var AJ85 = { v: {} };
 function aj85Get(p) { try { return p.split('.').reduce(function (o, k) { return o == null ? o : o[k]; }, S); } catch (e) { return undefined; } }
 function aj85Set(p, v) { try { var k = p.split('.'), o = S; for (var i = 0; i < k.length - 1; i++) o = o[k[i]]; o[k[k.length - 1]] = v; } catch (e) {} }
 document.addEventListener('focusin', function (e) { var t = e.target, p = t && t.dataset && t.dataset.bind; if (p && /^cfg\./.test(p)) AJ85.v[p] = aj85Get(p); }, true);
-document.addEventListener('change', function (e) {
+window.addEventListener('change', function (e) {
   var t = e.target, p = t && t.dataset && t.dataset.bind; if (!p || !/^cfg\./.test(p) || S.role !== 'admin') return;
   var old = AJ85.v[p], f = t.closest && t.closest('.field'), lab = f ? (f.textContent || '') : '', mal = '';
   if (t.type === 'number' && String(t.value).trim() !== '') { var n = Number(t.value); if (!isFinite(n) || n < 0) mal = 'No puede ser negativo.'; else if (/%/.test(lab) && n > 100) mal = 'Un porcentaje no puede pasar de 100.'; }

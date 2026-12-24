@@ -4,7 +4,7 @@ const b=await chromium.launch();const p=await b.newPage();const errs=[];p.on('pa
 await p.goto('file:///mnt/user-data/outputs/prototipo-platanos.html');await p.waitForTimeout(700);
 let r=await p.evaluate(async()=>{S.role='admin';S.encOn=false;var i=document.createElement('input');i.type='number';i.dataset.bind='cfg.taraDesc';var f=document.createElement('div');f.className='field';f.innerHTML='<label>Descuento por tara $</label>';f.appendChild(i);document.querySelector('main').appendChild(f);
  S.cfg.taraDesc=5;i.dispatchEvent(new FocusEvent('focusin',{bubbles:true}));S.cfg.taraDesc='-3';i.value='-3';i.dispatchEvent(new Event('change',{bubbles:true}));var a=S.cfg.taraDesc;
- i.dispatchEvent(new FocusEvent('focusin',{bubbles:true}));S.cfg.taraDesc='7';i.value='7';i.dispatchEvent(new Event('change',{bubbles:true}));var h=S.hist.filter(x=>/^Ajustes/.test(x.x)).map(x=>x.x).join(' | ')||String(S.hist.length);
+ document.querySelector('main').appendChild(f);i.dispatchEvent(new FocusEvent('focusin',{bubbles:true}));S.cfg.taraDesc='7';i.value='7';i.dispatchEvent(new Event('change',{bubbles:true}));var h=S.hist.filter(x=>/^Ajustes/.test(x.x)).map(x=>x.x).join(' | ')||String(S.hist.length);
  var enc=typeof enc83==='function';return {a,b2:S.cfg.taraDesc,h,enc}});
 ok(String(r.a)==='5','un negativo no se guarda',r);ok(String(r.b2)==='7'&&/Ajustes/.test(r.h),'el cambio bueno se guarda y queda en el historial',r);
 ok(!errs.length,'sin errores',errs);console.log(nOK+' OK · '+nF+' FAIL');await b.close()})();

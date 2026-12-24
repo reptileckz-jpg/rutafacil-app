@@ -87,3 +87,10 @@ window.addEventListener('click', function (e) {
 }, true);
 /* la compra de un bien es inversión: sale de la caja pero en el Cuadre va con "fuera de la operación", igual que los abonos a capital */
 try { FUERA121 = /^sueldos?$|^retiro del due|abono a capital|^compra de bien$/i; } catch (e) {}
+
+/* ---------- 7 · No se puede duplicar un proveedor o un cliente por mayúsculas, acentos o espacios (0859 #3) ---------- */
+function nom84(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9ñ]+/g, ' ').trim(); }
+try {
+  WZ.prov.pasos[0].ok = function (d) { var n = nom84(d.n); if (!n) return 'Escribe el nombre'; var y = Object.keys(S.provDir || {}).filter(function (k) { return nom84(k) === n; })[0]; return y ? 'Ya tienes a "' + y + '" como proveedor. Si es el mismo, usa ese.' : ''; };
+  ['cli', 'cliCh'].forEach(function (w) { if (WZ[w]) WZ[w].pasos[0].ok = function (d) { var n = nom84(d.n); if (!n) return 'Escribe el nombre'; var y = (S.cli || []).filter(function (c) { return !c.oculto && nom84(c.n) === n; })[0]; return y ? 'Ya tienes a "' + y.n + '" como cliente. Si es el mismo, búscalo en la lista.' : ''; }; });
+} catch (e) {}

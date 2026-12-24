@@ -130,3 +130,45 @@ window.addEventListener('click', function (e) {
       g.pago = 'Transferencia'; g.caja = false; g.bm84 = co; g.f = g.f || iso(TODAY); bm84Push(-co, g.t, g.n + ' · ' + quien()); render(); } catch (er) {}
   }, 40);
 }, true);
+
+/* ---------- 9 · Viajes de carga (reporte 1223 #1 a #4) ----------
+   1) Lo que el dueño le paga a cada proveedor dentro del viaje queda anotado a ESE proveedor (antes se repartía la suma según
+      el valor de la fruta: $10,000 al de roatán y $3,900 al de macho salían como $11,175.88 y $2,724.12).
+   2) Lo pagado por transferencia desde el viaje baja el banco (desde Proveedores ya bajaba).
+   3) El odómetro de salida es el del vehículo escogido (si se cambia de vehículo, se cambia el número) y avisa si es un salto grande.
+   4) Si anota más cajas llenas que las vacías que llevó, pregunta antes de seguir (el proveedor pudo prestarle cajas). */
+var _vwA84 = vwAvanzar;
+vwAvanzar = function () {
+  var v = S.vw, k = v && v.k, pre = null;
+  try {
+    if (v && k === 'tanque') {
+      var vh = S.veh.filter(function (x) { return x.id === +v.veh; })[0];
+      if (vh && num(v.odoIni) && num(vh.odo) && Math.abs(num(v.odoIni) - num(vh.odo)) > 2000 && v.odo84 !== v.odoIni) { v.odo84 = v.odoIni; toast('El odómetro de ' + vh.n + ' estaba en ' + num(vh.odo).toLocaleString('es-MX') + ' km y escribiste ' + num(v.odoIni).toLocaleString('es-MX') + '. Revísalo; si está bien, toca Siguiente otra vez.'); return false; }
+    }
+    if (v && /^c\d$/.test(k)) {
+      var tot = sum((v.par || []).filter(function (p) { return p && (p.t === 'R' || p.u === 'cajas'); }), function (p) { return Math.round(num(p.cajas)); }), lleva = Math.round(num(v.vacias));
+      if (v.vacias != null && tot > lleva && v.caj84 !== tot) { v.caj84 = tot; toast('Llevaste ' + lleva + ' cajas vacías y anotas ' + tot + ' llenas. Revisa el número; si el proveedor te prestó cajas, toca Siguiente otra vez.'); return false; }
+    }
+    if (v && /^a\d$/.test(k) && vwEsAdm()) { var p2 = v.par[+k[1]]; if (p2 && !p2.pg84 && num(p2.pago) > 0) pre = { p: p2, m: r2(num(p2.pago)), forma: p2.forma || 'Efectivo', prov: p2.prov === '__nuevo' ? String(p2.np || '').trim() : p2.prov }; }
+  } catch (e) {}
+  var r = _vwA84.apply(this, arguments);
+  try {
+    if (pre && r !== false && !pre.p.pg84) {
+      var c = vwCarga();
+      if (c) { pre.p.pg84 = 1; c.pagos = (c.pagos || []).concat([{ prov: pre.prov, m: pre.m, forma: pre.forma, f: iso(TODAY), q: quien(), vw84: 1 }]);
+        if (pre.forma === 'Transferencia') bm84Push(-pre.m, 'Pago a proveedor (transferencia)', pre.prov + ' · viaje · ' + quien()); }
+    }
+  } catch (e) {}
+  return r;
+};
+var _rdO84 = render;
+render = function () {
+  try {
+    var v = S.vw;
+    if (v && v.veh != null && v.odoIni != null) {
+      if (v.odoV84 != null && +v.odoV84 !== +v.veh) { var vh = S.veh.filter(function (x) { return x.id === +v.veh; })[0]; if (vh) v.odoIni = String(vh.odo || ''); }
+      v.odoV84 = +v.veh;
+    }
+  } catch (e) {}
+  return _rdO84.apply(this, arguments);
+};

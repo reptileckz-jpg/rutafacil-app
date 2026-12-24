@@ -38,3 +38,13 @@ quien90 = function (cid) {
   try { if (S.chofHoy != null && r === 'lo lleva ' + chofN(S.chofHoy)) r = 'lo lleva otro chofer'; } catch (e) {}
   return r;
 };
+
+/* ---------- 3 · El simulador "Vehículos → Simular venta o compra" ya se cierra (auditoría 1 #1) ----------
+   Pasaba: la × la atendía el simulador de viaje (l42) y solo cerraba el suyo; este se quedaba encima de todo, aun al reabrir la app.
+   Ahora la × cierra el que esté abierto, y al abrir la app no se queda ningún simulador de vehículo abierto. */
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="simx"]'); if (!b) return;
+  if (S.sim2) return;
+  if (S.sim) { e.preventDefault(); e.stopImmediatePropagation(); S.sim = null; render(); }
+}, true);
+try { if (S && S.sim) S.sim = null; } catch (e) {}

@@ -29,3 +29,45 @@ anularHaz = function () {
   } catch (e) {}
   return r;
 };
+
+/* ---------- 4 · Un gasto pagado por transferencia baja el banco (0912 #3) ----------
+   Antes: "Retiro del dueño $200 · Transferencia" no bajaba ni la caja ni el banco. Ahora sale del banco; si se corrige o se anula,
+   el banco se ajusta con un movimiento de corrección (no se borra nada). */
+function bm84Push(m, t, n) { S.bancoMov = S.bancoMov || []; S.bancoMov.push({ f: iso(TODAY), h: hhmm(), m: r2(m), t: t, n: n }); }
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="gsave"]'); if (!b || !S.gsheet || S.role !== 'admin') return;
+  var gs = S.gsheet, n0 = S.gastos.length, old = gs.i != null ? S.gastos[gs.i] : null, oldBm = old ? num(old.bm84) : 0;
+  setTimeout(function () {
+    try {
+      var rec = gs.i != null ? S.gastos[gs.i] : (S.gastos.length > n0 ? S.gastos[S.gastos.length - 1] : null);
+      if (!rec || rec === old) return;
+      var nuevo = rec.pago === 'Transferencia' ? r2(num(rec.m)) : 0;
+      if (Math.abs(nuevo - oldBm) > 0.005) bm84Push(-(nuevo - oldBm), oldBm ? 'Corrección de gasto por transferencia' : 'Gasto por transferencia', rec.t + (rec.n ? ' · ' + rec.n : '') + ' · ' + quien());
+      if (nuevo) rec.bm84 = nuevo;
+    } catch (er) {}
+  }, 40);
+}, true);
+var _aH84b = anularHaz;
+anularHaz = function () {
+  var f = S.anF, it = f && f.tipo === 'g' ? S.gastos[f.i] : null;
+  var r = _aH84b.apply(this, arguments);
+  try { if (r && it && num(it.bm84) > 0 && S.gastos.indexOf(it) < 0 && !it.bmAn84) { it.bmAn84 = 1; bm84Push(num(it.bm84), 'Regresa al banco: gasto anulado', it.t + ' · ' + quien()); } } catch (e) {}
+  return r;
+};
+
+/* ---------- 5 · Un servicio o reparación con costo sale de la caja (0859 #1) ----------
+   Antes: Taller → Registrar servicio → Llantas $14,000 quedaba en la ficha del vehículo, pero no salía de la caja ni contaba
+   en el Cuadre. Ahora se anota también como gasto del vehículo (de la caja). Si fue por transferencia, se corrige en Gastos. */
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="mfsave"],[data-act="rep9save"]'); if (!b || S.role !== 'admin') return;
+  var mf = b.dataset.act === 'mfsave' ? S.mf : S.rep9; if (!mf) return;
+  var m = r2(num(mf.costo)), v = vehById(+(mf.vid != null ? mf.vid : mf.id)); if (!(m > 0) || !v) return;
+  var que = b.dataset.act === 'mfsave' ? mf.tipo : (mf.que || 'Reparación');
+  setTimeout(function () {
+    try {
+      if (b.dataset.act === 'mfsave' ? S.mf : S.rep9) return; /* no se guardó */
+      S.gastos.push({ t: 'Vehículo: ' + (b.dataset.act === 'mfsave' ? 'Servicio' : 'Reparación'), m: m, n: v.n + ' · ' + que, f: iso(TODAY), h: hhmm(), q: quien(), veh: v.id, pago: 'Efectivo de caja', caja: true, srv84: 1 });
+      toast('Salieron ' + money(m) + ' de la caja por ' + que + '. Si lo pagaste por transferencia, corrígelo en Gastos.'); render();
+    } catch (er) {}
+  }, 40);
+}, true);

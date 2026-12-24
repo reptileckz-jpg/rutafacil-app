@@ -33,9 +33,9 @@
 - ⬜ Camión y Nissan
 ## Bodega
 - ✅ Recibir lo que regresa el chofer (0812, 0841)
-- ⬜ Inventario y conteo
-- ⬜ Maduración
-- ⬜ Merma
+- ⚠️ Inventario y conteo: cuadra; guarda una causa que no se escogió (0912)
+- ⚠️ Maduración: el clima y el método no cuentan (0912)
+- ✅ Merma (0912)
 - ⬜ Cajas vacías y taras
 ## Gastos fijos
 - ⚠️ Renta, luz, teléfono, plan del celular (0859)
@@ -46,7 +46,7 @@
 - ✅ Multas en el Cuadre (0824)
 - ✅ Crédito: día 31 y plazo (0824)
 - ⚠️ Vender con crédito y liquidar (0824)
-- ⬜ Mensualidad y abono a capital
+- ⚠️ Mensualidad bien; el abono acepta de más y al anularlo se pierde la deuda (0912)
 - ⚠️ Seguro y servicios (0859); la verificación, ⬜
 - ⚠️ Simulador de compra y de venta, y Atrás del celular (0859)
 ## Préstamos
@@ -55,18 +55,18 @@
 ## Personal
 - ✅ Sueldo por semana, extra, adelanto y descuentos (0841)
 - ⚠️ Pago por día (0824)
-- ⬜ Base más comisión
+- ✅ Base más comisión: la base y las faltas (0912); la comisión con ventas, ⬜
 - ⬜ Alta y baja
-- ⬜ Faltas y vacaciones
-- ⬜ Aguinaldo completo y por partes
+- ✅ Faltas y vacaciones (0912)
+- ⚠️ Aguinaldo por partes: exacto, pero no sale en el Cuadre (0912); completo, ⬜
 - ⚠️ Finiquito con deudas (0824)
-- ⬜ Recibos (sin mandarlos)
+- ⚠️ Recibos: salen con otro nombre de negocio (0912)
 ## Mi sueldo del dueño
-- ⬜ Entrevista, revisión y apartado
+- ✅ Entrevista con números reales (0912); el apartado, ⬜
 ## Caja y banco
 - ✅ Transferencia que sí llegó (0812)
-- ⬜ Retiros, aportes y pasar dinero al banco
-- ⬜ Cierre de caja
+- ⚠️ Pasar al banco y retiro en efectivo bien; por transferencia no baja el banco (0912); aportes, ⬜
+- ⚠️ Cierre de caja: no ajusta el faltante (0912)
 - ⬜ Cerrar el mes (la cuenta de gastos ya sale bien, 0824)
 ## Encargado y vacaciones
 - ⚠️ Permiso de recibir cierres: también cambia el precio (0824)
@@ -78,5 +78,5 @@
 ## Avisos y ajustes
 - ⚠️ Pendientes y avisos urgentes (0812, 0841)
 - ⬜ Menú y ayuda
-- ⬜ Letra grande y modo oscuro
+- ⚠️ Letra grande y modo oscuro: poco contraste en unos textos (0912)
 - ⬜ Precios, mayoreo, costos, comisiones y datos del negocio

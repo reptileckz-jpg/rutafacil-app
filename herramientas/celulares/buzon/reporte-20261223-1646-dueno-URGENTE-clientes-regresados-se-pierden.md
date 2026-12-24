@@ -36,3 +36,6 @@ Redmi (dueño), S7 (chofer 1) y Z Fold (chofer 2). `ultimaFalla` vacía.
 ## Lo que sí funcionó
 - **Simulador, exacto a mano:** 100 cajas de 20.5 kg a $9 = $18,450; 107 km a 4 km/L y $26 = $695.50; gastos $1,645.50; caja a $200.96; con 3 % de merma vende $25,220 y deja **$5,124.50**. Captura dueno/297.
 - No deja seguir sin contestar y dice qué falta.
+
+## Corrección al punto 6
+Al tocar "Siguiente", el simulador **sí** frena: "En caja solo hay −$3,940. Baja el efectivo" (captura dueno/299). Eso funciona bien. Queda por mejorar que el sugerido explique que suma deuda pasada, y que "**Armar viaje**" tenga la misma protección: ahí sí dejó asignar un viaje con la caja negativa.

@@ -188,3 +188,41 @@ document.addEventListener('click', function (e) {
   if (b.dataset.v === 'lista') { S.popVisto = S.popVisto || {}; S.popVisto[S.role] = iso(TODAY); S.popI = 0; S.tab.admin = 'inicio'; S.c30 = { sec: null, i: 0 }; }
   render();
 }, true);
+
+/* ---------- 8 · Lo que el dueño debe poder revisar (0252 B#3 y B#4, 0253 a#1 y a#2, 0309 a#1) ----------
+   - "Ya le pedí, no tenía" en una deuda: al dueño le llega un aviso con "Llamar" al cliente, para confirmar que de verdad no pagó.
+   - Visita "No estaba" / "Tenía producto" / "Cerrado": queda en "Lo que pasó hoy" de su ruta, con la hora.
+   - Venta por debajo del costo de la caja (por ejemplo $2): URGENTE y en "Lo que pasó hoy". */
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="deb109pedi"]'); if (!b || S.role !== 'rep') return;
+  var st = S.stops && S.stops[S.cur], c = st && cl(st.c), ch = S.chofHoy;
+  setTimeout(function () {
+    try {
+      if (!c) return;
+      var dd = 0; try { dd = num(c.cred); } catch (er) {}
+      var tel = telDiez(c.tel || '');
+      S.avPrecio = S.avPrecio || [];
+      S.avPrecio.push(chofN(ch) + ' dice que ' + c.n + ' no le pagó lo que debía' + (dd > 0 ? ' (' + money(dd) + ')' : '') + '. Llámale al cliente para confirmarlo.' + (tel.length === 10 ? ' [tel:' + tel + ']' : ''));
+      actAdd(ch, 'Le pidió a ' + c.n + ' lo que debía: dijo que no tenía');
+    } catch (er) {}
+  }, 120);
+}, true);
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="nov"]'); if (!b || S.role !== 'rep') return;
+  var mot = b.dataset.m || '', i = curStop(), st = S.stops && S.stops[i], c = st && cl(st.c), ch = S.chofHoy;
+  if (!c || !/No estaba|Tenía producto|Cerrado|Sin dinero/i.test(mot)) return;
+  setTimeout(function () { try { if (st.done && st.nov) actAdd(ch, 'Visita sin venta: ' + c.n + ' · ' + mot); } catch (er) {} }, 60);
+}, true);
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="guardar"]'); if (!b || S.role !== 'rep') return;
+  var n0 = (S.log || []).length, ch = S.chofHoy;
+  setTimeout(function () {
+    try {
+      var l = (S.log || [])[S.log.length - 1]; if (!l || S.log.length <= n0) return;
+      var cc = num(costoCajaAct()); if (!(cc > 0) || !(num(l.R) > 0) || !(num(l.pr) > 0) || num(l.pr) >= cc) return;
+      var c = cl(l.c), t = chofN(ch) + ' vendió ' + num(l.R) + ' caja' + (num(l.R) > 1 ? 's' : '') + ' a ' + (c ? c.n : 'un cliente') + ' a ' + money(num(l.pr)) + ' (la caja te cuesta ' + money(cc) + ')';
+      u79Push(t + '. Revisa esa venta.');
+      actAdd(ch, 'Venta por debajo del costo: ' + (c ? c.n : '') + ' a ' + money(num(l.pr)) + ' la caja');
+    } catch (er) {}
+  }, 0);
+}, true);

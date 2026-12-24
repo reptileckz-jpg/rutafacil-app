@@ -81,3 +81,24 @@ borrarPrueba = function () {
   } catch (e) {}
   return r;
 };
+
+/* 7) No deja prestarle a un empleado dado de baja (1230 #6). */
+try {
+  var _pr85 = WZ.prest39.pasos[0].ok;
+  WZ.prest39.pasos[0].ok = function (d) { var c = chById118(d.ch); if (c && fechaOk118(c.baja118) && c.baja118 <= iso(TODAY)) return c.n + ' ya está dado de baja: no se le puede prestar.'; return _pr85.apply(this, arguments); };
+} catch (e) {}
+/* 8) Aviso cuando se deben sueldos de más de una semana (1322 #6): una vez al día, en los urgentes. */
+var _rdS85 = render;
+render = function () {
+  try {
+    if (S.role === 'admin' && !S.encOn && S.sz85 !== iso(TODAY)) {
+      S.sz85 = iso(TODAY); var lim = iso(new Date(TODAY.getTime() - 9 * 864e5));
+      (S.choferes || []).forEach(function (c) {
+        if (!c || !c.sz || c.sz.tipo === 'ninguno' || (fechaOk118(c.baja118) && c.baja118 < iso(TODAY))) return;
+        var k = null; try { k = szCalc(c); } catch (e) {} if (!k || k.vacio || !(num(k.pagar) > 0.5)) return;
+        if (c.pagoHasta118 && c.pagoHasta118 < lim) S.avPrecio.push('URGENTE: le debes ' + money(num(k.pagar)) + ' de sueldo a ' + c.n + ' (no se le paga desde el ' + fCorta118(c.pagoHasta118) + '). Págale en Personal.');
+      });
+    }
+  } catch (e) {}
+  return _rdS85.apply(this, arguments);
+};

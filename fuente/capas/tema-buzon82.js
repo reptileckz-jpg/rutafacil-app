@@ -286,3 +286,29 @@ render = function () {
   } catch (e) {}
   return _rdS82.apply(this, arguments);
 };
+
+/* ---------- 11 · Reabrir un cierre ya no borra gastos de otros días ni de otros choferes (0716 dueño #1) ----------
+   Pasaba: al reabrir (data-act="seguir") se hacía S.gastos=S.gastos.filter(!g.tmp), y como al recibir un cierre nunca se quita
+   esa marca, se borraban gastos ya recibidos de todos (en la prueba: $120, $300 y $900 de enero; el Cuadre mejoró $1,320 falso).
+   Ahora solo se quitan los del cierre que se reabre (los que salen de sus cargas de combustible y gastos de ruta); los demás se
+   regresan tal cual. */
+function g82Propios() {
+  var nm = chofN(S.chofHoy) + ' · ', out = [], usados = [];
+  var tmps = (S.gastos || []).filter(function (g) { return g && g.tmp; });
+  function toma(fn) { for (var i = tmps.length - 1; i >= 0; i--) { var g = tmps[i]; if (usados.indexOf(g) < 0 && fn(g)) { usados.push(g); return; } } }
+  (S.recs || []).forEach(function (x) { toma(function (g) { return g.t === 'Combustible de reparto' && Math.abs(num(g.m) - num(x.total)) < 0.01 && String(g.n || '').indexOf(nm) === 0; }); });
+  (S.gch || []).forEach(function (x) { toma(function (g) { return g.t === 'Gasto de ruta' && Math.abs(num(g.m) - num(x.m)) < 0.01 && String(g.n || '').indexOf(nm + x.tipo) === 0; }); });
+  return usados;
+}
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="seguir"]'); if (!b) return;
+  try {
+    var mios = g82Propios(), ajenos = (S.gastos || []).filter(function (g) { return g && g.tmp && mios.indexOf(g) < 0; });
+    if (!ajenos.length) return;
+    ajenos.forEach(function (g) { g.tmp = 0; g.tmp82 = 1; });
+    setTimeout(function () {
+      ajenos.forEach(function (g) { if (g.tmp82) { g.tmp = 1; delete g.tmp82; } if (S.gastos.indexOf(g) < 0) S.gastos.push(g); });
+      try { if (typeof save === 'function') save(); } catch (er) {}
+    }, 0);
+  } catch (er) {}
+}, true);

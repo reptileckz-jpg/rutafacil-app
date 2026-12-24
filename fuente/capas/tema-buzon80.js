@@ -155,3 +155,16 @@ ppSt = function (prov) {
   } catch (e) {}
   return x;
 };
+
+/* ---------- 8 · Inicio cuenta la fruta en reparto de TODOS los choferes (1612 #2) ----------
+   Pasaba: con dos choferes en ruta, "Reparto" y "cajas llenas" de Inicio solo contaban la fruta del chofer que estaba en pantalla
+   (8 cajas reales, Inicio decía 6). Ahora, en el celular del dueño, suma lo que traen todas las rutas. Solo cambia lo que se dibuja. */
+function inv80Otras() { var R = 0, M = 0; try { rutasOtras().forEach(function (o) { R += num(o.invR); M += num(o.invM); }); } catch (e) {} return { R: R, M: M }; }
+var _inv80 = inv65;
+inv65 = function () {
+  if (S.role !== 'admin' || S.arOn || !S.inv) return _inv80.apply(this, arguments);
+  var o = inv80Otras(); if (!o.R && !o.M) return _inv80.apply(this, arguments);
+  var r0 = S.inv.reparto, k0 = S.inv.repartoKg;
+  S.inv.reparto = r2(num(r0) + o.R); S.inv.repartoKg = r2(num(k0) + o.M);
+  try { return _inv80.apply(this, arguments); } finally { S.inv.reparto = r0; S.inv.repartoKg = k0; }
+};

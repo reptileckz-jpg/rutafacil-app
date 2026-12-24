@@ -1,3 +1,3 @@
-pruebas-1.0.106
-https://github.com/reptileckz-jpg/rutafacil-app/releases/download/pruebas-1.0.106/RutaFacil-PRUEBAS-1.0.106.apk
-Ver buzon/respuesta-20261224-0140-bloque80b.md (y el mensaje de Ricardo: no detenerse en toda la noche)
+pruebas-1.0.107
+https://github.com/reptileckz-jpg/rutafacil-app/releases/download/pruebas-1.0.107/RutaFacil-PRUEBAS-1.0.107.apk
+Ver buzon/respuesta-20261224-0319-bloque81.md (sigue sin detenerte)

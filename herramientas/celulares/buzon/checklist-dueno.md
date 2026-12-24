@@ -6,7 +6,7 @@
 - ✅ Cuadre del día y de la semana (0812, 0841)
 - ⚠️ Ganancias: día (0859)
 - ⚠️ Ganancias: semana, no existe en Estadísticas; en Cuadre sí (0859)
-- ⚠️ Ganancias: mes (0859)
+- ⚠️ Ganancias: mes (0859); el taller que rebasa el fondo no se resta (1547)
 - ⚠️ Ganancias: año, no coincide con el Cuadre (0859, 1322)
 ## Estadísticas
 - ⚠️ Ranking de clientes: "mejor pagan" sin historial (0859)
@@ -33,7 +33,7 @@
 - ⚠️ Camión, Nissan y Tornado: odómetro arreglado (1424); falta el consumo de la Tornado (1223)
 ## Bodega
 - ✅ Recibir lo que regresa el chofer (0812, 0841)
-- ⚠️ Inventario y conteo: cuadra; guarda una causa que no se escogió (0912)
+- ⚠️ Inventario y conteo: exacto; con sobrantes ofrece causas de faltante (1547)
 - ⚠️ Maduración: el clima y el método no cuentan (0912)
 - ✅ Merma (0912)
 - ⚠️ Cajas vacías y taras: compra bien; las del proveedor se olvidan (1223)
@@ -47,7 +47,7 @@
 - ✅ Multas en el Cuadre (0824)
 - ✅ Crédito: día 31 y plazo (0824)
 - ⚠️ Vender con crédito y liquidar (0824): el vendido se puede reactivar (1522)
-- ✅ Mensualidad, abono a capital y su anulación (1424)
+- ⚠️ Mensualidad: saldo exacto, pero no pregunta caja o banco y deja la caja en negativo (1547); abono a capital y su anulación bien (1424)
 - ⚠️ Servicios y multas ya mueven caja o banco (1424); la verificación sin costo no deja gasto (1306)
 - ⚠️ Simulador de compra y de venta, y Atrás del celular (0859)
 ## Préstamos
@@ -72,7 +72,7 @@
 - ✅ Transferencia que sí llegó (0812)
 - ⚠️ Pasar al banco y retiro en efectivo bien; por transferencia ya baja el banco, con tarjeta no (1424); aportes sin botón a la vista (1245)
 - ⚠️ Cierre de caja: no ajusta el faltante (0912)
-- ⚠️ Cerrar el mes: protege bien, pero la ventana enseña otra cuenta (1245, 1322)
+- ⚠️ Cerrar el mes: protege bien, pero no avisa de dinero ni sueldos pendientes (1547)
 ## Encargado y vacaciones
 - ⚠️ Permiso de recibir cierres: ya no cambia precios, pero anula gastos del dueño (1424)
 - ⚠️ Los otros permisos se respetan (1424); Cuadre, Estadísticas y Personal cerrados, pero ve sueldos en Gastos (1522)

@@ -6,4 +6,6 @@ let r=await p.evaluate(()=>{var A=S.choferes.filter(z=>z.puesto==='chofer')[0].i
 ok(r.n===1&&!r.av,'quitado y regresado: el cliente sigue en su ruta y no sale "Te quitaron"',r);
 r=await p.evaluate(()=>{var c=+S.stops[2].c,A=+S.chofHoy,t=Date.now();S.rq81[hoy81()].o3={ch:A,op:'add',c:c,t:t-3000};S.rq81[hoy81()].o4={ch:A,op:'del',c:c,t:t};render();return {n:S.stops.filter(s=>+s.c===c&&!s.done).length}});
 ok(r.n===0,'si lo último fue quitarlo, sí se quita',r);
+r=await p.evaluate(()=>{S.role='admin';var A=+S.chofHoy,c=+S.stops[0].c;S.rq81[hoy81()].o5={ch:A,op:'del',c:c,t:Date.now()};var T=[],_t=toast;toast=function(x){T.push(x);return _t.apply(this,arguments)};var x=toma81();toast=_t;return {x,hecho:!!S.rq81[hoy81()].o5.hecho,T:T.join('|')}});
+ok(r.x===false&&!r.hecho,'el celular del dueño no toma los cambios que son para el chofer (y no le salen sus avisos)',r);
 ok(!errs.length,'sin errores',errs);console.log(nOK+' OK · '+nF+' FAIL');await b.close()})();

@@ -118,4 +118,6 @@ function rq80Ultimo() {
   Object.keys(Q).forEach(function (k) { var x = Q[k]; if (!x || +x.ch !== id || x.hecho) return; if (ult[+x.c] !== k) x.hecho = 1; });
 }
 var _tm80 = toma81;
-toma81 = function () { try { rq80Ultimo(); } catch (e) {} return _tm80.apply(this, arguments); };
+/* y el celular del dueño (en su vista de administrador) no "toma" los cambios que son para el celular del chofer: los marcaba como
+   hechos y le salían a él los avisos "Se agregó a tu ruta" / "Ya no visitas hoy" (1641 #5, 1646 #2) */
+toma81 = function () { if (S.role === 'admin') return false; try { rq80Ultimo(); } catch (e) {} return _tm80.apply(this, arguments); };

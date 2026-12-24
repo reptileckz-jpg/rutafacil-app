@@ -1,0 +1,20 @@
+/* 83 · encargado sin sueldos ni su propio cierre; historial con su nombre; tarjeta que no llegó cobra completo y cancela la comisión */
+const {chromium}=require('playwright');(async()=>{let nOK=0,nF=0;const ok=(c,m,x)=>{c?nOK++:nF++;console.log((c?'OK   ':'FAIL ')+m+(x!==undefined?' '+JSON.stringify(x).slice(0,300):''))};
+const b=await chromium.launch();const p=await b.newPage({viewport:{width:412,height:900}});const errs=[];p.on('dialog',d=>d.accept());p.on('pageerror',e=>errs.push(e.message));await p.addInitScript(()=>{window.__pnTest=1});
+await p.goto('file:///mnt/user-data/outputs/prototipo-platanos.html');await p.waitForTimeout(700);
+let r=await p.evaluate(()=>{var ch=S.choferes.filter(c=>c.puesto==='chofer'),e=ch[0],o=ch[1]||ch[0];S.role='admin';S.enc={ch:e.id,desde:iso(TODAY),hasta:iso(TODAY),p:{cierres:true}};S.encOn=true;
+ var q=quien();var m0=e.sz.monto;var bt=document.createElement('button');bt.dataset.act='pagarsz';bt.dataset.id=e.id;document.body.appendChild(bt);var g0=S.gastos.length;bt.click();
+ var inp=document.createElement('input');inp.dataset.sz=e.id+':monto';inp.value='9999';document.body.appendChild(inp);inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));
+ S.chofHoy=e.id;var b2=document.createElement('button');b2.dataset.act='rctodo';document.body.appendChild(b2);var rc0=JSON.stringify(S.cierreReg);b2.click();
+ return {q:q,en:e.n,g:S.gastos.length-g0,m:e.sz.monto,m0:m0,rc:JSON.stringify(S.cierreReg)===rc0}});
+ok(r.q===r.en+' (encargado)','el historial firma con el nombre del encargado',r);
+ok(r.g===0&&r.m===r.m0,'el encargado no paga sueldos ni cambia el suyo',r);
+ok(r.rc,'el encargado no recibe su propio cierre',r);
+r=await p.evaluate(()=>{S.encOn=false;S.enc=null;S.pinOk[pinKey()]=true;S.popVisto={admin:iso(TODAY),cont:iso(TODAY)};S.precio.conf=iso(TODAY);S.avPrecio=[];S.modal=null;S.tab.admin='inicio';
+ var ch=S.choferes.filter(c=>c.puesto==='chofer')[0];S.bancoMov=S.bancoMov||[];S.bancoMov.push({f:iso(TODAY),h:'10:00',m:287.82,t:'Venta con tarjeta',n:'La Tía Meche · '+ch.n});
+ S.gastos.push({t:'Comisión de tarjeta',m:12.18,n:'La Tía Meche · 4.06%',f:iso(TODAY)});render();var n0=S.faltantes.length;
+ document.querySelector('main [data-x="tr79"] [data-act="tr79no"]').click();return new Promise(res=>setTimeout(()=>res({f:S.faltantes.slice(n0).map(x=>[x.m,x.txt]),g:S.gastos.filter(g=>g.t==='Comisión de tarjeta'&&/Tía Meche/.test(g.n)).map(g=>g.m),av:(S.rutaAv[ch.id]||[]).slice(-1)[0]}),150))});
+ok(r.f.length===1&&Math.abs(r.f[0][0]-300)<0.01&&/tarjeta/.test(r.f[0][1]),'el faltante es de $300 (lo cobrado), dice tarjeta',r);
+ok(r.g.length===1&&r.g[0]===0,'la comisión de ese cobro queda cancelada en $0',r);
+ok(/tarjeta/.test(r.av||''),'al chofer le dice "pago con tarjeta"',r.av);
+ok(!errs.length,'sin errores',errs);console.log(nOK+' OK · '+nF+' FAIL');await b.close()})();

@@ -1,0 +1,77 @@
+/* ===================== 83 · Bloque de los reportes 0748 a 0756 (24 dic, con la 1.0.108) =====================
+   1) El encargado no puede tocar sueldos ni pagos (ni los suyos ni los de otros) y no recibe su propio cierre; al dueño le llega
+      aviso de lo que recibe. El historial firma con el nombre del encargado, no con el del chofer que se está viendo.
+   2) Tarjeta que "No llegó": el faltante es lo que se cobró completo (no lo de menos la comisión) y la comisión de ese cobro se
+      cancela (queda en $0 con la nota; no se borra). El aviso dice "pago con tarjeta", no "transferencia". */
+var SZACT83 = /^(adelanto|ag36[a-z]*|bono|desc118|falta118|faltaq118|finiq118|pagarsz|sz9go|szextraviaje|sztipo|prest[a-z0-9]*|pr39[a-z0-9]*)$/;
+function enc83() { return !!(S.encOn && S.enc && typeof encVig === 'function' && encVig()); }
+window.addEventListener('click', function (e) {
+  if (!enc83()) return;
+  var b = e.target.closest && e.target.closest('[data-act]'); if (!b) return;
+  var a = b.dataset.act;
+  if (SZACT83.test(a)) { e.preventDefault(); e.stopImmediatePropagation(); toast('Los sueldos y pagos solo los maneja el administrador.'); return; }
+  if (/^(rcabre|rctodo|rcdif|rcfin|regcierre|cierreok0|rcsig)$/.test(a) && +S.chofHoy === +S.enc.ch) {
+    e.preventDefault(); e.stopImmediatePropagation(); toast('Tu propio cierre lo recibe el administrador.'); return;
+  }
+}, true);
+['input', 'change'].forEach(function (ev) {
+  window.addEventListener(ev, function (e) {
+    var t = e.target; if (!enc83() || !t || !t.dataset || !t.dataset.sz) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    try { var p = t.dataset.sz.split(':'), c = (S.choferes || []).filter(function (z) { return String(z.id) === p[0]; })[0]; if (c) t.value = c.sz[p[1]] == null ? '' : c.sz[p[1]]; } catch (er) {}
+    if (ev === 'change') toast('Los sueldos solo los cambia el administrador.');
+  }, true);
+});
+var _qn83 = quien;
+quien = function () {
+  try { if (S.role === 'admin' && S.encOn && S.enc && S.enc.ch != null) return chofN(+S.enc.ch) + ' (encargado)'; } catch (e) {}
+  return _qn83.apply(this, arguments);
+};
+/* aviso al dueño cuando el encargado recibe un cierre */
+var _rcR83 = typeof rcRegistra === 'function' ? rcRegistra : null;
+if (_rcR83) rcRegistra = function () {
+  var ch = +S.chofHoy, e83 = enc83(), r = _rcR83.apply(this, arguments);
+  try { if (e83 && S.cierreReg) S.avPrecio.push(chofN(+S.enc.ch) + ' (encargado) recibió el cierre de ' + chofN(ch) + ': ' + money(num(S.cierreReg.rec)) + '. Revísalo cuando puedas.'); } catch (er) {}
+  return r;
+};
+/* tarjeta que no llegó */
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="tr79no"]'); if (!b || S.role !== 'admin') return;
+  var x = (S.bancoMov || [])[+b.dataset.i]; if (!x || x.pend79 !== 1 || x.t !== 'Venta con tarjeta') return;
+  setTimeout(function () {
+    try {
+      if (x.pend79 !== 'no' || !x.falt81 || x.tj83) return; x.tj83 = 1;
+      var q = String(x.n || '').split(' · '), cli = q[0];
+      var g = (S.gastos || []).filter(function (z) { return z && z.t === 'Comisión de tarjeta' && z.f === x.f && String(z.n || '').indexOf(cli + ' · ') === 0 && num(z.m) > 0 && !z.anul83; }).pop();
+      var fee = g ? num(g.m) : 0, bruto = r2(num(x.m) + fee);
+      var F = (S.faltantes || []).filter(function (z) { return z && /no llegó/.test(z.txt || '') && Math.abs(num(z.m) - num(x.m)) < 0.01 && z.fecha === iso(TODAY); }).pop();
+      if (F) { F.m = bruto; F.txt = 'Pago con tarjeta que no llegó: ' + money(bruto) + ' (' + cli + ')'; }
+      if (g) { g.anul83 = { m: g.m, f: iso(TODAY) }; g.m = 0; g.n = g.n + ' (cancelada: el cobro no llegó)'; }
+      var c = (S.choferes || []).filter(function (z) { return z && z.n === q[q.length - 1]; })[0];
+      if (c && S.rutaAv && S.rutaAv[c.id]) { var L = S.rutaAv[c.id]; for (var i = L.length - 1; i >= 0; i--) if (/transferencia que no llegó/.test(L[i])) { L[i] = 'Se te anotó un faltante de ' + money(bruto) + ' por el pago con tarjeta que no llegó (' + cli + ').'; break; } }
+      render();
+    } catch (er) { console.error('83 tj', er); }
+  }, 20);
+}, true);
+
+/* ---------- 3 · "Entendido" del aviso de clientes quitados ya no saca al chofer de la entrega que captura (0748 #7, 0755 #7) ----------
+   Pasaba: l90 siempre hace S.tab.rep='ruta' al cerrar el aviso, y al volver a Entregar todo salía en 0. Ahora, si el cliente que
+   estaba capturando sigue en su ruta, regresa a esa entrega con lo capturado. */
+var AV83 = null;
+['pointerdown', 'touchstart', 'mousedown'].forEach(function (ev) {
+  window.addEventListener(ev, function (e) {
+    var b = e.target.closest && e.target.closest('[data-act="av90x"]'); if (!b) return;
+    if (S.role === 'rep' && S.tab && S.tab.rep === 'entrega' && S.stops && S.stops[S.cur] && !S.stops[S.cur].done) AV83 = { c: S.stops[S.cur].c, t: Date.now() };
+  }, true);
+});
+var _rdA83 = render;
+render = function () {
+  try {
+    if (AV83 && Date.now() - AV83.t < 3000 && S.role === 'rep' && !S.av90 && S.tab.rep === 'ruta') {
+      var i = (S.stops || []).findIndex(function (s) { return s && s.c === AV83.c && !s.done; });
+      if (i > -1) { S.cur = i; S.tab.rep = 'entrega'; }
+      AV83 = null;
+    }
+  } catch (e) {}
+  return _rdA83.apply(this, arguments);
+};

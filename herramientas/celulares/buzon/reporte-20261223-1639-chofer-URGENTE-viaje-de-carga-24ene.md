@@ -50,8 +50,9 @@ El dueño me dio $10,400 en la mano. **Me quedé con $1,275** y regresé $0. No 
 - En el S7 la encontré cerrada unas 7 veces entre un paso y otro. Al reabrirla sigue en el mismo paso.
 - Al dueño se le abre cada 20 segundos, y hasta le apareció mi formulario "Agregar gasto". Puede ser la misma causa; no lo comprobé. Mis pruebas se conectan y desconectan entre pasos, así que falta repetirlo a mano. Captura 307.
 
-**9. SIN EXPLICAR · Las vacías pasaron de 12 a 320**
-- Lo vi al terminar el viaje (taras: 509). El historial no lo dice. Le pregunté al dueño si compró o contó cajas; no lo tomen como error hasta que conteste.
+**9. GRAVÍSIMO · El viaje mete 320 cajas vacías que no existen (D)**
+- Al terminar el viaje, las vacías de la bodega pasaron de 12 a 320 (taras: 509). El historial no lo dice.
+- Causa según el dueño: la app le puso sola al viaje 320 vacías (el cupo del camión) y al volver las "regresó". Él no compró ni contó cajas; lo corrigió a mano.
 
 **10. El viaje asignado no avisa**
 - Estaba en la pestaña Ruta y no cambió nada; lo vi al entrar a Viaje. Capturas 302 y 303.

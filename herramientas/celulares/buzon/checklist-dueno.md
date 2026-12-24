@@ -92,7 +92,7 @@
 - ✅ Armar su ruta con su propio cliente (1522); el conteo sale doble
 - ✅ Entrega fiada y cierre del mismo día (1306)
 - ⚠️ El efectivo de su ruta no se puede recibir al otro día si no volvió a administrador (1532)
-- ⚠️ Abrir un cierre baja la bodega hasta recibirlo (1522); atrasado, ⬜ falta repetir
+- ⚠️ Recibir un cierre atrasado: el dinero entra bien; salirse por el menú borra fruta (1541)
 
 ## Rendimiento
 - ⚠️ Inicio quieto gasta mucha batería por los dibujos animados (1448)

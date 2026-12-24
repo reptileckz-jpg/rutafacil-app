@@ -27,16 +27,16 @@
 - ✅ Pagos parciales, efectivo, transferencia y deuda anotada
 - ⚠️ Estado de cuenta del proveedor: no suma (0859)
 ## Viajes de carga
-- ⬜ Solo roatán
-- ⬜ Solo macho
-- ⬜ Combinado
-- ⬜ Camión y Nissan
+- ⚠️ Solo roatán: consumo y precio con pérdida sin aviso (1223)
+- ⚠️ Solo macho: trae el odómetro de otro vehículo (1223)
+- ⚠️ Combinado: cambia los pagos de proveedor (1223)
+- ⚠️ Camión, Nissan y Tornado: el odómetro se arrastra (1223)
 ## Bodega
 - ✅ Recibir lo que regresa el chofer (0812, 0841)
 - ⚠️ Inventario y conteo: cuadra; guarda una causa que no se escogió (0912)
 - ⚠️ Maduración: el clima y el método no cuentan (0912)
 - ✅ Merma (0912)
-- ⬜ Cajas vacías y taras
+- ⚠️ Cajas vacías y taras: compra bien; las del proveedor se olvidan (1223)
 ## Gastos fijos
 - ⚠️ Renta, luz, teléfono, plan del celular (0859)
 - ⚠️ Cuándo tocan: bien; solo se pagan de la caja (0859)

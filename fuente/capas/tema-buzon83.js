@@ -160,3 +160,50 @@ szDesg = function (c) {
   try { var F = c && fechaOk118(c.baja118) && !c.finiq118 ? finiq118(c) : null; if (h && F && F.deu83 > 0) h = h.replace(/(<\/div>)\s*$/, '<div class="lbl" style="margin-top:6px">Del finiquito se descuentan <b>' + money(F.deu83) + '</b> que todavía debía.</div>$1'); } catch (e) {}
   return h;
 };
+
+/* ---------- 9 · El encargado solo puede lo que dice su permiso (0824 dueño #1, 0830 chofer) ----------
+   Pasaba: con el permiso "solo recibir cierres" cambió el precio de 290 a 291 sin aviso. Ahora:
+   - sin el permiso "Fijar el precio del día" no puede tocar precios ni mayoreo (y con permiso, al dueño le llega aviso);
+   - sin "Recibir los cierres" no puede recibirlos;  - sin "Pagar a proveedores" no paga proveedores. */
+function encP83(k) { return !!(S.enc && S.enc.p && S.enc.p[k]); }
+var PRB83 = /^(precio\.(R|M)|mayMin\.(R|M))$/;
+['input', 'change', 'keydown'].forEach(function (ev) {
+  window.addEventListener(ev, function (e) {
+    var t = e.target; if (!enc83() || !t || !t.dataset || !PRB83.test(t.dataset.bind || '')) return;
+    if (ev === 'keydown' && e.key !== 'Enter') return;
+    if (!encP83('precio')) { e.stopImmediatePropagation(); e.preventDefault(); try { var p = t.dataset.bind.split('.'); t.value = S[p[0]][p[1]]; } catch (er) {} if (ev === 'change') toast('Tu permiso no incluye cambiar el precio.'); return; }
+    if (ev === 'change') setTimeout(function () { try { var p = t.dataset.bind.split('.'); S.avPrecio.push(chofN(+S.enc.ch) + ' (encargado) cambió ' + (p[0] === 'precio' ? 'el precio' : 'el mayoreo mínimo') + ' de ' + (p[1] === 'R' ? 'roatán' : 'macho') + ' a ' + money(num(S[p[0]][p[1]]))); } catch (er) {} }, 50);
+  }, true);
+});
+window.addEventListener('click', function (e) {
+  if (!enc83()) return; var b = e.target.closest && e.target.closest('[data-act]'); if (!b) return; var a = b.dataset.act;
+  if (!encP83('cierres') && /^(rcabre|rctodo|rcdif|rcfin|regcierre|cierreok0|rcsig)$/.test(a)) { e.preventDefault(); e.stopImmediatePropagation(); toast('Tu permiso no incluye recibir cierres.'); return; }
+  if (!encP83('pagos') && /^(abonoprov|pagoprov[a-z0-9]*|provpag[a-z0-9]*)$/.test(a)) { e.preventDefault(); e.stopImmediatePropagation(); toast('Tu permiso no incluye pagar a proveedores.'); }
+}, true);
+
+/* ---------- 10 · El chofer ve su préstamo (0824 dueño #5, 0826 chofer 2) ----------
+   Pasaba: al dueño le salía "pago 1 de 2 · $300", pero el chofer no veía nada ni recibía aviso. Ahora le llega aviso cuando
+   se le presta y en su Ruta ve cuánto debe y cuánto se le descuenta por semana. */
+var _rdP83 = render;
+render = function () {
+  try {
+    if (S.role === 'admin' && !S.encOn) pr39L().forEach(function (p) {
+      if (!p || p.av83 || p.ch == null) return; p.av83 = 1;
+      S.rutaAv = S.rutaAv || {}; S.rutaAv[p.ch] = (S.rutaAv[p.ch] || []).concat(['Te prestaron ' + money(num(p.m)) + (p.forma === 'sueldo' ? ': se te descuenta ' + money(num(p.cuota) || num(p.m)) + ' por semana de tu pago' + (num(p.n) > 1 ? ' (' + num(p.n) + ' pagos)' : '') : '') + '.']);
+    });
+  } catch (e) {}
+  var r = _rdP83.apply(this, arguments);
+  try {
+    if (S.role === 'rep' && S.tab && S.tab.rep === 'ruta') {
+      var c = (S.choferes || []).filter(function (z) { return +z.id === +S.chofHoy; })[0], m = document.querySelector('main');
+      var L = c ? pr39De(c) : [];
+      if (m && L.length && !m.querySelector('[data-x="pr83"]')) {
+        var h = '<div class="card note" data-x="pr83" style="margin:8px 0"><b>Tu préstamo: debes ' + money(pr39Debe(c)) + '</b>' + L.map(function (p) {
+          var hechos = (p.abonos || []).length; return '<div class="lbl">' + money(num(p.m)) + ' · ' + fmtF(p.f || iso(TODAY)) + ' · llevas ' + hechos + (num(p.n) > 1 ? ' de ' + num(p.n) : '') + ' pago' + (hechos === 1 ? '' : 's') + (p.forma === 'sueldo' ? ' · se descuenta ' + money(num(p.cuota) || pr39Saldo(p)) + ' por semana' : '') + '</div>';
+        }).join('') + '</div>';
+        var h1 = m.querySelector('h1'); if (h1) h1.insertAdjacentHTML('afterend', h); else m.insertAdjacentHTML('afterbegin', h);
+      }
+    }
+  } catch (e) {}
+  return r;
+};

@@ -104,7 +104,7 @@ hoyTareas = function () {
 /* ---------- recibo de pago ---------- */
 function rec36Img(tit, c, lineas, total) {
   var W = 460, H = 150 + lineas.length * 30, cv = document.createElement('canvas'); cv.width = W; cv.height = H; var x = cv.getContext('2d');
-  x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.fillStyle = '#1E2A1A'; x.font = 'bold 22px sans-serif'; x.fillText('Plátanos Nietos', 20, 36);
+  x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.fillStyle = '#1E2A1A'; x.font = 'bold 22px sans-serif'; x.fillText(String((S.cfg || {}).nombre || 'Plátanos Nietos'), 20, 36);
   x.font = '15px sans-serif'; x.fillStyle = '#555'; x.fillText('Recibo de pago · ' + fmtF(iso(TODAY)) + ' ' + hhmm(), 20, 58);
   x.fillStyle = '#111'; x.font = 'bold 18px sans-serif'; x.fillText(String(c.n || ''), 20, 88); x.font = '15px sans-serif'; x.fillText(tit, 20, 108);
   var y = 138; lineas.forEach(function (l) { x.fillStyle = '#333'; x.font = '15px sans-serif'; x.fillText(String(l[0]).slice(0, 40), 20, y); x.textAlign = 'right'; x.fillText(String(l[1]), W - 20, y); x.textAlign = 'left'; y += 28; });

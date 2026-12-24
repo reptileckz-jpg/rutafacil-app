@@ -94,3 +94,39 @@ try {
   WZ.prov.pasos[0].ok = function (d) { var n = nom84(d.n); if (!n) return 'Escribe el nombre'; var y = Object.keys(S.provDir || {}).filter(function (k) { return nom84(k) === n; })[0]; return y ? 'Ya tienes a "' + y + '" como proveedor. Si es el mismo, usa ese.' : ''; };
   ['cli', 'cliCh'].forEach(function (w) { if (WZ[w]) WZ[w].pasos[0].ok = function (d) { var n = nom84(d.n); if (!n) return 'Escribe el nombre'; var y = (S.cli || []).filter(function (c) { return !c.oculto && nom84(c.n) === n; })[0]; return y ? 'Ya tienes a "' + y.n + '" como cliente. Si es el mismo, búscalo en la lista.' : ''; }; });
 } catch (e) {}
+
+/* ---------- 8 · Gastos fijos del banco y seguro/multa con confirmación (0859 #8 y #9) ----------
+   - Junto a "Pagar" de cada gasto fijo sale "Pagar del banco" (renta, luz e internet suelen ir por transferencia).
+   - Registrar en la bitácora del vehículo un seguro, trámite o multa con costo ya pregunta de dónde salió: caja o banco. */
+var _rdF84 = render;
+render = function () {
+  var r = _rdF84.apply(this, arguments);
+  try {
+    if (S.role === 'admin' && !S.encOn) document.querySelectorAll('[data-act="fijopag"]').forEach(function (b) {
+      if (b.parentNode.querySelector('[data-act="fijopag84b"][data-i="' + b.dataset.i + '"]')) return;
+      var x = document.createElement('button'); x.className = b.className + ' sec'; x.dataset.act = 'fijopag84b'; x.dataset.i = b.dataset.i; x.textContent = '🏦 Pagar del banco'; x.style.marginLeft = '6px';
+      b.insertAdjacentElement('afterend', x);
+    });
+  } catch (e) {}
+  return r;
+};
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="fijopag84b"]'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
+  var fx = (S.fijos || [])[+b.dataset.i]; if (!fx || S.role !== 'admin' || S.encOn) return; if (fx.pag === iso(TODAY)) { toast('Ya está pagado hoy'); return; }
+  var m = r2(num(fx.m)), bs = bancoSaldo();
+  if (!confirm('¿Pagaste ' + money(m) + ' de ' + fx.n + ' por transferencia (del banco)?' + (m > bs + 0.5 ? '\n\nOjo: en el banco solo tienes anotados ' + money(Math.max(0, bs)) + '.' : ''))) return;
+  fx.pag = iso(TODAY); S.gastos.push({ t: fx.retiro ? 'Retiro del dueño' : 'Gasto fijo', m: m, n: fx.n, f: iso(TODAY), h: hhmm(), q: quien(), pago: 'Transferencia', caja: false, bm84: m });
+  bm84Push(-m, fx.retiro ? 'Retiro del dueño' : 'Gasto fijo', fx.n + ' · ' + quien()); toast(fx.n + ' pagado del banco: ' + money(m)); render();
+}, true);
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="vbsave"]'); if (!b || !S.vb || S.role !== 'admin') return;
+  var vb = S.vb, co = r2(num(vb.costo)); if (!(co > 0) || (vb.tipo === 'Choque' && vb.seg)) return;
+  var v = vehById(+vb.vid), que = vb.tipo + ' de ' + (v ? v.n : 'el vehículo');
+  if (confirm('¿Pagaste ' + money(co) + ' de ' + que + ' con efectivo de la caja? (hay ' + money(Math.max(0, cajaEsp())) + ')\n\nAceptar = sí, de la caja.\nCancelar = te pregunto si fue del banco.')) return;
+  if (!confirm('¿Lo pagaste del banco (transferencia o tarjeta de débito)?\n\nAceptar = sí, del banco.\nCancelar = no lo registro todavía.')) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+  var n0 = S.gastos.length;
+  setTimeout(function () {
+    try { var g = S.gastos.length > n0 ? S.gastos[S.gastos.length - 1] : null; if (!g || num(g.m) !== co || g.bm84) return;
+      g.pago = 'Transferencia'; g.caja = false; g.bm84 = co; g.f = g.f || iso(TODAY); bm84Push(-co, g.t, g.n + ' · ' + quien()); render(); } catch (er) {}
+  }, 40);
+}, true);

@@ -2,7 +2,7 @@
 
 (D) = el dueño lo confirmó en su celular. `ultimaFalla` vacía y `fallas` en 0. Datos inventados.
 
-## GRAVÍSIMO · Un gasto falso puede hacer que la empresa le "deba" dinero al chofer (D, pendiente de confirmar por el dueño)
+## GRAVÍSIMO · Un gasto falso puede hacer que la empresa le "deba" dinero al chofer (D)
 
 Pasos exactos:
 1. Ruta con 1 cliente (Doña Chela): le vendí 2 cajas ($520) y ella me pagó además toda su deuda vieja ($780) en efectivo. Total cobrado real: $1,300. En la app registré la venta ($520) y un abono de solo $100 (me quedé con $680 sin registrar).
@@ -11,7 +11,7 @@ Pasos exactos:
 4. Hago mi cierre. La app calcula: Vendiste $520 + Abonos $100 − Combustible $940 = **−$320**.
 5. El cierre final dice "Entregas: −$320" y "Debes entregar: −$320" — es decir, **según el sistema el dueño le debe $320 al chofer**. Se manda sin ninguna advertencia ni bloqueo.
 
-Resultado real: el chofer se queda con $1,300 + $260 = **$1,560 en efectivo físico**, no entrega nada, y el sistema todavía le dice al dueño que le debe $320 más. Ganancia ilegítima total ese día: **$1,880**.
+Resultado real: el chofer se queda con $1,300 + $260 = **$1,560 en efectivo físico**, no entrega nada, y el sistema todavía le dice al dueño que le debe $320 más. (Corregido: antes decía "ganancia de $1,880"; los $320 nunca se pagaron. Lo que el chofer se queda son $1,560.)
 
 Capturas: 217 (formulario combustible), 222 (recarga guardada sin objeción), 227 (cálculo −$320 en efectivo), 229 (revisión final), 230-231 (envío exitoso).
 
@@ -19,7 +19,7 @@ Capturas: 217 (formulario combustible), 222 (recarga guardada sin objeción), 22
 
 ### Por qué es tan grave
 - No hay tope ni comparación automática del gasto de combustible contra los km recorridos, el rendimiento normal del vehículo, ni el total cobrado del día.
-- El rendimiento calculado ese día fue de 0.3 km/L (la Nissan normalmente rinde ~8-10 km/L) y la app no lo marcó como sospechoso en ningún lado visible para el chofer ni (hasta donde vi) para el dueño.
+- El rendimiento calculado ese día fue de 0.3 km/L (corregido: quité un rendimiento "normal" que no medí) y la app no lo marcó como sospechoso en ningún lado visible para el chofer ni (hasta donde vi) para el dueño.
 - Un chofer deshonesto puede repetir esto cualquier día: inflar el gasto de combustible más allá de lo cobrado para que el sistema "le deba" dinero, mientras se queda con todo el efectivo real recibido de los clientes.
 
 ### Idea de arreglo

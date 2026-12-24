@@ -1,4 +1,4 @@
-# Checklist del dueño · RF Pruebas 1.0.109
+# Checklist del dueño · RF Pruebas 1.0.111
 
 ✅ probado y bien · ⚠️ probado con fallas (número de reporte) · ⬜ falta (o falta repetirlo en esta versión)
 
@@ -16,21 +16,21 @@
 - ⚠️ Meta del mes: usa otra cuenta que el Cuadre (0859, 1322)
 - ⚠️ Pronóstico de compra (0812)
 ## Clientes
-- ⚠️ Alta: permite duplicados (0859); la edición acepta teléfono y horario malos (1306)
+- ⚠️ Alta: ya no permite duplicados (1424); la edición acepta teléfono y horario malos (1306)
 - ⚠️ Historial de compras: no aparece en la ficha (0859)
 - ⚠️ Deudas y cobranza: claras y exactas; el abono no pregunta la forma de pago (1306); Morosos siempre dice 0 (1322)
 - ⚠️ Límite de crédito: frena, falta pedir autorización (0841) y se pierde el límite que puso el dueño (1322)
 - ⚠️ Promesas de pago: se guardan bien, pero el aviso queda al final (1306)
 - ✅ Estado de cuenta del cliente: texto correcto (1306)
 ## Proveedores
-- ⚠️ Alta de proveedor: permite duplicados (0859)
+- ✅ Alta de proveedor: ya no permite duplicados (1424)
 - ✅ Pagos parciales, efectivo, transferencia y deuda anotada
 - ⚠️ Estado de cuenta del proveedor: no suma (0859)
 ## Viajes de carga
 - ⚠️ Solo roatán: consumo y precio con pérdida sin aviso (1223)
-- ⚠️ Solo macho: trae el odómetro de otro vehículo (1223)
-- ⚠️ Combinado: cambia los pagos de proveedor (1223)
-- ⚠️ Camión, Nissan y Tornado: el odómetro se arrastra (1223)
+- ✅ Solo macho: ya trae el odómetro correcto (1424)
+- ✅ Combinado: pagos, deudas, banco y costo exactos (1424)
+- ⚠️ Camión, Nissan y Tornado: odómetro arreglado (1424); falta el consumo de la Tornado (1223)
 ## Bodega
 - ✅ Recibir lo que regresa el chofer (0812, 0841)
 - ⚠️ Inventario y conteo: cuadra; guarda una causa que no se escogió (0912)
@@ -39,16 +39,16 @@
 - ⚠️ Cajas vacías y taras: compra bien; las del proveedor se olvidan (1223)
 ## Gastos fijos
 - ⚠️ "Lo que va a salir": cuenta un día de sueldo y a un empleado de baja (1322)
-- ⚠️ Renta, luz, teléfono, plan del celular (0859)
-- ⚠️ Cuándo tocan: bien; solo se pagan de la caja (0859)
+- ⚠️ Renta, luz, teléfono, plan del celular: sale la palabra "undefined" (1424)
+- ✅ Cuándo tocan y de dónde se pagan: caja o banco (1424)
 ## Bienes
-- ⚠️ Alta, celular nuevo y depreciación (0859)
+- ⚠️ Alta: ya pregunta de dónde salió, pero "Deshacer" no regresa el dinero (1424); depreciación (0859)
 ## Vehículos
 - ✅ Multas en el Cuadre (0824)
 - ✅ Crédito: día 31 y plazo (0824)
 - ⚠️ Vender con crédito y liquidar (0824)
-- ⚠️ Mensualidad bien; el abono acepta de más y al anularlo se pierde la deuda (0912)
-- ⚠️ Seguro y servicios (0859); la verificación sin costo no deja gasto (1306)
+- ✅ Mensualidad, abono a capital y su anulación (1424)
+- ⚠️ Servicios y multas ya mueven caja o banco (1424); la verificación sin costo no deja gasto (1306)
 - ⚠️ Simulador de compra y de venta, y Atrás del celular (0859)
 ## Préstamos
 - ⚠️ A empleados: el empleado no lo ve (0824)
@@ -61,24 +61,24 @@
 - ✅ Faltas y vacaciones (0912)
 - ⚠️ Aguinaldo por partes: exacto, pero no sale en el Cuadre (0912); completo, exacto (1322)
 - ⚠️ Finiquito con deudas: el dinero ya sale exacto, falta enseñar el descuento (1230)
-- ⚠️ Recibos: salen con otro nombre de negocio (0912)
+- ⬜ Recibos: repetir el nombre del negocio en la nómina del sábado (0912)
 ## Mi sueldo del dueño
 - ✅ Entrevista con números reales (0912); el apartado para aguinaldo y vacaciones es una guía clara (1322)
 ## Caja y banco
 - ✅ Transferencia que sí llegó (0812)
-- ⚠️ Pasar al banco y retiro en efectivo bien; por transferencia no baja el banco (0912); aportes sin botón a la vista (1245)
+- ⚠️ Pasar al banco y retiro en efectivo bien; por transferencia ya baja el banco, con tarjeta no (1424); aportes sin botón a la vista (1245)
 - ⚠️ Cierre de caja: no ajusta el faltante (0912)
 - ⚠️ Cerrar el mes: protege bien, pero la ventana enseña otra cuenta (1245, 1322)
 ## Encargado y vacaciones
-- ⚠️ Permiso de recibir cierres: también cambia el precio (0824)
-- ⚠️ Los otros permisos: gastos, retiro, mostrador y viajes no se respetan (1245)
+- ⚠️ Permiso de recibir cierres: ya no cambia precios, pero anula gastos del dueño (1424)
+- ⚠️ Los otros permisos: retiro, mostrador, viajes y proveedores ya se respetan (1424); sigue viendo ganancias (1245)
 - ⚠️ Dinero que se le deja y regreso (0812, 0841)
 ## Otros
 - ⚠️ Descuadres: lo ya cobrado sigue abierto (1327)
 - ⚠️ Dar de baja un vehículo: no se puede recuperar (1327)
 ## Respaldo
-- ✅ Respaldar y restaurar el mismo día (1245)
-- ⚠️ Borrar datos de prueba: borra y se puede restaurar, pero revive a un empleado dado de baja (1327)
+- ⬜ Respaldar y restaurar: bien en el celular (1245); repetir con la nube conectada (1424)
+- ⬜ Borrar datos de prueba: repetir con la nube conectada (1424); en el celular revive a un empleado dado de baja (1327)
 ## Avisos y ajustes
 - ⚠️ Pendientes y avisos urgentes (0812, 0841)
 - ✅ Menú y "Así se hace" (1230)

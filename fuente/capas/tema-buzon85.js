@@ -102,3 +102,44 @@ render = function () {
   } catch (e) {}
   return _rdS85.apply(this, arguments);
 };
+
+/* 9) Préstamos que le hacen al negocio (1230 #4 y #5):
+      - "＋ Me prestaron dinero": se anota quién, cuánto y si entró a la caja o al banco (sube ese dinero).
+      - "Abonar" ya no acepta más de lo que se debe y pregunta si sale de la caja o del banco (baja ese dinero).
+      Los préstamos guardados antes de esta versión no cambian la caja. */
+var _cE85 = cajaEsp;
+cajaEsp = function () {
+  var v = _cE85.apply(this, arguments);
+  try { (S.prestamos || []).forEach(function (p) { if (!p) return; if (p.ent85 === 'caja') v += num(p.m); (p.abonos || []).forEach(function (a) { if (a && a.de85 === 'caja') v -= num(a.m); }); }); } catch (e) {}
+  return v;
+};
+var _pH85 = prestamosHTML;
+prestamosHTML = function () {
+  var h = _pH85.apply(this, arguments);
+  if (S.role !== 'admin' || S.encOn) return h;
+  return h + '<button class="btn sec" style="margin-top:8px" data-act="prnew85">＋ Me prestaron dinero</button>';
+};
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="prab"],[data-act="prnew85"]'); if (!b) return;
+  if (b.dataset.act === 'prnew85') {
+    e.preventDefault(); e.stopImmediatePropagation();
+    var q = prompt('¿Quién te prestó? (nombre o banco)'); if (!q || !q.trim()) return;
+    var m = num(prompt('¿Cuánto te prestó? $')); if (!(m > 0)) { toast('Escribe cuánto te prestó'); return; }
+    var ban = !confirm('¿Te lo dieron en efectivo?\n\nAceptar = efectivo (entra a la caja)\nCancelar = transferencia (entra al banco)');
+    var p = { con: 'Préstamo de ' + q.trim(), m: r2(m), abonos: [], f: iso(TODAY), ent85: ban ? 'banco' : 'caja' };
+    S.prestamos = S.prestamos || []; S.prestamos.push(p); if (ban) bm84Push(m, 'Préstamo recibido', p.con);
+    S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'Anotó ' + p.con + ': ' + money(m) + (ban ? ' (al banco)' : ' (a la caja)') });
+    toast('Préstamo anotado'); render(); return;
+  }
+  var i = +b.dataset.i, p2 = (S.prestamos || [])[i]; if (!p2) return;
+  var pe = document.getElementById('pra' + i), mp = num(pe && pe.value), pen = r2(num(p2.m) - sum(p2.abonos || [], function (x) { return num(x.m); }));
+  if (!(mp > 0)) return; /* el original avisa "Escribe el abono" */
+  e.preventDefault(); e.stopImmediatePropagation();
+  if (mp > pen + 0.5) { toast('Solo se debe ' + money(pen)); return; }
+  var banco = !confirm('¿De dónde sale el abono de ' + money(mp) + '?\n\nAceptar = de la caja (efectivo)\nCancelar = del banco (transferencia)');
+  if (banco && bancoSaldo() < mp - 0.5 && !confirm('En el banco solo hay ' + money(bancoSaldo()) + '. ¿Lo registras de todos modos?')) return;
+  if (!banco && cajaEsp() < mp - 0.5 && !confirm('En la caja solo hay ' + money(cajaEsp()) + '. ¿Lo registras de todos modos?')) return;
+  p2.abonos.push({ m: mp, f: iso(TODAY), de85: banco ? 'banco' : 'caja' }); if (banco) bm84Push(-mp, 'Abono a préstamo', p2.con);
+  S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'Abonó ' + money(mp) + ' a ' + p2.con + (banco ? ' (del banco)' : ' (de la caja)') });
+  toast('Abono registrado'); render();
+}, true);

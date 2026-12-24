@@ -146,3 +146,51 @@ function cor79Revisa() {
 }
 var _rdC79 = render;
 render = function () { cor79Revisa(); return _rdC79.apply(this, arguments); };
+
+/* ---------- 6 · Huecos del chofer: al dueño le llega URGENTE en el momento (1525 chofer #2 a #5, 1559) ----------
+   - "Mayoreo a mano" (precio que pone el chofer): URGENTE con cuánto dejó de cobrar.
+   - Gasto sospechoso (tipo "Otro", nota de menos de 8 letras, más de $500, o que con él los gastos pasen lo cobrado en efectivo): URGENTE.
+   - Gasolina que no cabe en el tanque, km imposibles y odómetro con salto: los avisos que ya existían ahora son URGENTES.
+   - Odómetro de salida más de 60 km arriba del último registrado: URGENTE (sin detener al chofer).
+   - Cierre con más gastos que lo cobrado: URGENTE. */
+function u79Push(t) { S.avPrecio = S.avPrecio || []; S.avPrecio.push('URGENTE: ' + t); }
+function u79Revisa() {
+  if (S.role !== 'rep' || S.chofHoy == null) return;
+  var n = chofN(S.chofHoy);
+  (S.log || []).forEach(function (l) {
+    if (!l || l.u79) return;
+    var L = [];
+    ['R', 'M'].forEach(function (p) { var t = l['t' + p]; if (t && t.t === 'mayChofer' && num(t.n) > num(t.pr) + 0.005) L.push({ p: p, q: num(l[p]), pr: num(t.pr), n: num(t.n) }); });
+    if (!l.tR && !l.tM && !l.may) return;   /* todavía no se marca el tipo de precio */
+    l.u79 = 1;
+    if (!L.length) return;
+    var dif = r2(sum(L, function (x) { return x.q * (x.n - x.pr); })), c = cl(l.c);
+    u79Push(n + ' dio precio de mayoreo a mano a ' + (c ? c.n : 'un cliente') + ': ' + L.map(function (x) { return x.q + (x.p === 'R' ? ' cajas a ' : ' kg a ') + money(x.pr) + ' (normal ' + money(x.n) + ')'; }).join(' y ') + ' · dejó de cobrar ' + money(dif));
+  });
+  var cob = 0; try { cob = num(logCash()); } catch (e) {}
+  var gT = 0; try { gT = num(recTot()); } catch (e) {}
+  (S.gch || []).forEach(function (g) {
+    if (!g) return; gT += num(g.m); if (g.u79) return; g.u79 = 1;
+    var por = [];
+    if (/^otro/i.test(String(g.tipo || ''))) por.push('es "Otro"');
+    if (String(g.nota || '').replace(/[^a-záéíóúñ]/gi, '').length < 8) por.push('casi no explica qué fue');
+    if (num(g.m) > 500) por.push('es de más de $500');
+    if (gT > cob + 0.5) por.push('con este gasto sus gastos (' + money(gT) + ') ya pasan lo que cobró en efectivo (' + money(cob) + ')');
+    if (por.length) u79Push('Revisa el gasto de ' + n + ': ' + g.tipo + ' ' + money(g.m) + (g.nota ? ' "' + String(g.nota).slice(0, 60) + '"' : '') + ' · ' + por.join(', ') + '. Pídele el ticket.');
+  });
+  try {
+    var v = vehHoy(), o = num(S.cierre && S.cierre.odoIni), ult = num(v && v.odo);
+    if (S.salida && S.salida.ok && ult > 0 && o > ult + 60 && S.cierre.odo79 !== o) { S.cierre.odo79 = o; u79Push(n + ' salió con el odómetro en ' + o.toLocaleString('es-MX') + ' km y el último registrado de ' + (v.n || 'su vehículo') + ' era ' + ult.toLocaleString('es-MX') + ' (' + (o - ult).toLocaleString('es-MX') + ' km que nadie anotó). ¿Lo usó fuera del trabajo?'); }
+  } catch (e) {}
+}
+function u79Sube() {
+  var A = S.avPrecio; if (!A || !A.length) return;
+  for (var i = Math.max(0, A.length - 8); i < A.length; i++) if (typeof A[i] === 'string' && /^(Revisa la gasolina de|Revisa el odómetro de|Revisa los km de)/.test(A[i])) A[i] = 'URGENTE: ' + A[i];
+}
+var _rdU79 = render;
+render = function () { try { u79Sube(); u79Revisa(); u79Cierre(); } catch (e) { console.error('79 urg', e); } return _rdU79.apply(this, arguments); };
+function u79Cierre() {
+  if (S.role !== 'rep' || !S.cierre || !S.cierre.sent || S.cierre.g79) return; S.cierre.g79 = 1;
+  var g = num(gchTot()) + num(recTot()), c = num(logCash());
+  if (g > c + 0.5) u79Push(chofN(S.chofHoy) + ' cierra con más gastos (' + money(g) + ') que lo que cobró en efectivo (' + money(c) + '): pide que le regreses ' + money(g - c) + '. Revisa sus tickets antes de dárselo.');
+}

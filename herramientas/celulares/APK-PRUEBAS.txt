@@ -1,3 +1,3 @@
-pruebas-1.0.103
-https://github.com/reptileckz-jpg/rutafacil-app/releases/download/pruebas-1.0.103/RutaFacil-PRUEBAS-1.0.103.apk
-Bloque 70 a 76: fruta mala, proveedores y banco, viajes, ticket por WhatsApp, PIN, ventanas, textos, sueldos y gastos fijos, descuadres, correcciones, tanque. Ver buzon/respuesta más nueva.
+pruebas-1.0.104
+https://github.com/reptileckz-jpg/rutafacil-app/releases/download/pruebas-1.0.104/RutaFacil-PRUEBAS-1.0.104.apk
+Bloque 78 y 79: dueño repartiendo, recepciones que se pegaban, cierre negativo, cargas y banco, Corregir, huecos del chofer con aviso URGENTE, transferencias por confirmar, pista del PIN, apoyo entre choferes, viajes. Ver buzon/respuesta-20261223-1709-bloque79.md

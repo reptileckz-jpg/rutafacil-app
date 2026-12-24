@@ -78,3 +78,51 @@ nbForzarRol = function () {
   } catch (e) {}
   return _nfR82.apply(this, arguments);
 };
+
+/* ---------- 4 · Pedido muy grande: el dueño lo confirma antes de que cuente para madurar (0304 #3, 0308 b#3) ----------
+   Pasaba: el chofer anotó un pedido de 500 cajas a un cliente que compra 1 o 2, y Bodega aconsejó meter a madurar toda la fruta verde.
+   Ahora un pedido mucho más grande de lo que compra ese cliente (más de 10 cajas y más de 4 veces lo normal) queda "por confirmar":
+   no cuenta en la sugerencia de maduración, al dueño le llega URGENTE y en Inicio le sale con "Sí es cierto" / "No es cierto". */
+function ped82Normal(c) {
+  var n = 0, t = 0;
+  try { (S.rutasHist || []).forEach(function (r) { (r.log || []).forEach(function (l) { if (l && +l.c === +c.id && num(l.R) > 0) { n++; t += num(l.R); } }); }); (S.log || []).forEach(function (l) { if (l && +l.c === +c.id && num(l.R) > 0) { n++; t += num(l.R); } }); } catch (e) {}
+  return n ? t / n : 3;
+}
+function ped82Grande(c) { return c && c.ped && !c.ped.ok82 && !c.ped.no82 && num(c.ped.R) > Math.max(10, 4 * ped82Normal(c)); }
+function ped82Revisa() {
+  (S.cli || []).forEach(function (c) {
+    if (!ped82Grande(c) || c.ped.av82) return;
+    c.ped.av82 = 1;
+    try { S.avPrecio = S.avPrecio || []; S.avPrecio.push('URGENTE: Pedido muy grande para ' + c.n + ': ' + num(c.ped.R) + ' cajas (normalmente compra ' + Math.round(ped82Normal(c)) + '). Confírmalo en Inicio antes de meter fruta a madurar.'); } catch (e) {}
+    try { S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'Pedido de ' + num(c.ped.R) + ' cajas para ' + c.n + ' (por confirmar: mucho más de lo normal)' }); } catch (e) {}
+  });
+}
+var _mS82 = madSugHTML;
+madSugHTML = function () {
+  var G = (S.cli || []).filter(function (c) { return c && c.ped && (ped82Grande(c) || c.ped.no82); }), sv = G.map(function (c) { return c.ped; });
+  G.forEach(function (c) { c.ped = null; });
+  try { return _mS82.apply(this, arguments); } finally { G.forEach(function (c, i) { c.ped = sv[i]; }); }
+};
+var _rdG82 = render;
+render = function () {
+  try { ped82Revisa(); } catch (e) {}
+  var r = _rdG82.apply(this, arguments);
+  try {
+    if (S.role === 'admin' && !S.arOn && S.tab && S.tab.admin === 'inicio') {
+      var m = document.querySelector('main'), G = (S.cli || []).filter(ped82Grande);
+      if (m && G.length && !m.querySelector('[data-x="ped82"]')) m.insertAdjacentHTML('afterbegin', '<div class="card alert" data-x="ped82" style="margin-bottom:10px"><b>📦 Pedido muy grande, ¿es cierto?</b>'
+        + G.map(function (c) { return '<div style="margin-top:8px;border-top:1px solid #0001;padding-top:8px"><b>' + esc(c.n) + ': ' + num(c.ped.R) + ' cajas</b><div class="lbl">Normalmente compra ' + Math.round(ped82Normal(c)) + '. No cuenta para madurar hasta que lo confirmes.</div><div style="display:flex;gap:8px;margin-top:6px"><button class="btn" style="flex:1;min-height:48px" data-act="ped82" data-v="si" data-id="' + c.id + '">Sí es cierto</button><button class="btn sec" style="flex:1;min-height:48px" data-act="ped82" data-v="no" data-id="' + c.id + '">No es cierto</button></div></div>'; }).join('') + '</div>');
+    }
+  } catch (e) {}
+  return r;
+};
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="ped82"]'); if (!b) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  var c = cl(+b.dataset.id); if (!c || !c.ped) { render(); return; }
+  var si = b.dataset.v === 'si';
+  if (si) c.ped.ok82 = { q: quien(), f: iso(TODAY) }; else c.ped.no82 = { q: quien(), f: iso(TODAY) };
+  try { S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: (si ? 'Confirmó' : 'Dijo que NO es cierto') + ' el pedido de ' + num(c.ped.R) + ' cajas para ' + c.n }); } catch (er) {}
+  toast(si ? 'Listo: el pedido ya cuenta para madurar' : 'Anotado: ese pedido no cuenta. Habla con el chofer.');
+  render();
+}, true);

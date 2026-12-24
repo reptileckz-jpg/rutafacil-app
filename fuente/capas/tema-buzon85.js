@@ -66,3 +66,18 @@ render = function () {
   } catch (e) {}
   return r;
 };
+
+/* 6) "Borrar datos de prueba" (1327 #1 y #2): el personal queda como estaba (una baja sigue siendo baja), los gastos fijos quedan
+      sin pagar (ya no sale el urgente falso de "un gasto fijo pagado no salió de la caja") y se abren los meses que estaban cerrados. */
+var _bp85 = borrarPrueba;
+borrarPrueba = function () {
+  var B = {}; try { (S.choferes || []).forEach(function (c) { if (c && c.baja118) B[c.id] = { b: c.baja118, f: c.finiq118 }; }); } catch (e) {}
+  var r = _bp85.apply(this, arguments);
+  try {
+    (S.choferes || []).forEach(function (c) { var x = c && B[c.id]; if (x) { c.baja118 = x.b; if (x.f) c.finiq118 = x.f; } });
+    (S.fijos || []).forEach(function (f) { if (f) f.pag = null; });
+    S.mesCerr = [];
+    render();
+  } catch (e) {}
+  return r;
+};

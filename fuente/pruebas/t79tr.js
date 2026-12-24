@@ -1,7 +1,7 @@
 /* 79 · transferencias del chofer "por confirmar", pista del PIN sin números, km por litro imposibles */
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();let nOK=0,nF=0;const ok=(c,m,x)=>{c?nOK++:nF++;console.log((c?'OK   ':'FAIL ')+m+(x!==undefined?' '+JSON.stringify(x).slice(0,300):''))};
-const p=await b.newPage({viewport:{width:390,height:844}});await p.addInitScript(()=>{window.__pnTest=1;window.open=function(){return null}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+const p=await b.newPage({viewport:{width:390,height:844}});await p.addInitScript(()=>{window.__pnTest=1;window.open=function(){return null}});const errs=[];p.on('dialog',d=>d.accept());p.on('pageerror',e=>errs.push(e.message));
 await p.goto('file:///mnt/user-data/outputs/prototipo-platanos.html');await p.waitForTimeout(700);const ev=(f,a)=>p.evaluate(f,a);
 let r=await ev(()=>{S.popVisto={admin:iso(TODAY),cont:iso(TODAY)};S.precio.conf=iso(TODAY);var b0=bancoSaldo();S.bancoMov=S.bancoMov||[];S.bancoMov.push({f:iso(TODAY),h:'10:00',m:520,t:'Transferencia',n:'Doña Chela · Danu'});render();return {b0,b1:bancoSaldo(),pend:S.bancoMov.slice(-1)[0].pend79}});
 ok(r.pend===1&&Math.abs(r.b1-r.b0)<0.01,'la transferencia que anota el chofer no sube el banco hasta confirmarla',r);

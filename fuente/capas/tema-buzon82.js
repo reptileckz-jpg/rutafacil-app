@@ -435,3 +435,12 @@ window.addEventListener('click', function (e) {
   var i = b.dataset.i != null ? +b.dataset.i : (S.gsheet && S.gsheet.i), g = i != null ? S.gastos[i] : null;
   if (g && !g.f && g.f82 && mesCerrado(g.f82)) { e.stopImmediatePropagation(); S.gsheet = null; S.modal = null; toast('Ese mes ya está cerrado. Si hay que corregir, regístralo con fecha de hoy.'); render(); }
 }, true);
+
+/* ---------- 17 · "No llegó" pide confirmar antes de cobrarle al chofer (0716 dueño #7) ----------
+   Pasaba: un solo toque (y pegado a "Sí llegó") le anotaba el faltante al chofer, sin "¿Seguro?". */
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="tr79no"]'); if (!b || S.role !== 'admin') return;
+  var x = (S.bancoMov || [])[+b.dataset.i]; if (!x || x.pend79 !== 1) return;
+  var q = String(x.n || '').split(' · '), chn = q[q.length - 1];
+  if (!confirm('¿Seguro que NO llegó el pago de ' + money(num(x.m)) + '? Se le anota como faltante a ' + chn + ' y se descuenta de su pago.')) { e.preventDefault(); e.stopImmediatePropagation(); }
+}, true);

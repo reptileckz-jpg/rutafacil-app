@@ -4,28 +4,28 @@
 
 ## Ganancias y Cuadre
 - ✅ Cuadre del día y de la semana (0812, 0841)
-- ⬜ Ganancias: día
-- ⬜ Ganancias: semana
-- ⬜ Ganancias: mes
-- ⬜ Ganancias: año
+- ⚠️ Ganancias: día (0859)
+- ⚠️ Ganancias: semana, no existe en Estadísticas; en Cuadre sí (0859)
+- ⚠️ Ganancias: mes (0859)
+- ⚠️ Ganancias: año (0859)
 ## Estadísticas
-- ⬜ Ranking de clientes
-- ⬜ Ranking de choferes
-- ⬜ Gastos y compras
-- ⬜ Merma
-- ⬜ Meta del mes
+- ⚠️ Ranking de clientes: "mejor pagan" sin historial (0859)
+- ✅ Ranking de choferes
+- ⚠️ Gastos y compras (0859)
+- ⚠️ Merma: textos en clave (0859)
+- ⚠️ Meta del mes (0859)
 - ⚠️ Pronóstico de compra (0812)
 ## Clientes
-- ⬜ Alta y edición
-- ⬜ Historial de compras
+- ⚠️ Alta: permite duplicados (0859); la edición, ⬜
+- ⚠️ Historial de compras: no aparece en la ficha (0859)
 - ⬜ Deudas, morosos y cobranza
 - ⚠️ Límite de crédito: frena, falta pedir autorización (0841)
 - ⬜ Promesas de pago
 - ⬜ Estado de cuenta
 ## Proveedores
-- ⬜ Alta
-- ⬜ Pagos: contado, crédito, parcial, transferencia
-- ⬜ Estado de cuenta
+- ⚠️ Alta de proveedor: permite duplicados (0859)
+- ✅ Pagos parciales, efectivo, transferencia y deuda anotada
+- ⚠️ Estado de cuenta del proveedor: no suma (0859)
 ## Viajes de carga
 - ⬜ Solo roatán
 - ⬜ Solo macho
@@ -38,17 +38,17 @@
 - ⬜ Merma
 - ⬜ Cajas vacías y taras
 ## Gastos fijos
-- ⬜ Renta, luz, teléfono, plan del celular
-- ⬜ Cuándo tocan y de dónde se pagan
+- ⚠️ Renta, luz, teléfono, plan del celular (0859)
+- ⚠️ Cuándo tocan: bien; solo se pagan de la caja (0859)
 ## Bienes
-- ⬜ Alta, celular nuevo y depreciación
+- ⚠️ Alta, celular nuevo y depreciación (0859)
 ## Vehículos
 - ✅ Multas en el Cuadre (0824)
 - ✅ Crédito: día 31 y plazo (0824)
 - ⚠️ Vender con crédito y liquidar (0824)
 - ⬜ Mensualidad y abono a capital
-- ⬜ Seguro, verificación y servicios
-- ⬜ Simulador de compra y de venta, y Atrás del celular
+- ⚠️ Seguro y servicios (0859); la verificación, ⬜
+- ⚠️ Simulador de compra y de venta, y Atrás del celular (0859)
 ## Préstamos
 - ⚠️ A empleados: el empleado no lo ve (0824)
 - ⬜ Al negocio

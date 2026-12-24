@@ -71,3 +71,19 @@ window.addEventListener('click', function (e) {
     } catch (er) {}
   }, 40);
 }, true);
+
+/* ---------- 6 · Un bien comprado hoy pregunta si salió de la caja (0859 #2) ----------
+   Antes: dar de alta un celular de $2,500 con fecha de hoy no bajaba caja ni banco. Ahora, si es nuevo, tiene costo y la fecha
+   es hoy, pregunta: de la caja (se anota el gasto), del banco (baja el banco) o ya lo tenía (no mueve dinero). */
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="bfsave"]'); if (!b || S.role !== 'admin' || !S.bf2) return;
+  var bf = S.bf2, m = r2(num(bf.costo)); if (bf.id || !(m > 0) || (bf.f && bf.f !== iso(TODAY)) || !String(bf.n || '').trim()) return;
+  var caja = confirm('¿Pagaste ' + money(m) + ' por "' + bf.n + '" con efectivo de la caja?\n\nAceptar = sí, de la caja.\nCancelar = te pregunto si fue del banco.');
+  var banco = !caja && confirm('¿Lo pagaste del banco (transferencia o tarjeta de débito)?\n\nAceptar = sí, del banco.\nCancelar = ya lo tenía o lo pagó alguien más (no mueve dinero).');
+  if (!caja && !banco) return;
+  var g = { t: 'Compra de bien', m: m, n: bf.n, f: iso(TODAY), h: hhmm(), q: quien(), pago: caja ? 'Efectivo de caja' : 'Transferencia', caja: caja, bien84: 1 };
+  if (banco) { g.bm84 = m; bm84Push(-m, 'Compra de bien', bf.n + ' · ' + quien()); }
+  S.gastos.push(g);
+}, true);
+/* la compra de un bien es inversión: sale de la caja pero en el Cuadre va con "fuera de la operación", igual que los abonos a capital */
+try { FUERA121 = /^sueldos?$|^retiro del due|abono a capital|^compra de bien$/i; } catch (e) {}

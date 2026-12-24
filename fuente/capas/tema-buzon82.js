@@ -330,3 +330,57 @@ confMsg = function (D) {
   } catch (e) {}
   return r;
 };
+
+/* ---------- 13 · Vender un vehículo que todavía se debe (0716 dueño #2) ----------
+   Pasaba: "Ya se vendió" metía el dinero a la caja, daba de baja el vehículo y la deuda del crédito ($38,031 en la prueba) ya no
+   aparecía en ningún lado. Ahora la confirmación dice cuánto se debe todavía, y en Inicio queda la tarjeta "¿Ya liquidaste el
+   crédito?" hasta que se conteste (el pago sale de la caja como abono a capital, igual que un abono normal). */
+function liq82Saldo(vh) { try { return vh && vh.cred ? Math.max(0, num(credInfo(vh.cred).saldo)) : 0; } catch (e) { return 0; } }
+var _cM82v = confMsg;
+confMsg = function (D) {
+  var r = _cM82v.apply(this, arguments);
+  try {
+    if (r && D && D.act === 'ventaok') {
+      var vp = S.ventasPend[+D.i], vh = vp && vehById(vp.vid), sd = liq82Saldo(vh);
+      if (sd > 0.5) r.m += ' Ojo: todavía debes ' + money(sd) + ' del crédito con ' + (vh.cred.con || 'la financiera') + '. Después te pregunto si ya lo liquidaste.';
+    }
+  } catch (e) {}
+  return r;
+};
+function liq82Revisa() {
+  (S.veh || []).forEach(function (vh) {
+    if (!vh.baja || vh.liq82) return;
+    if (!(S.aportes || []).some(function (x) { return x.t === 'Venta de vehículo' && x.de === vh.n; })) return;
+    var sd = liq82Saldo(vh); if (sd <= 0.5) return;
+    vh.liq82 = { saldo: r2(sd), f: iso(TODAY) };
+    S.avPrecio.push('URGENTE: vendiste ' + vh.n + ' y todavía debías ' + money(sd) + ' del crédito. Dime si ya lo liquidaste (en Inicio).');
+  });
+}
+var _rdL82 = render;
+render = function () {
+  try { if (S.role === 'admin') liq82Revisa(); } catch (e) {}
+  var r = _rdL82.apply(this, arguments);
+  try {
+    if (S.role === 'admin' && !S.arOn && S.tab && S.tab.admin === 'inicio') {
+      var m = document.querySelector('main'), L = (S.veh || []).filter(function (v) { return v.liq82 && !v.liq82.ok; });
+      if (m && L.length && !m.querySelector('[data-x="liq82"]')) m.insertAdjacentHTML('afterbegin', L.map(function (v) {
+        return '<div class="card alert" data-x="liq82" style="margin-bottom:10px"><b>🚚 Vendiste ' + esc(v.n) + ' y debías ' + money(v.liq82.saldo) + ' del crédito</b><div class="lbl">¿Ya lo liquidaste?</div>'
+          + '<button class="btn big" style="margin-top:8px" data-act="liq82" data-v="caja" data-id="' + v.id + '">Sí, lo pagué de la caja</button>'
+          + '<button class="btn sec big" style="margin-top:8px" data-act="liq82" data-v="no" data-id="' + v.id + '">Todavía no</button></div>';
+      }).join(''));
+    }
+  } catch (e) {}
+  return r;
+};
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="liq82"]'); if (!b) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  var v = vehById(+b.dataset.id); if (!v || !v.liq82) return;
+  if (b.dataset.v === 'caja') {
+    var m = v.liq82.saldo; v.cred.extras = (v.cred.extras || []).concat([{ m: m, f: iso(TODAY), liq82: 1 }]);
+    S.gastos.push({ t: 'Abono a capital de vehículo', m: m, n: v.n + ' (liquidación al venderlo)' }); v.liq82.ok = iso(TODAY);
+    try { S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'Liquidó el crédito de ' + v.n + ': ' + money(m) }); } catch (er) {}
+    toast('Listo: salieron ' + money(m) + ' de la caja para liquidar el crédito');
+  } else toast('Te lo vuelvo a preguntar en Inicio');
+  render();
+}, true);

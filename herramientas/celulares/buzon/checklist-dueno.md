@@ -1,4 +1,4 @@
-# Checklist del dueño · RF Pruebas 1.0.111
+# Checklist del dueño · RF Pruebas 1.0.112
 
 ✅ probado y bien · ⚠️ probado con fallas (número de reporte) · ⬜ falta (o falta repetirlo en esta versión)
 
@@ -18,7 +18,7 @@
 ## Clientes
 - ⚠️ Alta: ya no permite duplicados (1424); la edición acepta teléfono y horario malos (1306)
 - ⚠️ Historial de compras: no aparece en la ficha (0859)
-- ⚠️ Deudas y cobranza: claras y exactas; el abono no pregunta la forma de pago (1306); Morosos siempre dice 0 (1322)
+- ✅ Deudas, cobranza y Morosos; el abono ya pregunta cómo pagó (1522)
 - ⚠️ Límite de crédito: frena, falta pedir autorización (0841) y se pierde el límite que puso el dueño (1322)
 - ⚠️ Promesas de pago: se guardan bien, pero el aviso queda al final (1306)
 - ✅ Estado de cuenta del cliente: texto correcto (1306)
@@ -38,21 +38,21 @@
 - ✅ Merma (0912)
 - ⚠️ Cajas vacías y taras: compra bien; las del proveedor se olvidan (1223)
 ## Gastos fijos
-- ⚠️ "Lo que va a salir": cuenta un día de sueldo y a un empleado de baja (1322)
-- ⚠️ Renta, luz, teléfono, plan del celular: sale la palabra "undefined" (1424)
+- ✅ "Lo que va a salir": exacto (1522)
+- ⚠️ Renta, luz, teléfono, plan del celular: sigue "undefined" (1522)
 - ✅ Cuándo tocan y de dónde se pagan: caja o banco (1424)
 ## Bienes
 - ⚠️ Alta: ya pregunta de dónde salió, pero "Deshacer" no regresa el dinero (1424); depreciación (0859)
 ## Vehículos
 - ✅ Multas en el Cuadre (0824)
 - ✅ Crédito: día 31 y plazo (0824)
-- ⚠️ Vender con crédito y liquidar (0824)
+- ⚠️ Vender con crédito y liquidar (0824): el vendido se puede reactivar (1522)
 - ✅ Mensualidad, abono a capital y su anulación (1424)
 - ⚠️ Servicios y multas ya mueven caja o banco (1424); la verificación sin costo no deja gasto (1306)
 - ⚠️ Simulador de compra y de venta, y Atrás del celular (0859)
 ## Préstamos
 - ⚠️ A empleados: el empleado no lo ve (0824)
-- ⚠️ Al negocio: el abono no mueve dinero y acepta de más (1230)
+- ⚠️ Al negocio: dinero exacto; no deja arrepentirse en el último cuadro (1522)
 ## Personal
 - ✅ Sueldo por semana, extra, adelanto y descuentos (0841)
 - ⚠️ Anular un sueldo: el empleado queda como pagado (1448)
@@ -63,7 +63,8 @@
 - ✅ Alta y baja (1230)
 - ✅ Faltas y vacaciones (0912)
 - ⚠️ Aguinaldo por partes: exacto, pero no sale en el Cuadre (0912); completo, exacto (1322)
-- ⚠️ Finiquito con deudas: el dinero ya sale exacto, falta enseñar el descuento (1230)
+- ⚠️ Finiquito: ya enseña el descuento; paga doble el aguinaldo y deja días fuera (1522)
+- ⚠️ Aviso de sueldos atrasados: no sale (1522)
 - ✅ Recibo de sueldo con el nombre del negocio (1448); no se mandó por WhatsApp
 ## Mi sueldo del dueño
 - ✅ Entrevista con números reales (0912); el apartado para aguinaldo y vacaciones es una guía clara (1322)
@@ -74,23 +75,23 @@
 - ⚠️ Cerrar el mes: protege bien, pero la ventana enseña otra cuenta (1245, 1322)
 ## Encargado y vacaciones
 - ⚠️ Permiso de recibir cierres: ya no cambia precios, pero anula gastos del dueño (1424)
-- ⚠️ Los otros permisos: retiro, mostrador, viajes y proveedores ya se respetan (1424); sigue viendo ganancias (1245)
+- ⚠️ Los otros permisos se respetan (1424); Cuadre, Estadísticas y Personal cerrados, pero ve sueldos en Gastos (1522)
 - ⚠️ Dinero que se le deja y regreso (0812, 0841)
 ## Otros
-- ⚠️ Descuadres: lo ya cobrado sigue abierto (1327)
-- ⚠️ Dar de baja un vehículo: no se puede recuperar (1327)
+- ✅ Descuadres: lo resuelto ya sale aparte (1522)
+- ✅ Dar de baja un vehículo, con confirmación (1522)
 ## Respaldo
 - ✅ Respaldar y restaurar, con nube; solo dice mal el día del respaldo (1448)
-- ⚠️ Borrar datos de prueba: con nube no regresa nada (1448); revive a un empleado dado de baja (1327)
+- ✅ Borrar datos de prueba (1522)
 ## Avisos y ajustes
 - ⚠️ Pendientes y avisos urgentes (0812, 0841)
 - ✅ Menú y "Así se hace" (1230)
 - ⚠️ Letra grande y modo oscuro: poco contraste en unos textos (0912)
-- ⚠️ Precios bien; Ajustes acepta valores imposibles (1245)
+- ⚠️ Precios bien; Ajustes acepta valores imposibles (1522)
 ## El dueño reparte
-- ⚠️ Armar su ruta: pierde a su propio cliente (1306)
+- ✅ Armar su ruta con su propio cliente (1522); el conteo sale doble
 - ✅ Entrega fiada y cierre del mismo día (1306)
-- ⚠️ Recibir un cierre atrasado: borra fruta de la bodega (1306)
+- ⚠️ Abrir un cierre baja la bodega hasta recibirlo (1522); atrasado, ⬜ falta repetir
 
 ## Rendimiento
 - ⚠️ Inicio quieto gasta mucha batería por los dibujos animados (1448)

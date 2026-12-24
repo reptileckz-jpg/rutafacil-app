@@ -66,3 +66,15 @@ tr79HTML = function () {
   if (h && tr79Pend().some(function (x) { return x.t === 'Venta con tarjeta'; })) h = h.replace('¿Te llegaron estas transferencias?', '¿Te llegaron estos pagos (transferencia o tarjeta)?');
   return h;
 };
+
+/* ---------- 3 · "Entrar como encargado" ya funciona en el celular (0304 #4, 0308 b#1) ----------
+   Pasaba: al tocarlo, la app pasaba a administrador, pero en el siguiente dibujo la cuenta de chofer lo regresaba a chofer, sin mensaje.
+   Ahora, mientras el encargo está vigente para ese chofer y él entró como encargado, la cuenta no lo regresa. */
+var _nfR82 = nbForzarRol;
+nbForzarRol = function () {
+  try {
+    var p = NB.perfil;
+    if (p && p.rol === 'chofer' && S.encOn && typeof encVig === 'function' && encVig() && S.enc && +S.enc.ch === +p.chId) return;
+  } catch (e) {}
+  return _nfR82.apply(this, arguments);
+};

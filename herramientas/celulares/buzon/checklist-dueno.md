@@ -55,13 +55,16 @@
 - ⚠️ Al negocio: el abono no mueve dinero y acepta de más (1230)
 ## Personal
 - ✅ Sueldo por semana, extra, adelanto y descuentos (0841)
+- ⚠️ Anular un sueldo: el empleado queda como pagado (1448)
+- ⚠️ Pagar sueldo sin efectivo suficiente: no avisa (1448)
+- ✅ Cambiar un sueldo a transferencia (1448)
 - ⚠️ Pago por día (0824)
 - ✅ Base más comisión: la base y las faltas (0912); la comisión con ventas, ⬜ (necesita un chofer)
 - ✅ Alta y baja (1230)
 - ✅ Faltas y vacaciones (0912)
 - ⚠️ Aguinaldo por partes: exacto, pero no sale en el Cuadre (0912); completo, exacto (1322)
 - ⚠️ Finiquito con deudas: el dinero ya sale exacto, falta enseñar el descuento (1230)
-- ⬜ Recibos: repetir el nombre del negocio en la nómina del sábado (0912)
+- ✅ Recibo de sueldo con el nombre del negocio (1448); no se mandó por WhatsApp
 ## Mi sueldo del dueño
 - ✅ Entrevista con números reales (0912); el apartado para aguinaldo y vacaciones es una guía clara (1322)
 ## Caja y banco
@@ -77,8 +80,8 @@
 - ⚠️ Descuadres: lo ya cobrado sigue abierto (1327)
 - ⚠️ Dar de baja un vehículo: no se puede recuperar (1327)
 ## Respaldo
-- ⬜ Respaldar y restaurar: bien en el celular (1245); repetir con la nube conectada (1424)
-- ⬜ Borrar datos de prueba: repetir con la nube conectada (1424); en el celular revive a un empleado dado de baja (1327)
+- ✅ Respaldar y restaurar, con nube; solo dice mal el día del respaldo (1448)
+- ⚠️ Borrar datos de prueba: con nube no regresa nada (1448); revive a un empleado dado de baja (1327)
 ## Avisos y ajustes
 - ⚠️ Pendientes y avisos urgentes (0812, 0841)
 - ✅ Menú y "Así se hace" (1230)
@@ -88,3 +91,7 @@
 - ⚠️ Armar su ruta: pierde a su propio cliente (1306)
 - ✅ Entrega fiada y cierre del mismo día (1306)
 - ⚠️ Recibir un cierre atrasado: borra fruta de la bodega (1306)
+
+## Rendimiento
+- ⚠️ Inicio quieto gasta mucha batería por los dibujos animados (1448)
+- ⚠️ Teclado de entrada: marca doble si el celular está ocupado (1448)

@@ -34,3 +34,37 @@ function vw80Vac() {
 }
 var _rdV80 = render;
 render = function () { try { vw80Vac(); } catch (e) {} return _rdV80.apply(this, arguments); };
+
+/* ---------- 3 · "Efectivo que lleva el chofer" ya suma la fruta (1633 #2, 1638 #2) ----------
+   Pasaba: si a un proveedor se le paga con "Efectivo que lleva el chofer", la app decía "Súmale la fruta" pero no la sumaba: al chofer
+   le salía "Te dieron $400" y en el viaje "Debe regresar −$10,350"; al terminar, esa cuenta desaparecía.
+   Ahora, al asignar el viaje, el efectivo que le das = gastos + fruta que paga él (cajas × 20 kg o kilos × precio acordado), se le dice
+   al chofer el desglose, y si no alcanza la caja avisa antes (con un segundo toque se asigna igual). */
+function vw80Fruta(v) {
+  return r2(sum((v && v.par) || [], function (p) { if ((p.fpago || 'trans') !== 'efe') return 0; var kg = p.t === 'R' || p.u === 'cajas' ? num(p.plan) * KGC_IDEAL : num(p.plan); return kg * num(p.pk); }));
+}
+var VW80 = { t: 0 };
+var _vwA80 = vwAvanzar;
+vwAvanzar = function () {
+  var v = S.vw, fr = 0, gas = 0;
+  try {
+    if (v && v.k === 'listo' && S.role === 'admin' && !v.fru80) {
+      fr = vw80Fruta(v);
+      if (fr > 0) {
+        gas = v.efe === '' ? num(vwGastoEst()) : num(v.efe);
+        var tot = r2(gas + fr), cj = r2(cajaEsp());
+        if (tot > cj + 0.5 && Date.now() - VW80.t > 60000) { VW80.t = Date.now(); toast('Le vas a dar ' + money(tot) + ' (' + money(fr) + ' de fruta y ' + money(gas) + ' de gastos) y en la caja hay ' + money(cj) + '. Si de verdad se lo das, toca otra vez.'); return false; }
+        v.efe = String(tot); v.fru80 = fr;
+      }
+    }
+  } catch (e) { console.error('80 fruta', e); }
+  var k0 = v && v.k, r = _vwA80.apply(this, arguments);
+  try {
+    if (fr === 0 && k0 === 'listo' && v && v.k === 'seguir' && S.role === 'admin' && +v.quien !== 2) { S.rutaAv = S.rutaAv || {}; S.rutaAv[v.quien] = (S.rutaAv[v.quien] || []).concat(['Te asignaron un viaje de carga' + (num(v.efe) ? ': te dan ' + money(num(v.efe)) + ' para gastos' : '') + '. Lo ves en Viaje.']); }
+    if (fr > 0 && v && v.k === 'seguir') {
+      S.rutaAv = S.rutaAv || {}; S.rutaAv[v.quien] = (S.rutaAv[v.quien] || []).concat(['Te asignaron un viaje de carga. Te dan ' + money(num(v.efe)) + ': ' + money(fr) + ' para pagar la fruta y ' + money(num(v.efe) - fr) + ' para gastos. Pide recibo de todo.']);
+      S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'Le dio ' + money(num(v.efe)) + ' a ' + chofN(v.quien) + ' para el viaje (' + money(fr) + ' de fruta y ' + money(num(v.efe) - fr) + ' de gastos)' });
+    }
+  } catch (e) {}
+  return r;
+};

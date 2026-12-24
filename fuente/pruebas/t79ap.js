@@ -10,4 +10,7 @@ ok(!/Ya mandaste tu cierre/.test(r.T),'si no ha mandado su cierre, sí puede',r)
 /* recepción de otro chofer */
 r=await ev(()=>{S.cierre.sent=true;S.cierre.id79='abc';S.recep={k79:'abc',ch79:4,R:5};render();return {rec:S.recep}});
 ok(r.rec===null,'una recepción hecha a otro chofer no se queda en este',r);
+r=await ev(()=>{S.role='admin';S.chofHoy=null;var c=S.choferes.filter(z=>z.puesto==='chofer')[0];var vid=vehAsig(c.id);var _g=nbRGet;nbRGet=function(id,k){if(+id===+c.id&&k==='salida')return {ok:true};if(+id===+c.id&&k==='cierre')return {sent:false};return _g.apply(this,arguments)};try{vwNuevo()}catch(e){};S.vw=S.vws[S.vws.length-1]||S.vw;S.vw.veh=null;var T=[],_t=toast;toast=function(x){T.push(x);return _t.apply(this,arguments)};
+ var t=document.createElement('button');t.dataset.act='vwveh';t.dataset.id=vid;document.body.appendChild(t);var v0=S.vw&&S.vw.veh;t.click();var v1=S.vw&&S.vw.veh;t.click();var v2=S.vw&&S.vw.veh;t.remove();toast=_t;nbRGet=_g;return {vid,T:T.join('|'),v0,v1,v2}});
+ok(r.vid!=null&&/en su ruta ahora mismo/.test(r.T)&&r.v1===r.v0&&String(r.v2)===String(r.vid),'armar viaje con el vehículo que trae un chofer en ruta: avisa; con el 2º toque sí lo toma',r);
 ok(!errs.length,'sin errores',errs);console.log(nOK+' OK · '+nF+' FAIL');await b.close()})();

@@ -275,3 +275,31 @@ window.addEventListener('click', function (e) {
   e.preventDefault(); e.stopImmediatePropagation();
   toast(a === 'apoyoofrece' ? 'Ya mandaste tu cierre de hoy: ya no puedes recibir clientes de otro chofer.' : chofN(+dest) + ' ya mandó su cierre de hoy: ya no se le pueden pasar clientes. Escoge a otro o hazlo tú.');
 }, true);
+
+/* ---------- 10 · Rendimiento imposible no echa a perder los cálculos (1542 #4) ----------
+   Un día con gasolina falsa (ej. 40 L para 20 km = 0.5 km/L) hacía que el viaje calculara ~1,564 L. Ahora, para el rendimiento del
+   vehículo, no cuentan los días con menos de 2 o más de 30 km por litro (se quedan guardados; solo no se usan para estimar). */
+var _rI79 = rendInfo;
+rendInfo = function (v) {
+  try {
+    if (v && v.hist && v.hist.length) {
+      var ok = v.hist.filter(function (x) { var l = num(x && x.l), k = num(x && x.km); return !(l > 0) || (k / l >= 2 && k / l <= 30); });
+      if (ok.length !== v.hist.length) { var w = Object.create(v); w.hist = ok; return _rI79.call(this, w); }
+    }
+  } catch (e) {}
+  return _rI79.apply(this, arguments);
+};
+
+/* ---------- 11 · Armar viaje: avisa si el vehículo lo trae un chofer en ruta (1542 #3) ---------- */
+var VW79 = { id: null, t: 0 };
+function vw79Quien(id) {
+  var r = null;
+  try { (S.choferes || []).forEach(function (c) { if (r || !c || c.baja) return; var v = vehAsig(c.id); if (v == null || +v !== +id) return; var sa = nbRGet(c.id, 'salida'), ci = nbRGet(c.id, 'cierre'); if (sa && sa.ok && !(ci && ci.sent)) r = c; }); } catch (e) {}
+  return r;
+}
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="vwveh"]'); if (!b || !S.vw) return;
+  var id = +b.dataset.id, c = vw79Quien(id); if (!c || (VW79.id === id && Date.now() - VW79.t < 60000) || (S.vw.quien != null && String(S.vw.quien) === String(c.id))) return;
+  e.preventDefault(); e.stopImmediatePropagation(); VW79 = { id: id, t: Date.now() };
+  var v = vehById(id); toast((v ? v.n : 'Ese vehículo') + ' lo trae ' + c.n + ' en su ruta ahora mismo. Escoge otro; si de verdad te lo llevas, tócalo otra vez.');
+}, true);

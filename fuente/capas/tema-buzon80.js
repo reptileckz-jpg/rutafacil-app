@@ -142,3 +142,16 @@ document.addEventListener('click', function (e) {
   var b = e.target.closest && e.target.closest('[data-act="nav80"]'); if (!b) return;
   e.preventDefault(); e.stopImmediatePropagation(); S.modal = null; S.tab.admin = 'rutas'; render(); window.scrollTo(0, 0);
 }, true);
+
+/* ---------- 7 · Un pago a proveedor a medias ya no se queda abierto días (1646 #4) ----------
+   Pasaba: un pago empezado el viernes seguía el lunes en "paso 3 de 3 · Pagarle $4,040 · Confirmar pago": un toque sin querer lo liquidaba.
+   Ahora el pago empezado otro día se vuelve a empezar desde el principio. */
+var _ppS80 = ppSt;
+ppSt = function (prov) {
+  var t = iso(TODAY), x = _ppS80.apply(this, arguments);
+  try {
+    if (!x.d80) x.d80 = t;
+    else if (x.d80 !== t) { var k = encodeURIComponent(prov); delete S.ppS[k]; x = _ppS80.apply(this, arguments); x.d80 = t; }
+  } catch (e) {}
+  return x;
+};

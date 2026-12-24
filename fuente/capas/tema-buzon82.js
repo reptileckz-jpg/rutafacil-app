@@ -398,3 +398,24 @@ finiq118 = function (c) {
   } catch (e) {}
   return F;
 };
+
+/* ---------- 15 · Crédito de vehículo: día 31 sin brincarse meses, y el plazo no sale "de 49" (0716 dueño #4 y #5) ----------
+   Pasaba: con día de pago 31, después de marzo decía "siguiente pago 1 may" (new Date(…, abril, 31) se va a mayo). Y por redondear
+   la mensualidad, un plazo de 48 salía "0 de 49". Ahora el día se ajusta al último del mes y, si lo que sobra al final es menos de
+   una vigésima de mensualidad, se cuenta dentro del plazo. */
+function dia82(y, m, d) { var u = new Date(y, m + 1, 0, 12).getDate(); return new Date(y, m, Math.min(d, u), 12); }
+var _cI82 = credInfo;
+credInfo = function (c) {
+  var I = _cI82.apply(this, arguments);
+  try {
+    var k = num(c.pagados), d0 = new Date(c.primer + 'T12:00:00'), dia = num(c.dia) || d0.getDate(), pl = num(c.plazo), M = num(c.mens);
+    if (pl > 0 && I.rest > 0 && k + I.rest === pl + 1) {
+      var r = num(c.tasa) / 1200, B = I.saldo, rest = pl - k, fv = r > 0 ? B * Math.pow(1 + r, rest) - M * (Math.pow(1 + r, rest) - 1) / r : B - M * rest;
+      if (fv < M * 0.05) { I.rest = rest; I.total = pl; }
+    }
+    I.prox = dia82(d0.getFullYear(), d0.getMonth() + k, dia);
+    I.fin = I.rest ? dia82(I.prox.getFullYear(), I.prox.getMonth() + I.rest - 1, dia) : null;
+    I.dias = Math.round((I.prox - TODAY) / 864e5);
+  } catch (e) {}
+  return I;
+};

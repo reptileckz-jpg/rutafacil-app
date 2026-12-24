@@ -85,3 +85,22 @@ var _rdC81 = render;
 render = function () { try { cor81Revisa(); } catch (e) {} return _rdC81.apply(this, arguments); };
 var _nbA81 = nbAplica;
 nbAplica = function () { var r = _nbA81.apply(this, arguments); try { cor81Revisa(); } catch (e) {} return r; };
+
+/* ---------- 5 · Un viaje de carga asignado ya no impide salir a repartir (0141 chofer b#1, auditoría 1 #3) ----------
+   Pasaba: el dueño le asignó al chofer un viaje para mañana; hoy, "Iniciar reparto" decía "Primero haz tu viaje de carga" y no
+   lo dejaba salir hasta que el dueño cancelara el viaje. El viaje no tiene día.
+   Ahora el primer toque avisa; si vuelve a tocar "Iniciar reparto" (en menos de 1 minuto) sale a repartir y el viaje sigue pendiente. */
+var VJ81 = { t: 0 };
+var _cvp81 = chofViajePend;
+chofViajePend = function (ch) {
+  var r = _cvp81.apply(this, arguments);
+  try {
+    var ev = window.event, b = ev && ev.type === 'click' && ev.target && ev.target.closest && ev.target.closest('[data-act="iniciar"]');
+    if (r && b && S.chofHoy != null && +ch === +S.chofHoy) {
+      if (Date.now() - VJ81.t < 60000) return false;
+      VJ81.t = Date.now();
+      setTimeout(function () { try { if (S.salida) { S.salida.err = 'Tienes un viaje de carga asignado. Si es para otro día o lo haces después de tu ruta, toca otra vez "Iniciar reparto".'; render(); } } catch (e) {} }, 0);
+    }
+  } catch (e) {}
+  return r;
+};

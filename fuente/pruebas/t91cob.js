@@ -34,7 +34,9 @@ T('Pasó el día y no pagó: rojo y aviso',r.no===true&&/ro/.test(r.cls)&&r.av2.
 /* abono por pasos desde Cobranza: queda con fecha y quita la deuda */
 await p.click('#cob91i .cob91c.ro [data-act="cobrar"]');await p.waitForTimeout(200);
 r=await p.evaluate(()=>({wz:!!document.getElementById('wzov'),z:getComputedStyle(document.getElementById('wzov')).zIndex}));T('Registrar abono abre los pasos encima',r.wz&&+r.z>83,r);
-await p.click('#wzov [data-act="wzop"]');await p.waitForTimeout(100);await p.click('#wzov [data-act="wzsig"]');await p.waitForTimeout(150);await p.click('#wzov .pie .btn:last-child');await p.waitForTimeout(150);
+await p.click('#wzov [data-act="wzop"]');await p.waitForTimeout(100);await p.click('#wzov [data-act="wzsig"]');await p.waitForTimeout(150);
+/* 85 · nuevo paso: cómo pagó */if(await p.$('#wzov [data-act="wzop"][data-k="forma85"][data-v="efe"]')){await p.click('#wzov [data-act="wzop"][data-k="forma85"][data-v="efe"]');await p.waitForTimeout(150);if(await p.$('#wzov [data-act="wzsig"]')&&!(await p.$('#wzov .pie .btn:last-child[data-act="wzfin"]'))){}}
+await p.click('#wzov .pie .btn:last-child');await p.waitForTimeout(150);
 await p.click('[data-act="wz55si"]');await p.waitForTimeout(250);
 r=await p.evaluate(()=>{var F=S.cli.find(c=>c.n==='Fruber');var cb=S.cobros.filter(x=>x.c===F.id);return {cred:F.cred,cb,ab:document.querySelectorAll('#cob91i .cob91c').length}});
 T('Abono registrado: Fruber ya no debe',r.cred===0,r);T('El abono queda con fecha',r.cb.length===1&&r.cb[0].f===await p.evaluate(()=>iso(TODAY)),r.cb);T('Fruber sale de la lista',r.ab===2,r.ab);

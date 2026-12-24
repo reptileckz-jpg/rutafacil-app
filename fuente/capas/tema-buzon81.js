@@ -180,3 +180,43 @@ efPasoHTML = function () {
   } catch (e) {}
   return _efP81.apply(this, arguments);
 };
+
+/* ---------- 10 · Otra vuelta: la fruta que ya iba en el camión ya no desaparece al iniciar el reparto (0151 chofer a#1, auditoría 2 a#2) ----------
+   Pasaba: en "Iniciar otra vuelta" el chofer cargaba 1 caja y 10 kg (bodega → camión). Luego "Antes de salir" volvía a pedir la carga y
+   "Iniciar reparto" ponía el camión en lo que escribiera ahí (0 cajas y 5 kg): la primera carga ya no estaba en ningún lado, la traía él
+   y el cierre decía "Todo cuadra". Ahora lo que ya iba en el camión se suma a lo que carga al salir, y el cierre lo espera de regreso.
+   Si no puede salir (falta una foto, etc.), todo se queda como estaba. */
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="iniciar"]'); if (!b || S.role !== 'rep') return;
+  var sl = S.salida; if (!sl || sl.ok) return;
+  var xR = Math.max(0, Math.round(num(S.inv.reparto))), xM = Math.max(0, r2(num(S.inv.repartoKg))); if (!xR && !xM) return;
+  var R0 = num(sl.R), M0 = num(sl.M);
+  S.inv.maduras = num(S.inv.maduras) + xR; S.inv.kgMaduro = r2(num(S.inv.kgMaduro) + xM); S.inv.reparto = 0; S.inv.repartoKg = 0;
+  sl.R = R0 + xR; sl.M = r2(M0 + xM);
+  setTimeout(function () {
+    try {
+      if (sl.ok) {
+        S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: chofN(S.chofHoy) + ' salió con ' + sl.R + ' cajas y ' + sl.M + ' kg (ya traía ' + xR + ' cajas y ' + xM + ' kg en el camión)' });
+        S.toast = 'Sales con ' + sl.R + ' cajas y ' + sl.M + ' kg (ya traías ' + xR + ' y ' + xM + ' kg en el camión)';
+      } else {
+        S.inv.maduras = num(S.inv.maduras) - xR; S.inv.kgMaduro = r2(num(S.inv.kgMaduro) - xM); S.inv.reparto = xR; S.inv.repartoKg = xM;
+        sl.R = R0; sl.M = M0;
+        if (sl.err && /Agrega las cajas/.test(sl.err)) sl.err = '';
+      }
+      render();
+    } catch (er) { console.error('81 vuelta', er); }
+  }, 0);
+}, true);
+/* y "Antes de salir" ya no exige volver a escribir una carga si ya trae fruta en el camión */
+var _sF81 = salFalta124;
+salFalta124 = function (p) {
+  try {
+    if (p === 5 && S.role === 'rep' && (num(S.inv.reparto) > 0 || num(S.inv.repartoKg) > 0)) {
+      var sl = S.salida || {};
+      if (num(sl.R) > num(S.inv.maduras)) return 'Solo hay ' + S.inv.maduras + ' cajas maduras en bodega (ya traes ' + S.inv.reparto + ' en el camión)';
+      if (num(sl.M) > num(S.inv.kgMaduro)) return 'Solo hay ' + S.inv.kgMaduro + ' kg de macho maduro en bodega (ya traes ' + S.inv.repartoKg + ' kg en el camión)';
+      return '';
+    }
+  } catch (e) {}
+  return _sF81.apply(this, arguments);
+};

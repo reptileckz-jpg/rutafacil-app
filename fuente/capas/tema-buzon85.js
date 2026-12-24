@@ -260,3 +260,26 @@ render = function () {
 (function () { try { var st = document.createElement('style'); st.id = 'pend85';
   st.textContent = '.pend80{pointer-events:none}body:has(#wzov) .pend80,body:has(.fsform) .pend80,body:has(#mov) .pend80,body:has(.modal) .pend80{bottom:auto;top:calc(8px + env(safe-area-inset-top,0px))}';
   document.head.appendChild(st); } catch (e) {} })();
+
+/* 17) Un vehículo de gasolina no usa DEF (1424 #11): si quedó marcado (p. ej. comprado desde el simulador), el viaje ya no pide su nivel. */
+function def85() { try { (S.veh || []).forEach(function (v) { if (v && v.def && v.comb && !/di[ée]sel/i.test(v.comb)) { v.def = false; v.def85 = 1; } }); } catch (e) {} }
+var _rdD85 = render;
+render = function () { def85(); return _rdD85.apply(this, arguments); };
+
+/* 18) Encargado (1424 #8): ya no le salen botones que no puede usar: "Armar viaje" sin permiso de viajes, "Retiro del dueño"
+       y "Sueldo del dueño", ni lo de proveedores ("Registrar lo que le debo", pagos) sin permiso de pagos. */
+var _rdQ85 = render;
+render = function () {
+  var r = _rdQ85.apply(this, arguments);
+  try {
+    if (S.role === 'admin' && typeof enc83 === 'function' && enc83()) {
+      var m = document.querySelector('main'); if (m) {
+        var q = function (sel) { Array.prototype.forEach.call(m.querySelectorAll(sel), function (x) { x.style.display = 'none'; x.dataset.enc85 = '1'; }); };
+        if (!encP83('viajes')) q('[data-act="vwnew"],[data-act="vwopen"],[data-act="vwplant"]');
+        if (!encP83('pagos')) q('[data-act="abonoprov"],[data-act="provpagar"],[data-act="provdebo"],[data-act="pdnew"],[data-act="pdnuevo"]');
+        Array.prototype.forEach.call(m.querySelectorAll('button,[data-act]'), function (x) { if (/^\s*(Retiro|Sueldo) del dueño/.test(x.textContent || '')) { x.style.display = 'none'; x.dataset.enc85 = '1'; } });
+      }
+    }
+  } catch (e) {}
+  return r;
+};

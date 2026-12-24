@@ -268,3 +268,21 @@ vacBanner = function () {
 };
 var _rdV82 = render;
 render = function () { try { vac82Arranca(); } catch (e) {} return _rdV82.apply(this, arguments); };
+
+/* ---------- 10 · Al chofer le llega aviso cuando le pagan (0325 #9, 0326, 0329 #3) ----------
+   Pasaba: le pagaban (o le descontaban todo y le pagaban $0) y en su pantalla solo cambiaba "Acumulado semana", sin explicación. */
+var _rdS82 = render;
+render = function () {
+  try {
+    if (S.role === 'admin' || S.encOn) {
+      (S.pagosSueldo || []).forEach(function (x) {
+        if (!x || x.av82 || x.f !== iso(TODAY) || x.ch == null) return;
+        x.av82 = 1;
+        var t = num(x.m) > 0 ? 'Te pagaron ' + money(num(x.m)) + ' · ' + (x.n || 'sueldo') + '.' : 'Esta vez no recibes dinero (' + (x.n || 'sueldo') + '): lo que debías se descontó de tu pago.';
+        if (/^Semana/.test(x.n || '')) t += ' Si tenías faltantes o adelantos, ya se descontaron. Si tienes dudas, pregúntale al administrador.';
+        S.rutaAv = S.rutaAv || {}; S.rutaAv[x.ch] = (S.rutaAv[x.ch] || []).concat([t]);
+      });
+    }
+  } catch (e) {}
+  return _rdS82.apply(this, arguments);
+};

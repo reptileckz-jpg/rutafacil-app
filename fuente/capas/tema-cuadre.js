@@ -208,7 +208,7 @@ function resultadoHTML121(T,tit){try{cdCss145()}catch(e){}
   +'<div class="k5note2"><b>Ventas menos costo de compra.</b> De aquí se descuentan gastos, vehículo, sueldos y comisiones para sacar tu neto.'+(T.cR||T.cM?' Costo usado (de tu última carga): '+[T.cR?'caja '+cdM145(T.cR):'',T.cM?'kilo de macho '+cdM145(T.cM):''].filter(Boolean).join(' · ')+'.':'')+'</div>';
  h+='<div class="k5sec"><h3><span style="color:#065F46">● Flujo de ventas e ingresos</span><small>Toca para desglosar</small></h3><div class="k5grp">'
   +cdAc145('cu145v','🛍️','#DCFCE7','#15803D','Ventas del día',cuant,cdM145(T.venta),'',dV)
-  +(num(T.ab)||num(T.abB)?cdAc145('cu145a','💵','#E0F2FE','#0369A1','Abonos cobrados','Deudas de días anteriores','+'+cdM145(r2(num(T.ab)+num(T.abB))),'',J(abo)+'<div class="k5note2">Dinero que entró hoy de cuentas pasadas, <b>no es venta nueva</b>. Cuenta para el efectivo en caja y para la comisión por cobro.</div>'):'')
+  +(num(T.ab)||num(T.abB)?cdAc145('cu145a','💵','#E0F2FE','#0369A1','Abonos cobrados','Deudas de días anteriores','+'+cdM145(num(T.ab))/* 82: T.ab ya incluye los abonos en bodega */,'',J(abo)+'<div class="k5note2">Dinero que entró hoy de cuentas pasadas, <b>no es venta nueva</b>. Cuenta para el efectivo en caja y para la comisión por cobro.</div>'):'')
   +cdAc145('cu145g','📈','#BBF7D0','#14532D','Ganancia bruta de la fruta','Ventas menos costo de la fruta',cdM145(T.gan),T.gan<0?'k5neg2':'k5pos',dG,'#F0FDF4')+'</div></div>';
  /* 5 · gastos y comisiones */
  var dO=cat.length?J(cat.map(function(k){return cdLi145(esc(k),'-'+cdM145(T.cat[k]))})):'<div class="k5li"><span>Sin gastos registrados (casetas, comida, combustible…).</span></div>';

@@ -126,3 +126,20 @@ document.addEventListener('click', function (e) {
   toast(si ? 'Listo: el pedido ya cuenta para madurar' : 'Anotado: ese pedido no cuenta. Habla con el chofer.');
   render();
 }, true);
+
+/* ---------- 5 · Estadísticas → "Hoy por canal" suma la venta en ruta de todos los choferes de hoy (0221 B#3, 0309 b#6) ----------
+   Pasaba: solo contaba al chofer que estaba en pantalla ($702 de $1,742) y decía "El historial de ejemplo es solo de ruta". */
+function log82Hoy() {
+  var f = iso(TODAY), L = [], vis = {};
+  try {
+    rutaIds120().forEach(function (id) { var r = rutaViva120(id); if (!r || (r.rutaDia80 && r.rutaDia80 !== f)) return; vis[id] = 1; L = L.concat(r.log || []); });
+    (S.rutasHist || []).forEach(function (e) { if (e && e.f === f && !vis[e.ch] && !e.parcial120) L = L.concat(e.log || []); });
+  } catch (e) { L = S.log || []; }
+  return L;
+}
+var _cC82 = canalCard;
+canalCard = function () {
+  var sv = S.log; S.log = log82Hoy();
+  try { return _cC82.apply(this, arguments).replace('<div class="lbl">El historial de ejemplo es solo de ruta; desde hoy la venta local se guarda aparte.</div>', '<div class="lbl">Ruta: lo que vendieron hoy todos los choferes.</div>'); }
+  finally { S.log = sv; }
+};

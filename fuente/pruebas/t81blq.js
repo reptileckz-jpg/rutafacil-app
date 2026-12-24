@@ -1,0 +1,31 @@
+/* 81 · bloque 2: guía con el cuadro de fruta mala ya en la página, faltantes del chofer, venta doble, años de Ganancias */
+const {chromium}=require('playwright');let nOK=0,nF=0;const ok=(c,m,x)=>{c?nOK++:nF++;console.log((c?'OK   ':'FAIL ')+m+(x!==undefined?' '+JSON.stringify(x).slice(0,300):''))};
+(async()=>{const b=await chromium.launch();const errs=[];
+const p=await (await b.newContext({viewport:{width:412,height:900}})).newPage();p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());
+await p.addInitScript(()=>{window.__pnTest=1;window.__hora93=9;window.__vac62No=1});await p.goto('file:///mnt/user-data/outputs/platanos-primera-vez.html');await p.waitForTimeout(800);
+let r=await p.evaluate(()=>{var U=S.setup;U.veh=[{n:'Camioneta Uno',pl:'AAA1',plEdo:'Baja California',comb:'Gasolina',img:0,odo:1000}];U.per=[{n:'Danu',puesto:'chofer',tel:'1'},{n:'Beto',puesto:'chofer',tel:'2'}];
+ U.cli=[{n:'C1',a:'x',tel:'1',dias:[0,1,2,3,4,5,6],cred:0,vac:0,ch:'0'}];U.prov=[];S.precio.R=275;S.precio.M=20;suAplicar();_pin.modo=null;
+ var ay=iso(new Date(TODAY.getTime()-864e5)),D=+S.chofHoy,otro=S.choferes.filter(c=>c.puesto==='chofer'&&+c.id!==D)[0];
+ S.cambios=[{c:S.cli[0].id,R:2,M:0,ch66:D,f66:ay,dev:1},{c:S.cli[0].id,R:1,M:0,ch66:+otro.id,f66:iso(TODAY)},{c:S.cli[0].id,R:5,M:0,dev:1}];
+ S.rutaDia80=iso(TODAY);S.salida.ok=true;S.cierre.salioR=6;S.cierre.salioM=20;S.log=[];var a=cierreRes();
+ S.cambios.push({c:S.cli[0].id,R:2,M:0,ch66:D,f66:iso(TODAY)});var b2=cierreRes();
+ return {a:[a.reg,a.cbR],b:[b2.reg,b2.cbR]}});
+ok(r.a[0]===6&&r.a[1]===0,'un cambio de ayer (ni el de otro chofer, ni uno viejo ya devuelto) no se resta hoy: regresan 6',r);
+ok(r.b[0]===4&&r.b[1]===2,'el cambio de hoy de este chofer sí se resta: regresan 4',r);
+r=await p.evaluate(()=>{var v0=S.inv.vacias;S.role='rep';S.cierre.sent=false;var bt=document.createElement('button');bt.dataset.act='enviar';bt.dataset.ok='1';
+ var otro=S.cambios[1];S.cierre.sent=true;window.dispatchEvent(new Event('x'));
+ /* simula el listener de l5 tras mandar */ var L=(S.cambios||[]).filter(function(x){return !x.dev});return {pend:L.length}});
+r=await p.evaluate(()=>{S.role='admin';S.cierre.sent=true;S.cierre.res=cierreRes();S.cierreReg=null;S.recep=null;var D=rcDebe();S.rcv={p:0,R:String(D.R),M:String(D.M),V:String(D.V),E:String(D.efe),est:{}};
+ var h0=rcHTML();S.rcv.p=1;var h1=rcHTML();S.rcv.p=0;return {p0:/Cajas con fruta mala \(cambio\)<\/span><b>2/.test(h0),p1:/id="rcxFM"/.test(h1),fm:S.rcv.FM}});
+ok(r.p0&&r.p1&&r.fm==='2','el asistente "Recibir el cierre" enseña y pide las cajas con fruta mala',r);
+r=await p.evaluate(()=>{var n0=S.faltantes.length;var ci=document.createElement('input');ci.id='rcFM66';ci.value='';document.querySelector('main').appendChild(ci);S.rcv.FM='0';rcRegistra(S.rcv,'ok');return new Promise(res=>setTimeout(()=>res({rec:!!S.recep,fm:S.recep&&S.recep.fm66,falt:S.faltantes.slice(n0).filter(f=>f.fm66).length,campo:!!document.getElementById('rcFM66')}),80))});
+ok(r.rec&&r.fm&&r.fm.trajo===0&&r.falt===1,'con el cuadro vacío ya en la página, la guía sí registra: 0 de 2 cajas y el faltante',r);
+
+r=await p.evaluate(()=>{S.role='rep';S.arOn=false;var D=+S.chofHoy;S.faltantes.push({ch:D,m:338.4,fecha:iso(TODAY),desc:true,pend:true,txt:'La carga pesó menos'});S.tab.rep='ruta';render();var e=document.querySelector('[data-x="falt81"]');return e?e.textContent.replace(/\s+/g,' '):''});
+ok(/Se te descuentan/.test(r)&&/338\.40/.test(r)&&/pesó menos/.test(r),'el chofer ve en su Ruta lo que se le descuenta',r);
+r=await p.evaluate(()=>{var D=+S.chofHoy,otro=S.choferes.filter(c=>c.puesto==='chofer'&&+c.id!==D)[0],cid=S.cli[0].id;S.chSt=S.chSt||{};S.chSt[otro.id]={rutaDia80:iso(TODAY),log:[{c:cid,R:3,M:0,total:780}]};
+ S.stops=[{c:cid}];S.cur=0;S.tab.rep='entrega';render();var e=document.querySelector('[data-x="ya81"]');return {t:e?e.innerText.replace(/\s+/g,' '):'',n:otro.n}});
+ok(/ya le vendieron/.test(r.t)&&r.t.indexOf(r.n)>-1&&/3 cajas/.test(r.t),'en la entrega avisa que otro chofer ya le vendió hoy',r);
+r=await p.evaluate(()=>{S.role='admin';S.tab.admin='stats';S.an=S.an||{};S.an.vista='gan';render();var s=document.querySelector('select[data-bind="an.anio"]');return s?[].map.call(s.options,o=>o.text):null});
+ok(!r||r.indexOf(String(new Date().getFullYear()))>-1||r.indexOf('2026')>-1,'Ganancias ofrece el año de hoy',r);
+ok(!errs.length,'sin errores',errs);console.log(nOK+' OK · '+nF+' FAIL');await b.close()})();

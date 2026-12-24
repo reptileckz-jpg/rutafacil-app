@@ -210,13 +210,102 @@ window.addEventListener('click', function (e) {
 /* y "Antes de salir" ya no exige volver a escribir una carga si ya trae fruta en el camión */
 var _sF81 = salFalta124;
 salFalta124 = function (p) {
+  var m = _sF81.apply(this, arguments);
+  try { if (p === 5 && m && /^Agrega las cajas/.test(m) && S.role === 'rep' && (num(S.inv.reparto) > 0 || num(S.inv.repartoKg) > 0)) return ''; } catch (e) {}
+  return m;
+};
+
+/* ---------- 11 · Recibir el cierre con la guía cuando hubo fruta mala: ya entran las cajas y el faltante (0217 dueño #1, 0221 C#9) ----------
+   Pasaba: la guía pasaba "Cajas con fruta mala" en un cuadro escondido solo si no existía; pero la página del cierre ya tenía ese
+   cuadro vacío, la recepción lo leía vacío y se detenía, y aun así decía "Cierre recibido": solo entraba el dinero.
+   Ahora, si el cuadro ya está y está vacío, la guía le pone lo que contó. */
+var _rcReg81 = rcRegistra;
+rcRegistra = function (x, o) {
+  var N = 0, gid = null;
+  try { N = typeof fm66N === 'function' ? fm66N() : 0; } catch (e) {}
+  if (N > 0) {
+    var v = String(x && x.FM != null && String(x.FM).trim() !== '' ? num(x.FM) : N), fake = { value: v, focus: function () {}, remove: function () {} };
+    gid = document.getElementById;
+    document.getElementById = function (id) { if (id === 'rcFM66') { var el = gid.call(document, id); if (!el || String(el.value).trim() === '') return fake; return el; } return gid.call(document, id); };
+  }
+  try { return _rcReg81.apply(this, arguments); } finally { if (gid) document.getElementById = gid; }
+};
+
+/* ---------- 12 · El chofer ve lo que se le anotó como faltante (0151 b#3, 0218 #2, 0221 C#11) ----------
+   Pasaba: se le cargaban faltantes (carga que pesó menos, caja mala que no trajo, transferencia que no llegó) y él no lo veía en
+   ninguna pantalla. Ahora, en su Ruta, sale "Lo que se te descuenta" con cada faltante pendiente, su fecha y el total. */
+function falt81HTML() {
+  if (S.role !== 'rep' || S.chofHoy == null || S.arOn) return '';
+  var L = (S.faltantes || []).filter(function (x) { return x && +x.ch === +S.chofHoy && x.desc && x.pend && num(x.m) > 0; });
+  if (!L.length) return '';
+  var t = r2(sum(L, function (x) { return num(x.m); }));
+  return '<details class="card alert" data-x="falt81" style="margin:8px 0"><summary><b>Se te descuentan ' + money(t) + '</b> <span class="lbl">· ' + L.length + ' faltante' + (L.length > 1 ? 's' : '') + ' · toca para ver</span></summary>'
+    + L.map(function (x) { return '<div class="row" style="margin-top:6px"><span style="font-size:14px">' + esc(x.txt || 'Faltante') + '<br><span class="lbl">' + (x.fecha ? fmtF(x.fecha) : '') + '</span></span><b>' + money(num(x.m)) + '</b></div>'; }).join('')
+    + '<div class="lbl" style="margin-top:6px">Se descuenta de tu próximo pago. Si no estás de acuerdo, habla con el administrador.</div></details>';
+}
+var _ru81 = ruta;
+ruta = function () {
+  var h = _ru81.apply(this, arguments);
+  try { var a = falt81HTML(); if (a) { var i = h.indexOf('</h1>'); h = i > -1 ? h.slice(0, i + 5) + a + h.slice(i + 5) : a + h; } } catch (e) {}
+  return h;
+};
+
+/* ---------- 13 · Dos choferes le venden al mismo cliente el mismo día: ahora se avisa (0217 dueño #2, 0218 #1) ----------
+   En la entrega sale arriba "Hoy ya le vendió X: N cajas…"; si aun así guarda la venta, al dueño le llega URGENTE (una vez por cliente). */
+function ya81(cid) {
+  var f = hoy81(), L = [];
   try {
-    if (p === 5 && S.role === 'rep' && (num(S.inv.reparto) > 0 || num(S.inv.repartoKg) > 0)) {
-      var sl = S.salida || {};
-      if (num(sl.R) > num(S.inv.maduras)) return 'Solo hay ' + S.inv.maduras + ' cajas maduras en bodega (ya traes ' + S.inv.reparto + ' en el camión)';
-      if (num(sl.M) > num(S.inv.kgMaduro)) return 'Solo hay ' + S.inv.kgMaduro + ' kg de macho maduro en bodega (ya traes ' + S.inv.repartoKg + ' kg en el camión)';
-      return '';
+    Object.keys(S.chSt || {}).forEach(function (id) {
+      var o = S.chSt[id]; if (!o || +id === +S.chofHoy || (o.rutaDia80 && o.rutaDia80 !== f)) return;
+      (o.log || []).forEach(function (l) { if (l && +l.c === +cid && (num(l.R) > 0 || num(l.M) > 0)) L.push({ q: +id === ADM85 ? 'el administrador' : chofN(+id), R: num(l.R), M: num(l.M), t: num(l.total) }); });
+    });
+  } catch (e) {}
+  return L;
+}
+function ya81Txt(L) { return L.map(function (x) { return x.q + ': ' + (x.R ? x.R + ' caja' + (x.R > 1 ? 's' : '') : '') + (x.R && x.M ? ' y ' : '') + (x.M ? x.M + ' kg' : '') + ' (' + money(x.t) + ')'; }).join('; '); }
+var _rdY81 = render;
+render = function () {
+  var r = _rdY81.apply(this, arguments);
+  try {
+    if (S.role === 'rep' && S.tab && S.tab.rep === 'entrega') {
+      var st = S.stops && S.stops[S.cur], m = document.querySelector('main');
+      if (st && !st.done && m && !m.querySelector('[data-x="ya81"]')) {
+        var L = ya81(st.c);
+        if (L.length) m.insertAdjacentHTML('afterbegin', '<div class="card alert" data-x="ya81" role="alert" style="margin-bottom:8px"><b>⚠️ Hoy ya le vendieron a este cliente</b><div style="margin-top:4px">' + esc(ya81Txt(L)) + '</div><div class="lbl" style="margin-top:4px">Pregúntale si de verdad quiere más. Si le vendes, se le avisa al administrador.</div></div>');
+      }
     }
   } catch (e) {}
-  return _sF81.apply(this, arguments);
+  return r;
+};
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="guardar"]'); if (!b || S.role !== 'rep') return;
+  var st = S.stops && S.stops[S.cur]; if (!st || st.done) return;
+  var cid = +st.c, L = ya81(cid); if (!L.length) return;
+  setTimeout(function () {
+    try {
+      if (!st.done) return;
+      S.y81 = S.y81 || {}; var k = hoy81() + '|' + cid; if (S.y81[k]) return; S.y81[k] = 1;
+      var c = cl(cid);
+      u79Push(chofN(S.chofHoy) + ' le vendió a ' + (c ? c.n : 'un cliente') + ' y hoy ya le había vendido ' + ya81Txt(L) + '. Revisa que no sea venta doble.');
+    } catch (er) {}
+  }, 0);
+}, true);
+
+/* ---------- 14 · Ganancias: el año ya no está fijo en 2026 y 2025 (0221 A#1, auditoría 1 b#4) ----------
+   La lista de años va del año de hoy hacia atrás hasta 2025 (y cualquier año con movimientos). */
+var _rdA81 = render;
+render = function () {
+  var r = _rdA81.apply(this, arguments);
+  try {
+    var sel = document.querySelectorAll('select[data-bind="an.anio"]'); if (!sel.length) return r;
+    var hoyA = TODAY.getFullYear(), A = {}; for (var y = hoyA; y >= 2025; y--) A[y] = 1;
+    try { (S.log || []).concat(S.gastos || []).forEach(function (x) { var f = String(x && (x.f || x.fecha) || ''); if (/^\d{4}-/.test(f)) A[+f.slice(0, 4)] = 1; }); } catch (e) {}
+    var ys = Object.keys(A).map(Number).sort(function (a, b) { return b - a; });
+    sel.forEach(function (s) {
+      var v = (S.an && S.an.anio) || s.value;
+      if (ys.join() === [].map.call(s.options, function (o) { return o.text; }).join()) return;
+      s.innerHTML = ys.map(function (y) { return '<option' + (String(y) === String(v) ? ' selected' : '') + '>' + y + '</option>'; }).join('');
+    });
+  } catch (e) {}
+  return r;
 };

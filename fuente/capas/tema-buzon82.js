@@ -469,3 +469,8 @@ render = function () {
   } catch (e) {}
   return _rdC82.apply(this, arguments);
 };
+
+/* ---------- 20 · Las multas, choques y trámites sí se restan de la ganancia (0728 dueño #2) ----------
+   Pasaba: todo lo que empezaba con "Vehículo:" se trataba como mantenimiento ("se paga del fondo del desgaste") y no se restaba:
+   una multa de $500 pagada por el negocio no movía el Cuadre. El desgaste por km solo cubre servicios y reparaciones normales. */
+MANT121 = /^(?!.*(multa|choque|tr[aá]mite|tenencia|seguro|verificaci))(?:.*(ponchadura|reparaci|aceite|llanta|taller|mantenimiento)|veh[ií]culo:)/i;

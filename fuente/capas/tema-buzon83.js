@@ -75,3 +75,12 @@ render = function () {
   } catch (e) {}
   return _rdA83.apply(this, arguments);
 };
+
+/* ---------- 4 · "Después" en las ventanas urgentes las deja todas para después (0755 #7) ----------
+   Pasaba: "Después" solo pasaba a la siguiente; con 53 avisos había que tocarlo 47 veces. Siguen en Pendientes. */
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="popdesp"]'); if (!b) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  S.popVisto = S.popVisto || {}; S.popVisto[S.role] = iso(TODAY); S.popI = 0;
+  toast('Quedan en Pendientes para cuando puedas'); render();
+}, true);

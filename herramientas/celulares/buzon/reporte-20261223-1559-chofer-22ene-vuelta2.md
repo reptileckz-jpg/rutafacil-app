@@ -35,9 +35,7 @@ Vuelta 1 en la Nissan; vuelta 2 en la Tornado con 3 cajas. Vendí 2 y registré 
 - Escribí 3, como haría cualquiera. Maduras bajó de 12 a 9, el camión siguió en 3 y las taras bajaron de 201 a 198: se perdieron 3 cajas.
 - El paso 7 decía "Cajas de roatán: 0" con 3 ya cargadas. Capturas 141, 144 y 145.
 
-**6. GRAVE · Seguridad: la pista del PIN se guarda en el historial, que se comparte**
-- Otro chofer creó su PIN y escribió como pista el propio PIN. En mi celular el historial guarda "Pista: es el ####" completo (aquí lo tapé).
-- Ese campo no debería ir al historial, y la app no debería aceptar una pista que contenga el PIN. No busqué si se ve en alguna pantalla del chofer: está en los datos de su celular.
+**6. Punto de seguridad.** El detalle no va aquí porque el repo es público; está con Ricardo.
 
 **7. Fotos y tanque de otro vehículo**
 - En la vuelta 2 me tocó la Tornado porque la Nissan estaba en un viaje (eso está bien). Pero dio por buenas las 4 fotos y el tanque 3/8 de la Nissan. Captura 140.

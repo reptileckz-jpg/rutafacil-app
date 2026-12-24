@@ -51,3 +51,21 @@ var _rcR79 = rcRegistra;
 rcRegistra = function () { rec79Revisa(); var r = _rcR79.apply(this, arguments); try { if (S.recep && S.cierre && S.cierre.id79) S.recep.k79 = S.cierre.id79; } catch (e) {} return r; };
 var _arL79 = arLoad;
 arLoad = function (o) { var r = _arL79.apply(this, arguments); try { if (o && !('recep' in o)) S.recep = null; } catch (e) {} return r; };
+
+/* ---------- 3 · Cierre con efectivo negativo (1529, 1530) ----------
+   Pasaba: si el chofer gastó más de lo que cobró, la pantalla decía "Todo cuadra ✓" pero por dentro la app rechazaba el efectivo negativo:
+   el cierre se quedaba sin recibir y lo que el chofer puso de su bolsa no se le regresaba.
+   Ahora se recibe: el dueño le da de la caja lo que puso de su bolsa (la caja baja esa cantidad) y queda en el historial y en su celular. */
+var _rcR79b = rcRegistra;
+rcRegistra = function (x) {
+  try {
+    var D = rcDebe(), E = num(x && x.E);
+    if (D && D.efe < -0.5 && E < 0 && !S.cierreReg) {
+      var rec = Math.max(r2(D.efe), r2(E)); S.cierreRec = String(rec);
+      S.cierreReg = { rec: rec, f: null, h: hhmm(), neg79: 1 };
+      S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'Le regresó a ' + chofN(S.chofHoy) + ' ' + money(-rec) + ' de la caja (gastó más de lo que cobró)' });
+      S.rutaAv = S.rutaAv || {}; S.rutaAv[S.chofHoy] = (S.rutaAv[S.chofHoy] || []).concat(['El administrador recibió tu cierre y te regresó ' + money(-rec) + ' que pusiste de tu bolsa.']);
+    }
+  } catch (e) { console.error('79 neg', e); }
+  return _rcR79b.apply(this, arguments);
+};

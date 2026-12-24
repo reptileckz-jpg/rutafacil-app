@@ -8,5 +8,5 @@ ok(/^45 min \(del primer al último cliente\) · promedio/.test(r[0])&&r[1]==='2
 r=await p.evaluate(()=>{var c=S.choferes.filter(x=>x.puesto==='chofer')[0];var t=sz9Txt({c:c,atras:false,k:{br:1500,ad:1000,fa:500,pagar:0,resto:0,ini:'2026-10-24',fin:'2026-10-31'}});return t});
 ok(/\$0 \(semana \$1,500 − adelantos \$1,000 − faltantes \$500\)/.test(r),'"toca pagarle $0" explica la semana y los descuentos',r);
 r=await p.evaluate(()=>{var k=S.rcv;var rd=rcDebe;rcDebe=function(){var d=rd.apply(this,arguments);d.efe=-1460;return d};S.rcv={p:3,E:'-1460'};var h='';try{h=rcHTML()}catch(e){h='ERR '+e.message}rcDebe=rd;S.rcv=k;return h.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ')});
-ok(!/Recibiste [−-]?\$-?1,460/.test(r)&&/Le debes \$1,460/.test(r),'"Recibiste −$1,460" → "No recibiste dinero … Le debes $1,460"',r.slice(0,300));
+ok(!/Recibiste [−-]?\$-?1,460/.test(r)&&/Dale \$1,460 de la caja/.test(r),'"Recibiste −$1,460" → "No recibiste dinero … Dale $1,460 de la caja"',r.slice(0,300));
 ok(!errs.length,'sin errores',errs);console.log(nOK+' OK · '+nF+' FAIL');await b.close()})();

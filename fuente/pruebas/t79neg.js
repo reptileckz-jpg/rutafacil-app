@@ -1,0 +1,14 @@
+/* 79 · cierre con efectivo negativo: se recibe y la caja baja lo que el chofer puso de su bolsa */
+const {chromium}=require('playwright');(async()=>{let nOK=0,nF=0;const ok=(c,m,x)=>{c?nOK++:nF++;console.log((c?'OK   ':'FAIL ')+m+(x!==undefined?' '+JSON.stringify(x).slice(0,300):''))};const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:400,height:860}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.addInitScript(()=>{window.__pnTest=1;window.__hora93=12});await p.goto('file:///mnt/user-data/outputs/prototipo-platanos.html');await p.waitForTimeout(800);
+let r=await p.evaluate(()=>{S.role='rep';S.chofHoy=1;arLoad(chNuevo(1));S.rutaDia80=iso(TODAY);S.salida.ok=true;S.pinOk[pinKey()]=true;S.stops=[{c:S.cli[0].id,done:true}];S.log=[{c:S.cli[0].id,R:1,M:0,total:260,pago:260,abono:0,pr:260,pm:18,h:'10:00'}];S.gch=[{tipo:'Gasolina',m:1330,nota:'x'}];
+ S.cierre.gxConf=true;S.cierre.tankOk=true;S.salida.fotosFin={};FOTOS.concat([['odo','o']]).forEach(x=>{S.salida.fotosFin[x[0]]='x'});S.cierre.ev79={ok:true,h:'18:00'};S.cierre.fotoReg='x';S.cierre.odo=String(num(S.cierre.odoIni)+20);S.modal=null;
+ var bt=document.createElement('button');bt.dataset.act='enviar';bt.dataset.ok='1';document.body.appendChild(bt);bt.click();bt.remove();render();return {sent:S.cierre.sent,ef:S.cierre.res&&S.cierre.res.efectivo,h:S.hist.slice(-2)}});
+ok(r.sent&&r.ef===-1070,'el chofer manda su cierre: debe entregar −$1,070',r);
+const c0=await p.evaluate(()=>cajaEsp());
+await p.evaluate(()=>{S.role='admin';S.pinOk[pinKey()]=true;S.tab.admin='cierreadm';render();var x=document.querySelector('[data-act="rcabre"]')||document.querySelector('[data-act="vercierre"]');if(x)x.click()});
+await p.evaluate(()=>{var b=document.querySelector('[data-act="rctodo"]');if(b)b.click()});await p.waitForTimeout(150);
+for(let k=0;k<4;k++){await p.evaluate(()=>{document.querySelectorAll('#rcov [data-act="eqest"][data-v="bien"]').forEach(b=>b.click());var b=document.querySelector('[data-act="rceqok"]')||document.querySelector('[data-act="rcsig"]');if(b)b.click()});await p.waitForTimeout(150)}
+r=await p.evaluate(()=>((document.getElementById('rcov')||{}).innerText||'').slice(0,400));ok(/Dale \$1,070 de la caja/.test(r),'la pantalla dice que le dé $1,070 de la caja',r);
+await p.evaluate(()=>{var b=document.querySelector('[data-act="rcfin"]');if(b)b.click();var s=document.querySelector('[data-act="rcfinsi"]');if(s)s.click()});await p.waitForTimeout(300);
+r=await p.evaluate(c0=>({reg:S.cierreReg,rec:S.cierreRec,d:cajaEsp()-c0,toast:S.toast,h:S.hist.slice(-3).map(x=>x.x),modal:S.modal&&S.modal.t}),c0);ok(r.reg&&r.reg.rec===-1070&&Math.abs(r.d+1070)<0.5,'el cierre queda recibido y la caja baja $1,070',r);ok(r.h.some(x=>/Le regresó a Danu \$1,070/.test(x)),'queda en el historial',r.h);ok(!errs.length,'sin errores',errs);console.log(nOK+' OK · '+nF+' FAIL');await b.close()})();

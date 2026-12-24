@@ -45,7 +45,7 @@ rcHTML = function () {
   try {
     if (typeof h === 'string' && /Recibiste (?:[−-]\$|\$[−-])/.test(h)) {
       h = h.replace(/<div class="card good">Recibiste (?:[−-]\$|\$[−-])([0-9.,]+)\.<\/div>/, function (all, m0) { var m = '$' + m0;
-        return '<div class="card note"><b>No recibiste dinero.</b><div style="margin-top:4px">' + esc(chofN(S.chofHoy)) + ' gastó ' + m + ' más de lo que cobró: los puso de su bolsa. <b>Le debes ' + m + '</b> (dáselo o tómalo en cuenta al pagarle su semana).</div></div>';
+        return '<div class="card note"><b>No recibiste dinero.</b><div style="margin-top:4px">' + esc(chofN(S.chofHoy)) + ' gastó ' + m + ' más de lo que cobró: los puso de su bolsa. <b>Dale ' + m + ' de la caja</b>: al tocar Terminar, la caja baja ' + m + '.</div></div>';
       });
     }
   } catch (e) {}

@@ -12,3 +12,6 @@ Los dos celulares de choferes se detuvieron. **El 25 no tuvo rutas, ventas ni ci
 - Segundo día con dos choferes a la vez.
 - Pedido completo, viaje solo de roatán y viaje cancelado.
 - Los arreglos "79", porque todavía no hay APK.
+
+## Dato nuevo sobre los clientes perdidos (reporte 1646)
+El chofer cerró y volvió a abrir su app: los 3 clientes **no aparecieron**. Falta ver si aparecen al salir a ruta. Los tres celulares quedan detenidos en el lunes 25 de enero simulado.

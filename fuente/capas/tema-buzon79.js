@@ -39,7 +39,7 @@ document.addEventListener('click', function (e) {
 function rec79Revisa() {
   try {
     var R = S.recep, c = S.cierre; if (!R || !c || S.rcv) return false;
-    var vieja = !c.sent || (R.k79 && c.id79 && R.k79 !== c.id79);
+    var vieja = !c.sent || (R.k79 && c.id79 && R.k79 !== c.id79) || (R.ch79 != null && S.chofHoy != null && +R.ch79 !== +S.chofHoy);
     if (vieja) { S.recep = null; S._recC = null; return true; }
     if (!R.k79 && c.id79 && S.cierreReg) R.k79 = c.id79;
   } catch (e) {}
@@ -48,7 +48,7 @@ function rec79Revisa() {
 var _rdR79 = render;
 render = function () { rec79Revisa(); return _rdR79.apply(this, arguments); };
 var _rcR79 = rcRegistra;
-rcRegistra = function () { rec79Revisa(); var r = _rcR79.apply(this, arguments); try { if (S.recep && S.cierre && S.cierre.id79) S.recep.k79 = S.cierre.id79; } catch (e) {} return r; };
+rcRegistra = function () { rec79Revisa(); var r = _rcR79.apply(this, arguments); try { if (S.recep && S.cierre && S.cierre.id79) S.recep.k79 = S.cierre.id79; if (S.recep && S.chofHoy != null) S.recep.ch79 = S.chofHoy; } catch (e) {} return r; };
 var _arL79 = arLoad;
 arLoad = function (o) { var r = _arL79.apply(this, arguments); try { if (o && !('recep' in o)) S.recep = null; } catch (e) {} return r; };
 
@@ -260,3 +260,18 @@ function pista79Tapa() {
 }
 var _rdP79 = render;
 render = function () { try { pista79Tapa(); } catch (e) {} return _rdP79.apply(this, arguments); };
+
+/* ---------- 9 · Apoyar a otro chofer ya no reabre un cierre enviado (1625 #3) ----------
+   Si el chofer que va a recibir los clientes ya mandó su cierre, no se le pasan: su cierre se quedaría abierto y su tarjeta
+   desaparecía de Inicio sin avisar. */
+function ap79Cerrado(id) { try { var c = nbRGet(+id, 'cierre'); return !!(c && c.sent); } catch (e) { return false; } }
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="apoyosi"],[data-act="pasasi"],[data-act="apoyoofrece"]'); if (!b) return;
+  var a = b.dataset.act, dest = null;
+  if (a === 'apoyosi') { var x = (S.apoyos || []).filter(function (k) { return k.id === +b.dataset.id; })[0]; dest = x && x.de; }
+  else if (a === 'pasasi') dest = S.pasaR && S.pasaR.a;
+  else dest = S.chofHoy;
+  if (dest == null || !ap79Cerrado(dest)) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  toast(a === 'apoyoofrece' ? 'Ya mandaste tu cierre de hoy: ya no puedes recibir clientes de otro chofer.' : chofN(+dest) + ' ya mandó su cierre de hoy: ya no se le pueden pasar clientes. Escoge a otro o hazlo tú.');
+}, true);

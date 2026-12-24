@@ -312,3 +312,21 @@ window.addEventListener('click', function (e) {
     }, 0);
   } catch (er) {}
 }, true);
+
+/* ---------- 12 · La última pregunta del cierre dice lo que el chofer declaró en ESTE cierre (0326 #1, 0716 chofer #1 y #2) ----------
+   Pasaba: tomaba el corte guardado (que solo existe después de enviar, y en el segundo cierre era el del primero): "Entregas $840
+   (debías −$360)". Ahora lee lo declarado en el paso 6 (efEntrega) y, si no entrega dinero, lo dice así. */
+var _cM82 = confMsg;
+confMsg = function (D) {
+  var r = _cM82.apply(this, arguments);
+  try {
+    if (r && D && D.act === 'enviar' && S.cierre && !S.cierre.sent) {
+      var c = S.cierre, deb = num(cierreRes().efectivo), puso = (c.entrega !== '' && c.entrega != null) || (c.bill && c.billOn);
+      var ent = puso ? num(efEntrega(c)) : (c.corte && c.corte.ent != null && (c.corte.deb == null || Math.abs(num(c.corte.deb) - deb) < 0.5) ? num(c.corte.ent) : deb);
+      if (!puso && deb < -0.005) ent = 0;
+      if (deb < -0.005 && ent <= 0.005) r.m = '¿Ya revisaste todo? Hoy no entregas dinero: el administrador te regresa ' + money(-deb) + '. Después ya no se puede cambiar.';
+      else r.m = '¿Ya revisaste todo? Entregas ' + money(ent) + ' en efectivo' + (Math.abs(ent - deb) >= 0.5 ? ' (debías ' + money(Math.max(0, deb)) + ')' : '') + '. Después ya no se puede cambiar.';
+    }
+  } catch (e) {}
+  return r;
+};

@@ -192,5 +192,71 @@ render = function () { try { u79Sube(); u79Revisa(); u79Cierre(); } catch (e) { 
 function u79Cierre() {
   if (S.role !== 'rep' || !S.cierre || !S.cierre.sent || S.cierre.g79) return; S.cierre.g79 = 1;
   var g = num(gchTot()) + num(recTot()), c = num(logCash());
+  try { var lt = sum(S.recs || [], function (r) { return num(r.litros || r.lt || r.l); }), km = num(S.cierre.odo) - num(S.cierre.odoIni);
+    if (lt > 5 && km >= 0 && km / lt < 2) u79Push(chofN(S.chofHoy) + ' cargó ' + lt + ' litros y solo recorrió ' + km + ' km hoy (' + (Math.round(km / lt * 10) / 10) + ' km por litro; lo normal es 6 a 12). Revisa ese ticket de gasolina.');
+  } catch (e) {}
   if (g > c + 0.5) u79Push(chofN(S.chofHoy) + ' cierra con más gastos (' + money(g) + ') que lo que cobró en efectivo (' + money(c) + '): pide que le regreses ' + money(g - c) + '. Revisa sus tickets antes de dárselo.');
 }
+
+/* ---------- 7 · Transferencias que dice el chofer: quedan "por confirmar" (1612 #1) ----------
+   Pasaba: el chofer cobraba en efectivo, lo anotaba como "Transferencia" y el banco subía solo; nadie lo revisaba.
+   Ahora: la transferencia de un cliente no cuenta en el banco hasta que el dueño confirma que sí le llegó. En Inicio sale arriba
+   "¿Te llegaron estas transferencias?" con Sí llegó / No llegó. Si no llegó, se le avisa al chofer y queda URGENTE en el historial. */
+function tr79Marca() {
+  var t = iso(TODAY);
+  (S.bancoMov || []).forEach(function (x) { if (x && x.t === 'Transferencia' && !('pend79' in x) && x.f === t) x.pend79 = 1; });
+}
+function tr79Pend() { return (S.bancoMov || []).filter(function (x) { return x && x.t === 'Transferencia' && x.pend79 === 1; }); }
+var _bS79 = bancoSaldo;
+bancoSaldo = function () {
+  var r = _bS79.apply(this, arguments);
+  try { r = r2(r - sum((S.bancoMov || []).filter(function (x) { return x && x.t === 'Transferencia' && (x.pend79 === 1 || x.pend79 === 'no'); }), function (x) { return num(x.m); })); } catch (e) {}
+  return r;
+};
+function tr79HTML() {
+  var P = tr79Pend(); if (!P.length) return '';
+  return '<div class="card alert" data-x="tr79" style="margin-bottom:10px"><b>🏦 ¿Te llegaron estas transferencias?</b><div class="lbl" style="margin-top:4px">Revisa tu banco. No cuentan en el banco hasta que digas que sí llegaron.</div>'
+    + P.map(function (x) { var i = S.bancoMov.indexOf(x); return '<div style="margin-top:10px;border-top:1px solid #0001;padding-top:8px"><b>' + money(x.m) + '</b> · ' + esc(x.n || '') + ' · ' + esc(x.h || '') + '<div style="display:flex;gap:8px;margin-top:6px"><button class="btn" style="flex:1;min-height:48px" data-act="tr79si" data-i="' + i + '">Sí llegó</button><button class="btn sec" style="flex:1;min-height:48px" data-act="tr79no" data-i="' + i + '">No llegó</button></div></div>'; }).join('') + '</div>';
+}
+var _rdT79 = render;
+render = function () {
+  try { tr79Marca(); } catch (e) {}
+  var r = _rdT79.apply(this, arguments);
+  try {
+    if (S.role === 'admin' && !S.encOn && !S.arOn && S.tab && S.tab.admin === 'inicio') {
+      var m = document.querySelector('main'), h = tr79HTML(), o = m && m.querySelector('[data-x="tr79"]');
+      if (o) o.remove();
+      if (m && h) m.insertAdjacentHTML('afterbegin', h);
+    }
+  } catch (e) {}
+  return r;
+};
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="tr79si"],[data-act="tr79no"]'); if (!b || S.role !== 'admin') return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  var x = (S.bancoMov || [])[+b.dataset.i]; if (!x || x.pend79 !== 1) { render(); return; }
+  var si = b.dataset.act === 'tr79si', q = String(x.n || '').split(' · '), ch = q[q.length - 1];
+  x.pend79 = si ? 0 : 'no'; x.conf79 = { q: quien(), f: iso(TODAY), h: hhmm() };
+  try { S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: (si ? 'Confirmó que llegó la transferencia de ' : 'URGENTE: NO llegó la transferencia de ') + money(x.m) + ' · ' + (x.n || '') }); } catch (er) {}
+  if (!si) {
+    try { var c = (S.choferes || []).filter(function (z) { return z && z.n === ch; })[0]; if (c) S.rutaAv[c.id] = (S.rutaAv[c.id] || []).concat(['El administrador dice que NO le llegó la transferencia de ' + money(x.m) + ' (' + q[0] + '). Habla con él.']); } catch (er) {}
+    toast('Anotado: no llegó. Habla con ' + (ch || 'el chofer') + ': esos ' + money(x.m) + ' no están en el banco.');
+  } else toast('Listo: ' + money(x.m) + ' ya cuentan en el banco');
+  render();
+}, true);
+
+/* ---------- 8 · Pista del PIN (1559 chofer #6, 1604) ----------
+   La pista no puede llevar 4 números seguidos (así nunca puede ser el PIN), y si algún texto del historial trae una pista con números,
+   se tapan con #### para que no la vean los demás. */
+var PIS79 = /\d[\s.-]*\d[\s.-]*\d[\s.-]*\d/;
+var _pxS79 = pxSigue;
+pxSigue = function (k) {
+  try { var v = (S.pinPista || {})[k]; if (S.px && S.px.t === 'pista' && v && PIS79.test(String(v))) { delete S.pinPista[k]; S.px.err = 'La pista no puede llevar 4 números seguidos: así nadie adivina tu PIN. Escribe una pista con palabras.'; render(); return; } } catch (e) {}
+  return _pxS79.apply(this, arguments);
+};
+function pista79Tapa() {
+  (S.hist || []).forEach(function (h) { if (h && typeof h.x === 'string' && /pista/i.test(h.x) && /\d{3,}/.test(h.x)) h.x = h.x.replace(/\d{3,}/g, '####'); });
+  try { Object.keys(S.pinPista || {}).forEach(function (k) { var v = String(S.pinPista[k] || ''); if (PIS79.test(v)) delete S.pinPista[k]; }); } catch (e) {}
+}
+var _rdP79 = render;
+render = function () { try { pista79Tapa(); } catch (e) {} return _rdP79.apply(this, arguments); };

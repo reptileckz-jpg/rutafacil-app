@@ -124,3 +124,25 @@ capDe = function (vh, ruta) {
   } catch (e) {}
   return _cap79.apply(this, arguments);
 };
+
+/* ---------- 5 · "Corregir" una entrega ya no la puede borrar (1525 chofer #1) ----------
+   Pasaba: al tocar "Corregir", la venta salía del registro mientras se corregía; si se cerraba la app o se corregía otra entrega a la mitad,
+   la venta (ya cobrada) desaparecía para siempre sin aviso.
+   Ahora: si se empieza a corregir otra entrega, o la app se abre otra vez sin estar en esa corrección, la entrega se deja como estaba. */
+var _eCo79 = entCorregir;
+entCorregir = function () {
+  try { if (S.corrigiendo && typeof entCorrDeshacer === 'function') { entCorrDeshacer(); toast('La otra corrección se dejó como estaba'); } } catch (e) {}
+  return _eCo79.apply(this, arguments);
+};
+var COR79 = { arr: false, t: 0 };
+window.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-act="guardar"],[data-act="entconf"],[data-act="tknowa"]'); if (b && S.corrigiendo) COR79.t = Date.now(); }, true);
+function cor79Revisa() {
+  try {
+    var k = S.corrigiendo; if (!k) { COR79.arr = true; return; }
+    if (COR79.arr && Date.now() - COR79.t < 3000) return;   /* se está guardando la corrección */
+    var enEsa = S.role === 'rep' && S.tab && S.tab.rep === 'entrega' && +S.cur === +k.si;
+    if (!COR79.arr || !enEsa) { COR79.arr = true; entCorrDeshacer(); S.toast = 'La entrega que estabas corrigiendo se dejó como estaba'; }
+  } catch (e) { COR79.arr = true; }
+}
+var _rdC79 = render;
+render = function () { cor79Revisa(); return _rdC79.apply(this, arguments); };

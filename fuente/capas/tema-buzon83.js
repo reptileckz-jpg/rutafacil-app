@@ -84,3 +84,19 @@ window.addEventListener('click', function (e) {
   S.popVisto = S.popVisto || {}; S.popVisto[S.role] = iso(TODAY); S.popI = 0;
   toast('Quedan en Pendientes para cuando puedas'); render();
 }, true);
+
+/* ---------- 5 · "Cargó más en bodega" de cada cierre es solo de ese chofer (0812 dueño #3) ----------
+   Pasaba: la lista de cargas extra es una sola para todo el negocio y salía igual en los tres cierres ("4 cajas · 10 kg").
+   Ahora cada carga extra nueva se marca con quién y qué día la cargó, y el cierre solo enseña las suyas. */
+var EX83 = null;
+window.addEventListener('click', function () { EX83 = { a: S.extras, n: (S.extras || []).length, ch: S.chofHoy }; setTimeout(function () {
+  try { var X = EX83; EX83 = null; if (!X || !S.extras) return; if (S.extras !== X.a) return; var i0 = X.n;
+    for (var i = i0; i < S.extras.length; i++) { var e = S.extras[i]; if (e && e.ch83 == null && !e.old83) { e.ch83 = +X.ch; e.f83 = iso(TODAY); } } } catch (er) {}
+}, 0); }, true);
+(function () { try { (S.extras || []).forEach(function (e) { if (e && e.ch83 == null) e.old83 = 1; }); } catch (e) {} })();
+var _cA83 = cierreAdm;
+cierreAdm = function () {
+  var X = S.extras, ch = +S.chofHoy, hoy = iso(TODAY);
+  try { S.extras = (X || []).filter(function (e) { return !e || e.ch83 == null || (+e.ch83 === ch && e.f83 === hoy); }); return _cA83.apply(this, arguments); }
+  finally { S.extras = X; }
+};

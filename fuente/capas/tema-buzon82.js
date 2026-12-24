@@ -384,3 +384,17 @@ document.addEventListener('click', function (e) {
   } else toast('Te lo vuelvo a preguntar en Inicio');
   render();
 }, true);
+
+/* ---------- 14 · El finiquito descuenta lo que ya se le dio del aguinaldo (0716 dueño #3) ----------
+   Pasaba: solo miraba si el aguinaldo estaba pagado COMPLETO; con $600 dados a cuenta, lo volvía a sumar entero. */
+var _fq82 = finiq118;
+finiq118 = function (c) {
+  var F = _fq82.apply(this, arguments);
+  try {
+    if (F && F.ag > 0) {
+      var an = TODAY.getFullYear(), ya = r2(sum((c.aguiP36 || {})[an] || [], function (x) { return num(x.m); }));
+      if (ya > 0.005) { var ag = r2(Math.max(0, F.ag - ya)); F.agYa82 = ya; F.tot = r2(F.tot - F.ag + ag); F.ag = ag; }
+    }
+  } catch (e) {}
+  return F;
+};

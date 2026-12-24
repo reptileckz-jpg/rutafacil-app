@@ -121,3 +121,24 @@ var _tm80 = toma81;
 /* y el celular del dueño (en su vista de administrador) no "toma" los cambios que son para el celular del chofer: los marcaba como
    hechos y le salían a él los avisos "Se agregó a tu ruta" / "Ya no visitas hoy" (1641 #5, 1646 #2) */
 toma81 = function () { if (S.role === 'admin') return false; try { rq80Ultimo(); } catch (e) {} return _tm80.apply(this, arguments); };
+
+/* ---------- 6 · "Hoy no vino": dice qué pasa con sus clientes (1641 #4) ----------
+   Al marcar que un chofer faltó hoy, si tenía clientes por visitar, pregunta quién los visita y lleva a Rutas. */
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="asis118"]'); if (!b || b.dataset.v !== 'falta' || S.role !== 'admin') return;
+  var id = b.dataset.id != null ? +b.dataset.id : null;
+  setTimeout(function () {
+    try {
+      var c = id != null ? (S.choferes || []).filter(function (z) { return z && +z.id === id; })[0] : null;
+      if (!c) c = (S.choferes || []).filter(function (z) { return z && z.asis118 === iso(TODAY); }).slice(-1)[0];
+      if (!c) return;
+      var L = lista81(c.id, hoy81()).L.filter(function (x) { return !x.done; }); if (!L.length) return;
+      abrirModal(c.n + ' tenía ' + L.length + ' cliente' + (L.length > 1 ? 's' : '') + ' hoy', 'Nadie los va a visitar si no se los pasas a alguien. ¿Quién los visita? En Rutas toca "Pasar todos" y escoge a otro chofer, o hazlos tú.', [['Ir a Rutas', 'nav80', '']]);
+      render();
+    } catch (er) { console.error('80 falta', er); }
+  }, 80);
+}, true);
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="nav80"]'); if (!b) return;
+  e.preventDefault(); e.stopImmediatePropagation(); S.modal = null; S.tab.admin = 'rutas'; render(); window.scrollTo(0, 0);
+}, true);

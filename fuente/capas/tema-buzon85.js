@@ -242,3 +242,15 @@ anularHaz = function () {
   } catch (e) {}
   return r;
 };
+
+/* 15) Batería (1448 #3): los dibujos que flotaban sin parar en Inicio (íconos de avisos y los de la tarjeta de Inicio) ahora se
+       mueven 2 veces y se quedan quietos. Así la pantalla deja de redibujarse 120 veces por segundo cuando nadie la toca. */
+(function () { try { var st = document.createElement('style'); st.id = 'anim85';
+  st.textContent = '.a42-r>.a42i,.a42row.a42-r .a42i,.ini167 .float3d167,.ini167 .drive3d167,.ini167 .spark3d167{animation-iteration-count:2!important}#pinov~* *,body.pin85 main *{animation-play-state:paused!important}';
+  document.head.appendChild(st); } catch (e) {} })();
+var _rdA85 = render;
+render = function () {
+  var r = _rdA85.apply(this, arguments);
+  try { setTimeout(function () { try { (document.getAnimations ? document.getAnimations() : []).forEach(function (a) { var t = a.effect && a.effect.getComputedTiming && a.effect.getComputedTiming(); if (t && t.iterations === Infinity && !/spin|load|gira|rot/i.test(a.animationName || '')) a.effect.updateTiming({ iterations: 3 }); }); } catch (e) {} }, 50); } catch (e) {}
+  return r;
+};

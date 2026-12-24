@@ -157,9 +157,9 @@ function vibrar(p){try{var H=window.Capacitor&&window.Capacitor.Plugins&&window.
 /* ===================== Teclado del PIN: responde aunque se teclee rápido ===================== */
 (function(){var st=document.createElement('style');st.textContent='#pinov .kp button{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}';document.head.appendChild(st)})();
 var _kpUlt=0;
-document.addEventListener('pointerdown',function(e){var b=e.target.closest&&e.target.closest('#pinov .kp button[data-act]');if(!b)return;e.preventDefault();_kpUlt=Date.now();vibrar(15);
+document.addEventListener('pointerdown',function(e){var b=e.target.closest&&e.target.closest('#pinov .kp button[data-act]');if(!b)return;e.preventDefault();_kpUlt=Date.now();window._kp85=(window._kp85||[]).concat([{k:b.dataset.act+'|'+(b.dataset.v||''),t:Date.now()}]).slice(-6);vibrar(15);
  var a=b.dataset.act,v=b.dataset.v;setTimeout(function(){var x=document.createElement('button');x.dataset.act=a;if(v!=null)x.dataset.v=v;x.dataset.kp='1';x.style.display='none';document.body.appendChild(x);x.click();x.remove()},0)},true);
-window.addEventListener('click',function(e){if(e.target&&e.target.dataset&&e.target.dataset.kp)return;var b=e.target.closest&&e.target.closest('#pinov .kp button[data-act]');if(b&&Date.now()-_kpUlt<800){e.stopImmediatePropagation();e.preventDefault()}},true);
+window.addEventListener('click',function(e){if(e.target&&e.target.dataset&&e.target.dataset.kp)return;var b=e.target.closest&&e.target.closest('#pinov .kp button[data-act]');var kq=b&&(window._kp85||[]).findIndex(function(q){return q.k===b.dataset.act+'|'+(b.dataset.v||'')&&Date.now()-q.t<4000});if(b&&(Date.now()-_kpUlt<800||kq>-1)){if(kq>-1)window._kp85.splice(kq,1);e.stopImmediatePropagation();e.preventDefault()}/* 85 · el clic tardío de Android ya no marca doble (1448 #4) */},true);
 
 /* ===================== Aviso de velocidad: se quita solo al bajar =====================
    Muestra la velocidad de ese momento; cuando baja del límite por unos segundos, se cierra solo.

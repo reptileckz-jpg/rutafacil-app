@@ -51,3 +51,24 @@
 - **Efectivo negativo:** decir "La caja te debe $120" en vez de "Debes entregar −$120".
 - **Ruta:** que el chofer pueda ver sus días anteriores.
 - **S7:** el letrero "PRUEBAS" tapa el nombre del negocio (solo en esta versión de pruebas).
+
+## Agregado: recepción, pago de semana y más auditoría
+**GRAVÍSIMO (a1) confirmado en la recepción (D).** El dueño recibió la vuelta 2: "Todo cuadra ✓. Dale $120 de la caja". La bodega quedó en 0 cajas y 15 kg. El cierre dice "Cargó más en bodega 1 caja · 10 kg", pero no lo suma ni marca faltante.
+
+**GRAVE · Al chofer no se le avisa de su pago de semana (D)**
+- El dueño pagó: $1,200 menos $2,780 de faltantes = $0, y quedan $1,580 por cobrar. La cuenta está bien.
+- En mi app no salió aviso, recibo ni el saldo que debo. Solo cambió "Acumulado semana" a $300. Captura 583.
+- La falta del 25 la quitó el dueño a mano; entonces la ganancia de hoy pasó de $0 a $300.
+
+**Ayuda (?)**
+- Con el día cerrado dice 'Toca "Entregar" en tu siguiente cliente', y "Muéstrame" contesta "Eso todavía no aparece en esta pantalla". Capturas 584 y 585.
+- Dice que Gasto es para casetas, pero entre las opciones no hay casetas.
+
+**Pantalla**
+- Letra grande: nada se corta ni se sale en Ruta, Entrega, Viaje y Cierre. La tarjeta verde y el menú de abajo casi no crecen.
+- Cierre: la palomita es blanca sobre un fondo casi blanco. Captura 587.
+- Girado: no se rompe, pero el menú de abajo y la flecha tapan buena parte de la pantalla. Captura 588.
+
+**Sin señal**
+- Pasa: abre, acepta el PIN y enseña el día guardado, con letrero claro. Captura 591.
+- Raro: decía "30 cambios sin subir" sin que yo hubiera cambiado nada en ese rato. Puede asustar al chofer.

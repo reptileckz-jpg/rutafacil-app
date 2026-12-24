@@ -105,3 +105,17 @@ window.addEventListener('click', function (e) {
   var k = String(b.dataset.k || ''); var m = /^pz80(\d+)$/.exec(k); if (!m) return;
   var c = cargaById(+m[1]); if (c && c.pesar80) { c.pesar80.ok = { q: quien(), f: iso(TODAY), h: hhmm() }; }
 }, true);
+
+/* ---------- 5 · Clientes que se van y regresan a su chofer ya no se pierden (1646 #1) ----------
+   Pasaba: el dueño pasó 3 clientes del chofer 1 al chofer 2 y luego los regresó, con el celular del chofer 1 cerrado. Al abrir, ese
+   celular aplicaba los dos cambios ("quitar" y "agregar") en desorden y el "quitar" viejo ganaba: nadie visitaba a esos clientes.
+   Ahora, de los cambios pendientes de un mismo cliente para este chofer solo cuenta el más nuevo; los viejos se dan por hechos. */
+function rq80Ultimo() {
+  if (S.chofHoy == null) return;
+  var f = hoy81(), Q = (S.rq81 || {})[f]; if (!Q) return;
+  var id = +S.chofHoy, ult = {};
+  Object.keys(Q).forEach(function (k) { var x = Q[k]; if (!x || +x.ch !== id) return; var c = +x.c; if (!ult[c] || num(x.t) > num(Q[ult[c]].t)) ult[c] = k; });
+  Object.keys(Q).forEach(function (k) { var x = Q[k]; if (!x || +x.ch !== id || x.hecho) return; if (ult[+x.c] !== k) x.hecho = 1; });
+}
+var _tm80 = toma81;
+toma81 = function () { try { rq80Ultimo(); } catch (e) {} return _tm80.apply(this, arguments); };

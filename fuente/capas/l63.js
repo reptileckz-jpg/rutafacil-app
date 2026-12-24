@@ -29,7 +29,7 @@ WZ.fiar={tit:'Pedir permiso para fiar',fin:'Pedir permiso',pasos:[
 window.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-act="permpide"]');if(!b||b.dataset.ok||S.wz)return;var c=cl(+b.dataset.id);if(!c)return;e.preventDefault();e.stopImmediatePropagation();wzAbre('fiar',{id:+b.dataset.id,n:c.n})},true);
 /* ---------- 13 · cerrar el mes ---------- */
 WZ.mes={tit:'Cerrar el mes',fin:'Cerrar el mes',pasos:[
- {q:function(d){return 'Revisa '+d.nom},html:function(d){var G=(S.gastos||[]).filter(function(g){return mesDe(g.f)===d.m}),cf=G.filter(function(g){return g.fac}).length,tot=G.reduce(function(s,g){return s+num(g.m)},0);
+ {q:function(d){return 'Revisa '+d.nom},html:function(d){var G=(S.gastos||[]).filter(function(g){return mesDe(g.f||g.f82)===d.m}),cf=G.filter(function(g){return g.fac}).length,tot=G.reduce(function(s,g){return s+num(g.m)},0);
   return '<div class="card">'+rw('Gastos',G.length+' ('+cf+' con factura)')+rw('Total de gastos',money(tot))+'</div><div class="lbl">Si falta algo, sal con la × y regístralo antes de cerrar.</div>'}},
  {q:'Al cerrar ya no se puede cambiar',html:function(d){return '<div class="card alert">Ya no se podrán cambiar ni borrar los gastos de '+esc(d.nom)+'. Las correcciones se registran con fecha nueva.</div>'}}],
  guardar:function(d){return wzSeguro('Se cierra '+esc(d.nom)+'. No se puede deshacer.',function(){clic63('mescierrasi',{m:d.m})},'Sí, cerrar el mes')}};

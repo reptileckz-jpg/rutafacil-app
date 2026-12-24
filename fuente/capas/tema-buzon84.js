@@ -172,3 +172,27 @@ render = function () {
   } catch (e) {}
   return _rdO84.apply(this, arguments);
 };
+
+/* ---------- 10 · Encargado (reporte 1245 #1 a #3) ----------
+   - No puede registrar "Retiro del dueño" ni "Sueldo del dueño".
+   - Cada gasto de la caja que registre le llega como aviso al dueño.
+   - Sin el permiso "Programar viajes" no puede armar ni abrir viajes, y sin "Pagar a proveedores" no paga dentro del viaje.
+   - Sin "Fijar el precio" tampoco cambia los precios de venta local. */
+window.addEventListener('click', function (e) {
+  if (typeof enc83 !== 'function' || !enc83()) return; var b = e.target.closest && e.target.closest('[data-act]'); if (!b) return; var a = b.dataset.act;
+  var no = function (t) { e.preventDefault(); e.stopImmediatePropagation(); toast(t); };
+  if (a === 'gsave' && S.gsheet && /retiro del due|sueldo del due/i.test(String(S.gsheet.tipo || ''))) return no('El retiro del dueño solo lo registra el dueño.');
+  if (!encP83('viajes') && /^(vwnew|vwopen|vwnext|vwplantsave)$/.test(a)) return no('Tu permiso no incluye los viajes de carga.');
+  if (!encP83('pagos') && a === 'vwnext' && S.vw && /^a\d$/.test(S.vw.k || '')) { var p2 = S.vw.par[+S.vw.k[1]]; if (p2 && num(p2.pago) > 0) return no('Tu permiso no incluye pagar a proveedores.'); }
+  if (a === 'gsave' && S.gsheet) { var gs = S.gsheet, m = num(gs.monto); if (m > 0) setTimeout(function () { try { S.avPrecio.push(chofN(+S.enc.ch) + ' (encargado) registró un gasto: ' + gs.tipo + ' ' + money(m) + (gs.pago ? ' · ' + gs.pago : '')); } catch (er) {} }, 30); }
+}, true);
+['input', 'change'].forEach(function (ev) {
+  window.addEventListener(ev, function (e) {
+    var t = e.target; if (typeof enc83 !== 'function' || !enc83() || encP83('precio') || !t || !t.dataset) return;
+    if (/^vlProd\./.test(t.dataset.bind || '') || /^vlpp/.test(t.id || '')) { e.stopImmediatePropagation(); e.preventDefault(); if (ev === 'change') { toast('Tu permiso no incluye cambiar el precio.'); render(); } }
+  }, true);
+});
+window.addEventListener('click', function (e) {
+  if (typeof enc83 !== 'function' || !enc83() || encP83('precio')) return; var b = e.target.closest && e.target.closest('[data-act="vlpadd"],[data-act="vlpdel"]'); if (!b) return;
+  e.preventDefault(); e.stopImmediatePropagation(); toast('Tu permiso no incluye cambiar el precio.');
+}, true);

@@ -62,8 +62,8 @@ WZ.rep47 = { tit: 'Salir a repartir', fin: 'Salir a repartir', pasos: [
       return h + '<div class="lbl" style="margin-top:6px">Al tocar <b>"Salir a repartir"</b> entras a tu ruta: revisas el vehículo, tu carga y empiezas. Para regresar a administrar, en tu ruta toca "← Volver a administrador".</div>'; } }],
   guardar: function (d) {
     var hoy = rep47Hoy();
+    var L = rep47Lleva(d); /* 85 · antes de marcar que reparte: si no, "los que no tienen chofer" ya no cuentan (1306 #2) */
     if (!admRep85()) { S.admRep85 = hoy; S.hist.push({ t: fmtF(hoy) + ' ' + hhmm(), q: quien(), x: 'Hoy sí reparte (el administrador)' }); }
-    var L = rep47Lleva(d);
     if (L.length) {
       var antes = S.rt81; S.rt81 = { dia: 'hoy', sel: {} };
       L.forEach(function (x) { S.rt81.sel[x.c.id + '|' + (x.from == null ? '' : x.from)] = 1; });

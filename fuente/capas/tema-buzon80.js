@@ -211,3 +211,19 @@ window.addEventListener('click', function (e) {
     render(); return;
   }
 }, true);
+
+/* ---------- 10 · Contar las taras ya no suma lo mismo a los dos lados (1633 #6, 1641 #2) ----------
+   Pasaba: la app decía "faltan 17 taras"; contó 12 vacías donde la app decía 4, "ajustadas +8", y seguían faltando 17 (o salía
+   "deberían ser −90"): el ajuste subía lo que hay Y lo que debería haber. Contar no compra ni pierde cajas: solo corrige dónde están.
+   Ahora los ajustes por conteo nuevos (marcados aj80) ya no cambian el total que debería haber. Los de antes se quedan como estaban. */
+var _cmt80 = cajasMovTot;
+cajasMovTot = function () {
+  var x = _cmt80.apply(this, arguments);
+  try { (S.cajasMov || []).forEach(function (m) { if (m && m.aj80 && !/Regresaron sin llenar/.test(m.t)) x -= num(m.n); }); } catch (e) {}
+  return x;
+};
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="cjconteo"]'); if (!b) return;
+  var n0 = (S.cajasMov || []).length;
+  setTimeout(function () { try { var m = S.cajasMov[S.cajasMov.length - 1]; if (S.cajasMov.length > n0 && m && m.t === 'Ajuste por conteo') m.aj80 = 1; render(); } catch (er) {} }, 0);
+}, true);

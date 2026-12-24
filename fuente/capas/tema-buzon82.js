@@ -226,3 +226,45 @@ window.addEventListener('click', function (e) {
     } catch (er) {}
   }, 0);
 }, true);
+
+/* ---------- 9 · Vacaciones: el precio y el aviso empiezan el día que empiezan las vacaciones (0325 #1 y #2, 0326 #1) ----------
+   Pasaba: "Me voy de vacaciones" del 31 al 1, hecho el día 30, bajaba el precio en ese momento ($280 → $250, a media ruta) y
+   ya decía "Estás de vacaciones. Tus avisos urgentes le llegan a ." (sin nombre).
+   Ahora, si empiezan otro día: el precio de hoy no cambia y "Estás de vacaciones" no sale; el día que empiezan se pone el precio de
+   las vacaciones (se guarda el de antes) y al regresar se pone otra vez el de antes, si nadie lo cambió. El aviso dice a quién. */
+var _vE82 = vacEmpieza;
+vacEmpieza = function (d) {
+  var hoy = iso(TODAY), fut = d && d.desde && d.desde > hoy, pr = S.precio ? { R: S.precio.R, M: S.precio.M, conf: S.precio.conf } : null;
+  var r = _vE82.apply(this, arguments);
+  try {
+    var P = S.vacPlan; if (!P) return r;
+    P.antes82 = pr ? { R: pr.R, M: pr.M } : null;
+    if (fut) {
+      if (pr && S.precio) { S.precio.R = pr.R; S.precio.M = pr.M; S.precio.conf = pr.conf; }
+      S.vac[S.adminYo] = false; P.pend82 = 1;
+    }
+  } catch (e) {}
+  return r;
+};
+function vac82Arranca() {
+  var P = S.vacPlan; if (!P || !P.pend82 || iso(TODAY) < P.desde) return false;
+  P.pend82 = 0; S.vac = S.vac || {}; S.vac[P.adm] = true;
+  if (P.pR && !(P.p && P.p.precio) && S.precio) { P.antes82 = { R: S.precio.R, M: S.precio.M }; S.precio.R = P.pR; if (P.pM) S.precio.M = P.pM; S.precio.conf = iso(TODAY); }
+  try { S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: 'La app', x: 'Empezaron las vacaciones' + (P.pR ? ': precio de roatán ' + money(P.pR) : '') }); } catch (e) {}
+  return true;
+}
+var _vT82 = vacTermina;
+vacTermina = function () {
+  var P = S.vacPlan, a = P && P.antes82, puesto = P && P.pR && S.precio && num(S.precio.R) === num(P.pR);
+  var r = _vT82.apply(this, arguments);
+  try { if (a && puesto && S.precio) { S.precio.R = a.R; if (a.M != null) S.precio.M = a.M; toast('Regresó el precio de antes de las vacaciones: ' + money(num(a.R)) + ' la caja. Revísalo.'); } } catch (e) {}
+  return r;
+};
+var _vB82 = vacBanner;
+vacBanner = function () {
+  var h = _vB82.apply(this, arguments);
+  if (!h) return h;
+  return h.replace('le llegan a  y a ', 'le llegan a ').replace('Tus avisos urgentes le llegan a . Descansa.', 'Tus avisos urgentes se quedan en la app para cuando regreses. Descansa.');
+};
+var _rdV82 = render;
+render = function () { try { vac82Arranca(); } catch (e) {} return _rdV82.apply(this, arguments); };

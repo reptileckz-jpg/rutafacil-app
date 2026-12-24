@@ -157,20 +157,21 @@ function u79Push(t) { S.avPrecio = S.avPrecio || []; S.avPrecio.push('URGENTE: '
 function u79Revisa() {
   if (S.role !== 'rep' || S.chofHoy == null) return;
   var n = chofN(S.chofHoy);
-  (S.log || []).forEach(function (l) {
-    if (!l || l.u79) return;
+  var U = S.u79 = S.u79 || { L: {}, G: {} }; U.L = U.L || {}; U.G = U.G || {};
+  (S.log || []).forEach(function (l, i) {
+    var kl = l && (l.id || l.folio107 || ('i' + i)); if (!l || U.L[kl]) return;
     var L = [];
     ['R', 'M'].forEach(function (p) { var t = l['t' + p]; if (t && t.t === 'mayChofer' && num(t.n) > num(t.pr) + 0.005) L.push({ p: p, q: num(l[p]), pr: num(t.pr), n: num(t.n) }); });
     if (!l.tR && !l.tM && !l.may) return;   /* todavía no se marca el tipo de precio */
-    l.u79 = 1;
+    U.L[kl] = 1;
     if (!L.length) return;
     var dif = r2(sum(L, function (x) { return x.q * (x.n - x.pr); })), c = cl(l.c);
     u79Push(n + ' dio precio de mayoreo a mano a ' + (c ? c.n : 'un cliente') + ': ' + L.map(function (x) { return x.q + (x.p === 'R' ? ' cajas a ' : ' kg a ') + money(x.pr) + ' (normal ' + money(x.n) + ')'; }).join(' y ') + ' · dejó de cobrar ' + money(dif));
   });
   var cob = 0; try { cob = num(logCash()); } catch (e) {}
   var gT = 0; try { gT = num(recTot()); } catch (e) {}
-  (S.gch || []).forEach(function (g) {
-    if (!g) return; gT += num(g.m); if (g.u79) return; g.u79 = 1;
+  (S.gch || []).forEach(function (g, i) {
+    if (!g) return; gT += num(g.m); var kg = i + '|' + g.h + '|' + g.m; if (g.u79 || U.G[kg]) return; U.G[kg] = 1;
     var por = [];
     if (/^otro/i.test(String(g.tipo || ''))) por.push('es "Otro"');
     if (String(g.nota || '').replace(/[^a-záéíóúñ]/gi, '').length < 8) por.push('casi no explica qué fue');

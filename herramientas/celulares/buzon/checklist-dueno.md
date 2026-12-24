@@ -16,12 +16,12 @@
 - ⚠️ Meta del mes (0859)
 - ⚠️ Pronóstico de compra (0812)
 ## Clientes
-- ⚠️ Alta: permite duplicados (0859); la edición, ⬜
+- ⚠️ Alta: permite duplicados (0859); la edición acepta teléfono y horario malos (1306)
 - ⚠️ Historial de compras: no aparece en la ficha (0859)
-- ⬜ Deudas, morosos y cobranza
+- ⚠️ Deudas y cobranza: claras y exactas; el abono no pregunta la forma de pago (1306); morosos, ⬜
 - ⚠️ Límite de crédito: frena, falta pedir autorización (0841)
-- ⬜ Promesas de pago
-- ⬜ Estado de cuenta
+- ⚠️ Promesas de pago: se guardan bien, pero el aviso queda al final (1306)
+- ✅ Estado de cuenta del cliente: texto correcto (1306)
 ## Proveedores
 - ⚠️ Alta de proveedor: permite duplicados (0859)
 - ✅ Pagos parciales, efectivo, transferencia y deuda anotada
@@ -47,7 +47,7 @@
 - ✅ Crédito: día 31 y plazo (0824)
 - ⚠️ Vender con crédito y liquidar (0824)
 - ⚠️ Mensualidad bien; el abono acepta de más y al anularlo se pierde la deuda (0912)
-- ⚠️ Seguro y servicios (0859); la verificación, ⬜
+- ⚠️ Seguro y servicios (0859); la verificación sin costo no deja gasto (1306)
 - ⚠️ Simulador de compra y de venta, y Atrás del celular (0859)
 ## Préstamos
 - ⚠️ A empleados: el empleado no lo ve (0824)
@@ -65,7 +65,7 @@
 - ✅ Entrevista con números reales (0912); el apartado, ⬜
 ## Caja y banco
 - ✅ Transferencia que sí llegó (0812)
-- ⚠️ Pasar al banco y retiro en efectivo bien; por transferencia no baja el banco (0912); aportes, ⬜
+- ⚠️ Pasar al banco y retiro en efectivo bien; por transferencia no baja el banco (0912); aportes sin botón a la vista (1245)
 - ⚠️ Cierre de caja: no ajusta el faltante (0912)
 - ⚠️ Cerrar el mes: protege bien, pero la ventana enseña otra cuenta (1245)
 ## Encargado y vacaciones
@@ -80,3 +80,7 @@
 - ✅ Menú y "Así se hace" (1230)
 - ⚠️ Letra grande y modo oscuro: poco contraste en unos textos (0912)
 - ⚠️ Precios bien; Ajustes acepta valores imposibles (1245)
+## El dueño reparte
+- ⚠️ Armar su ruta: pierde a su propio cliente (1306)
+- ✅ Entrega fiada y cierre del mismo día (1306)
+- ⚠️ Recibir un cierre atrasado: borra fruta de la bodega (1306)

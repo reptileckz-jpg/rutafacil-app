@@ -3973,7 +3973,7 @@ document.addEventListener('change',function(e){var t=e.target;if(!t.dataset)retu
  else if(t.dataset.cf){var p=t.dataset.cf.split(':'),c=cargaById(+p[0]);if(c){c[p[1]]=num(t.value);render()}}});
 document.addEventListener('toggle',function(e){var k=e.target&&e.target.dataset&&e.target.dataset.k;if(k)S.dOpen[k]=e.target.open},true);
 render();
-document.addEventListener('change',function(e){var t=e.target,lb=t.id&&document.querySelector('label[for="'+t.id+'"]');histCheck(toastN!==tn0?S.toast:((lb?lb.textContent.trim():'Dato')+': '+String(t.value).slice(0,40)))});
+document.addEventListener('change',function(e){var t=e.target,lb=t.id&&document.querySelector('label[for="'+t.id+'"]');histCheck(toastN!==tn0?S.toast:((lb?lb.textContent.trim():(function(){var f=t.closest&&t.closest('.field,.row,label'),l=f&&f.querySelector&&f.querySelector('label,span,b');return (t.getAttribute('aria-label')||(l&&l.textContent.trim())||t.placeholder||'Dato en '+((S.tab||{})[S.role]||'la app')).replace(/\s+/g,' ').slice(0,50)})())/* 85 · ya no 'Dato: 28' (1245 #8) */+': '+String(t.value).slice(0,40)))});
 var sw=null,swMov=false;
 document.addEventListener('pointerdown',function(e){var el=e.target.closest&&e.target.closest('[data-swipe]');if(el&&!e.target.closest('button'))sw={el:el,x:e.clientX,dx:0}});
 document.addEventListener('pointermove',function(e){if(!sw)return;sw.dx=e.clientX-sw.x;if(Math.abs(sw.dx)>8){sw.el.style.transform='translateX('+sw.dx+'px)';sw.el.style.opacity=String(Math.max(.2,1-Math.abs(sw.dx)/220))}});

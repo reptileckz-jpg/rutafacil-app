@@ -178,3 +178,24 @@ render = function () {
   } catch (e) {}
   return _rdE85.apply(this, arguments);
 };
+
+/* 13) "Lo que va a salir" (1322 #1): el sueldo de la semana cuenta la semana completa (no solo lo ganado hasta hoy), no cuenta a
+       los dados de baja y suma lo que se les debe a los proveedores. */
+var _sI85 = salirItems;
+salirItems = function (dias) {
+  var W = {}; try { (S.choferes || []).forEach(function (c) { var z = c && c.sz; if (!z || z.tipo === 'ninguno') return; W[c.n] = z.tipo === 'semana' ? num(z.monto) : (z.tipo === 'dia' ? 6 * num(z.porDia) : Math.max(num(z.base), num((szCalc(c) || {}).br))); }); } catch (e) {}
+  var L = _sI85.apply(this, arguments);
+  try {
+    var hoy = iso(TODAY);
+    L = L.filter(function (x) {
+      if (!x || x.g !== 'Sueldos') return true;
+      var c = (S.choferes || []).filter(function (ch) { return x.t.indexOf('Sueldo de ' + ch.n) === 0; })[0];
+      if (c && fechaOk118(c.baja118) && c.baja118 <= hoy) return false;
+      if (c && W[c.n] != null && num(x.m) < W[c.n] && /esta semana/.test(x.t)) { var g = num(x.m); x.m = r2(Math.max(g, W[c.n])); x.t = 'Sueldo de ' + c.n + ' (semana completa; lleva ganado ' + money(g) + ')'; }
+      return true;
+    });
+    var dp = sum(provDeb(), function (p) { return Math.max(0, num(p && p.pen)); });
+    if (dp > 0.5 && !L.some(function (x) { return x && x.g === 'Proveedores'; })) L.push({ d: new Date(TODAY.getTime()), t: 'Lo que les debes a tus proveedores', m: r2(dp), g: 'Proveedores' });
+  } catch (e) {}
+  return L;
+};

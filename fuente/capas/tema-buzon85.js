@@ -34,3 +34,11 @@ window.addEventListener('click', function (e) {
     try { (S.cobros || []).slice(n0).forEach(function (x) { if (x && +x.c === cid && num(x.m) > 0 && !x.ban85) { x.ban85 = 1; x.forma = 'Transferencia'; bm84Push(num(x.m), 'Abono de cliente (transferencia)', (cl(cid) || {}).n + ' · ' + quien()); } }); render(); } catch (er) {}
   }, 40);
 }, true);
+
+/* 4) Descuadres: un faltante que ya se le descontó o se le cobró al chofer sale como resuelto (1327 #4). */
+var _cs85 = casos6;
+casos6 = function () {
+  var L = _cs85.apply(this, arguments);
+  try { L.forEach(function (c) { if (c.tipo === 'F' && c.x && c.x.pend === false && c.est !== 'res' && !(c.s && c.s.est)) { c.est = 'res'; c.auto85 = 1; c.s = { est: 'res', res: { como: c.x.desc ? 'Se le descontó del sueldo' : 'Ya se cobró' } }; } }); } catch (e) {}
+  return L;
+};

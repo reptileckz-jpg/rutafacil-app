@@ -100,3 +100,22 @@ cierreAdm = function () {
   try { S.extras = (X || []).filter(function (e) { return !e || e.ch83 == null || (+e.ch83 === ch && e.f83 === hoy); }); return _cA83.apply(this, arguments); }
   finally { S.extras = X; }
 };
+
+/* ---------- 6 · Lo contado en "Confirma lo que regresó a bodega" no se borra al registrar el efectivo (0812 dueño #6) ----------
+   Pasaba: esos cuadros no se guardaban en ningún lado; al tocar "Registrar efectivo recibido" la pantalla se volvía a dibujar
+   y regresaban a lo que reportó el chofer. Ahora lo escrito se guarda en borrador (por chofer) hasta confirmar la recepción. */
+var RC83 = {};
+window.addEventListener('input', function (e) {
+  var t = e.target; if (!t || !/^rc[RMV]$/.test(t.id || '')) return;
+  var k = String(S.chofHoy); RC83[k] = RC83[k] || {}; RC83[k][t.id] = t.value;
+}, true);
+var _rdR83 = render;
+render = function () {
+  var r = _rdR83.apply(this, arguments);
+  try {
+    var D = RC83[String(S.chofHoy)];
+    if (S.recep) delete RC83[String(S.chofHoy)];
+    else if (D) ['rcR', 'rcM', 'rcV'].forEach(function (id) { var el = document.getElementById(id); if (el && D[id] != null && document.activeElement !== el) el.value = D[id]; });
+  } catch (e) {}
+  return r;
+};

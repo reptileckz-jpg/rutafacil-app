@@ -17,3 +17,20 @@ nbAplica = function () {
   } catch (e) {}
   return r;
 };
+
+/* ---------- 2 · Un viaje solo de macho ya no inventa cajas vacías (1641 #1) ----------
+   Pasaba: el viaje traía de fábrica "320 vacías" (lo que le cabe al camión). Al salir se llevaba las 12 que había y al terminar
+   regresaba 320: la bodega pasó de 12 a 320 vacías sin que nadie las subiera.
+   Ahora, mientras el viaje no sale: sin roatán (ni otra fruta en cajas) lleva 0 vacías, y nunca más de las que hay en la bodega.
+   Así lo que regresa cuadra con lo que salió. */
+function vw80Vac() {
+  (S.vws || []).forEach(function (v) {
+    if (!v || v.started || v.k === 'done') return;
+    var L = []; try { L = vwCajPars(v); } catch (e) {}
+    var q = num(v.vacias), max = Math.max(0, num(S.inv && S.inv.vacias));
+    if (!L.length) { if (q !== 0) v.vacias = 0; }
+    else if (q > max) v.vacias = max;
+  });
+}
+var _rdV80 = render;
+render = function () { try { vw80Vac(); } catch (e) {} return _rdV80.apply(this, arguments); };

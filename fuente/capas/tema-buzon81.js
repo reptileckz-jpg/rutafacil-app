@@ -309,3 +309,17 @@ render = function () {
   } catch (e) {}
   return r;
 };
+
+/* ---------- 15 · La caja ya no pierde un cierre recibido cuando el celular del chofer sube su ruta vacía del mismo día (0222 y 0238 URGENTE) ----------
+   Pasaba: el chofer dejaba su app abierta de un día para otro (o "Corregir" y cerrar la app); su celular subía su ruta de ayer, ya vacía y
+   sin la marca de recibido. La caja tomaba esa ruta como "viva" y se saltaba el cierre bueno que ya estaba guardado en el historial:
+   la caja bajaba sola lo que el chofer había entregado ($1,000, $550).
+   Ahora una ruta "viva" solo tapa el cierre del historial si ella misma ya fue recibida. Si está vacía, cuenta el que se recibió. */
+cierresCaja = function () {
+  var t = sum(S.cierresPrev || [], function (x) { return num(x.rec); }), vivos = {};
+  rutaIds120().forEach(function (id) { var r = rutaViva120(id); if (!r) return; if (r.cierreReg) { t += num(r.cierreReg.rec); vivos[id + '|' + (r.rutaDia80 || hoy120())] = 1; } });
+  var vis = {};
+  (S.rutasHist || []).forEach(function (e) { if (!e || e.parcial120 || e.recibido94 || !e.cierreReg82) return; var k = e.ch + '|' + e.f; if (vis[k] || vivos[k]) return; vis[k] = 1; t += num(e.cierreReg82.rec); });
+  t += sum((S.rutasHist || []).filter(function (e) { return e && e.arr122; }), function (e) { return num(e.rec); });
+  return r2(t);
+};

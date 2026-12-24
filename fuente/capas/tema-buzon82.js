@@ -159,3 +159,32 @@ mayNecesitaPerm = function (c, d) {
   } catch (e) {}
   return false;
 };
+
+/* ---------- 7 · Muchos avisos urgentes al abrir: primero una sola lista (0221 E#13, 0252 D#15, 0309 c#14) ----------
+   Pasaba: al abrir el día salían 24 a 38 ventanas "Urgente" seguidas, algunas repetidas. Ahora se quitan las repetidas y, si son más
+   de 4, sale primero una ventana con la lista: "Verlos uno por uno", "Ir a Pendientes" o "Después". */
+var _pI82b = popItems;
+popItems = function () {
+  var L = _pI82b.apply(this, arguments), vis = {};
+  try { L = L.filter(function (x) { var k = String(x.t) + '|' + String(x.m); if (vis[k]) return false; vis[k] = 1; return true; }); } catch (e) {}
+  return L;
+};
+var _pH82 = popHTML;
+popHTML = function () {
+  var h = _pH82.apply(this, arguments);
+  try {
+    if (!h || (S.popI || 0) !== 0 || S.pop82 === iso(TODAY)) return h;
+    var L = popItems(); if (L.length <= 4) return h;
+    var T = L.slice(0, 8).map(function (x) { return '<li style="margin:4px 0">' + esc(String(x.t).replace(/<[^>]+>/g, '')) + '<span class="lbl"> · ' + esc(String(x.m || '').replace(/<[^>]+>/g, '').slice(0, 60)) + '</span></li>'; }).join('') + (L.length > 8 ? '<li style="margin:4px 0">y ' + (L.length - 8) + ' más…</li>' : '');
+    return '<div style="position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px" class="fadein"><div class="popin" role="dialog" aria-label="Avisos urgentes" style="background:var(--surface);border-radius:20px;padding:18px 16px;max-width:400px;width:100%;max-height:90vh;overflow:auto;border-top:6px solid var(--danger)">'
+      + '<b class="neg">Urgente</b><div style="font-size:22px;font-weight:900;margin-top:6px">Tienes ' + L.length + ' avisos urgentes</div><ul style="font-size:16px;padding-left:20px;margin:8px 0">' + T + '</ul>'
+      + '<div style="display:flex;flex-direction:column;gap:8px;margin-top:10px"><button class="btn" style="min-height:56px" data-act="pop82" data-v="uno">Verlos uno por uno</button><button class="btn sec" style="min-height:56px" data-act="pop82" data-v="lista">Ir a Pendientes</button><button class="btn sec" style="min-height:48px" data-act="popdesp">Después</button></div></div></div>';
+  } catch (e) { return h; }
+};
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="pop82"]'); if (!b) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  S.pop82 = iso(TODAY);
+  if (b.dataset.v === 'lista') { S.popVisto = S.popVisto || {}; S.popVisto[S.role] = iso(TODAY); S.popI = 0; S.tab.admin = 'inicio'; S.c30 = { sec: null, i: 0 }; }
+  render();
+}, true);

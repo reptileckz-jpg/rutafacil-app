@@ -143,3 +143,19 @@ canalCard = function () {
   try { return _cC82.apply(this, arguments).replace('<div class="lbl">El historial de ejemplo es solo de ruta; desde hoy la venta local se guarda aparte.</div>', '<div class="lbl">Ruta: lo que vendieron hoy todos los choferes.</div>'); }
   finally { S.log = sv; }
 };
+
+/* ---------- 6 · Mayoreo con pocas cajas pide permiso (0307 #1, 0309 a#2) ----------
+   Pasaba: el chofer cobraba $280, ponía mayoreo a $240 con 2 cajas y se quedaba la diferencia, sin permiso.
+   Ahora el mayoreo sin permiso es de 5 cajas de roatán (o 50 kg de macho) en adelante; con menos pide permiso al administrador,
+   con el mismo aviso de siempre ("Necesitas permiso del administrador para el mayoreo"). */
+var MAY82 = { R: 5, M: 50 };
+var _mnp82 = mayNecesitaPerm;
+mayNecesitaPerm = function (c, d) {
+  if (_mnp82.apply(this, arguments)) return true;
+  try {
+    if (S.role === 'admin' || !d || !d.may) return false;
+    var R = num(d.R), M = num(d.M);
+    if ((R > 0 || M > 0) && !(R >= MAY82.R || M >= MAY82.M)) return true;
+  } catch (e) {}
+  return false;
+};

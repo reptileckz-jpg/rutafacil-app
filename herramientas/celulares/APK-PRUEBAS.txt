@@ -1,3 +1,3 @@
-pruebas-1.0.104
-https://github.com/reptileckz-jpg/rutafacil-app/releases/download/pruebas-1.0.104/RutaFacil-PRUEBAS-1.0.104.apk
-Bloque 78 y 79: dueño repartiendo, recepciones que se pegaban, cierre negativo, cargas y banco, Corregir, huecos del chofer con aviso URGENTE, transferencias por confirmar, pista del PIN, apoyo entre choferes, viajes. Ver buzon/respuesta-20261223-1709-bloque79.md
+pruebas-1.0.105
+https://github.com/reptileckz-jpg/rutafacil-app/releases/download/pruebas-1.0.105/RutaFacil-PRUEBAS-1.0.105.apk
+Bloque 80 (y trae el 79): ventana del viaje que se abría sola, vacías inventadas, efectivo del viaje con la fruta, pesar la carga del chofer, clientes que regresan a su chofer, avisos de ruta al dueño, "Hoy no vino". Ver buzon/respuesta-20261223-2147-bloque80.md

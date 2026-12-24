@@ -42,3 +42,27 @@ casos6 = function () {
   try { L.forEach(function (c) { if (c.tipo === 'F' && c.x && c.x.pend === false && c.est !== 'res' && !(c.s && c.s.est)) { c.est = 'res'; c.auto85 = 1; c.s = { est: 'res', res: { como: c.x.desc ? 'Se le descontó del sueldo' : 'Ya se cobró' } }; } }); } catch (e) {}
   return L;
 };
+
+/* 5) Dar de baja un vehículo pide confirmar y se puede deshacer (1327 #3): en Vehículos sale la lista de dados de baja con "Reactivar". */
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="vbaja"]'); if (!b) return; var id = +b.dataset.id;
+  if (S.vbaja !== id) return; var v = vehById(id); if (!v) return;
+  if (!confirm('¿Dar de baja ' + v.n + '? Ya no sale para repartir ni para viajes. Su historial se queda guardado y lo puedes reactivar en Vehículos → "Dados de baja".')) { e.preventDefault(); e.stopImmediatePropagation(); S.vbaja = null; render(); return; }
+  setTimeout(function () { try { if (v.baja && !v.bajaF85) { v.bajaF85 = iso(TODAY); S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'Dio de baja ' + v.n }); } } catch (er) {} }, 20);
+}, true);
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="vreact85"]'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
+  var v = vehById(+b.dataset.id); if (!v || S.role !== 'admin' || S.encOn) return; if (!confirm('¿Reactivar ' + v.n + '?')) return;
+  delete v.baja; delete v.bajaF85; S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'Reactivó ' + v.n }); toast(v.n + ' está activo otra vez'); render();
+}, true);
+var _rdV85 = render;
+render = function () {
+  var r = _rdV85.apply(this, arguments);
+  try {
+    if (S.role === 'admin' && S.tab && S.tab.admin === 'vehiculos') {
+      var m = document.querySelector('main'), B = (S.veh || []).filter(function (v) { return v && v.baja && !v.vendido; });
+      if (m && B.length && !m.querySelector('[data-x="vbaja85"]')) m.insertAdjacentHTML('beforeend', '<div class="card" data-x="vbaja85" style="margin-top:12px"><b>Dados de baja</b>' + B.map(function (v) { return '<div class="row"><span>' + esc(v.n) + (v.bajaF85 ? ' <span class="lbl">· ' + fmtF(v.bajaF85) + '</span>' : '') + '</span><button class="btn sm sec" data-act="vreact85" data-id="' + v.id + '">Reactivar</button></div>'; }).join('') + '</div>');
+    }
+  } catch (e) {}
+  return r;
+};

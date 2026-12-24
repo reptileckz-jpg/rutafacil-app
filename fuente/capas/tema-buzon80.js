@@ -68,3 +68,40 @@ vwAvanzar = function () {
   } catch (e) {}
   return r;
 };
+
+/* ---------- 4 · La carga que trae un chofer se pesa en la bodega (1638 #1) ----------
+   Pasaba: al terminar el viaje, la carga quedaba "Recibida" con los kilos que dijo el chofer y al dueño no se le pedía pesarla.
+   Ahora: al dueño le llega URGENTE "Llegó la carga… pésala" y en sus pendientes sale "Pesar la carga que trajo …" hasta que la
+   cuenta en Bodega (Contar bodega) o toca "Ya la pesé". */
+var _vwA80b = vwAvanzar;
+vwAvanzar = function () {
+  var v = S.vw, k0 = v && v.k, r = _vwA80b.apply(this, arguments);
+  try {
+    if (k0 === 'reg' && v && !vwEsAdm() && !vwYo()) {
+      var c = cargaById(v.cid);
+      if (c && !c.pesar80) {
+        c.pesar80 = { ch: v.quien, f: iso(TODAY), h: hhmm(), kgM: num(c.kgM), cajas: num(c.cajas), kgR: num(c.kgR) };
+        S.avPrecio = S.avPrecio || [];
+        S.avPrecio.push('URGENTE: Llegó la carga que trajo ' + chofN(v.quien) + ' de ' + (c.prov || 'el proveedor') + ': según él ' + (num(c.cajas) ? num(c.cajas) + ' cajas de roatán' : '') + (num(c.cajas) && num(c.kgM) ? ' y ' : '') + (num(c.kgM) ? num(c.kgM).toLocaleString('es-MX') + ' kg de macho' : '') + '. Pésala tú en la bodega (Bodega → Contar bodega) antes de venderla.');
+      }
+    }
+  } catch (e) { console.error('80 pesar', e); }
+  return r;
+};
+var _hT80 = hoyTareas;
+hoyTareas = function () {
+  var L = _hT80.apply(this, arguments);
+  try {
+    if (S.role === 'admin' && !S.encOn) (S.cargas || []).forEach(function (c) {
+      if (!c || !c.pesar80 || c.pesar80.ok) return;
+      L.unshift({ k: 'pz80' + c.id, t: '⚖️ Pesar la carga que trajo ' + chofN(c.pesar80.ch) + ' (' + (c.pesar80.cajas ? c.pesar80.cajas + ' cajas' : '') + (c.pesar80.cajas && c.pesar80.kgM ? ' y ' : '') + (c.pesar80.kgM ? c.pesar80.kgM.toLocaleString('es-MX') + ' kg' : '') + ', según él)', go: 'bodega', ok: false });
+    });
+  } catch (e) {}
+  return L;
+};
+/* se da por pesada al contar la bodega o al palomear la tarea */
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="hoyok"]'); if (!b) return;
+  var k = String(b.dataset.k || ''); var m = /^pz80(\d+)$/.exec(k); if (!m) return;
+  var c = cargaById(+m[1]); if (c && c.pesar80) { c.pesar80.ok = { q: quien(), f: iso(TODAY), h: hhmm() }; }
+}, true);

@@ -482,7 +482,9 @@ MANT121 = /^(?!.*(multa|choque|tr[aá]mite|tenencia|seguro|verificaci))(?:.*(pon
 function diasRuta82(c, ini, hasta) {
   var hoy = iso(TODAY), D = {};
   (S.rutasHist || []).forEach(function (x) { if (x && +x.ch === +c.id && x.f >= ini && x.f <= hasta && (x.log || []).length + num(x.salioR) + num(x.salioM) > 0) D[x.f] = 1; });
-  if (hoy >= ini && hoy <= hasta) { var en = false; try { en = typeof rutaViva120 === 'function' && rutaViva120(c.id); } catch (e) {} if (en || (String(S.chofHoy) === String(c.id) && S.salida && S.salida.ok)) D[hoy] = 1; }
+  if (hoy >= ini && hoy <= hasta && !D[hoy]) { var o = null; try { o = typeof rutaViva120 === 'function' ? rutaViva120(c.id) : null; } catch (e) {}
+    var sal = o && ((o.salida && o.salida.ok) || (o.log || []).length > 0 || (o.cierre && o.cierre.sent)) && (!o.rutaDia80 || o.rutaDia80 === hoy);
+    if (sal) D[hoy] = 1; }
   return Object.keys(D).length;
 }
 var _szC82 = szCalc;

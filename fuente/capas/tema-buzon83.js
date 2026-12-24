@@ -127,3 +127,36 @@ inspRepHTML = function () {
   try { if (h && r && r.skip) h = h.replace('class="card good" data-act="inspver"', 'class="card note" data-act="inspver"').replace('<span style="font-size:22px">✓</span>', '<span style="font-size:22px">⚠️</span>').replace('Revisión del vehículo lista', 'Inspección saltada').replace('>Todo está bien<', '>Nadie revisó el vehículo hoy<'); } catch (e) {}
   return h;
 };
+
+/* ---------- 8 · El finiquito ya no perdona lo que el empleado debe (0824 dueño #3) ----------
+   Pasaba: con $1,868.63 de faltantes y adelantos y una semana de $1,500, daba $782.22 de aguinaldo y vacaciones sin restar los
+   $368.63 que seguían debiéndose, y al pagarlo marcaba todos sus faltantes como cobrados. Ahora lo que debe se resta del finiquito;
+   si no alcanza, lo que falta queda anotado como deuda (no se borra). */
+var _fq83 = finiq118;
+finiq118 = function (c) {
+  var F = _fq83.apply(this, arguments);
+  try {
+    if (F && !c.finiq118) {
+      var k = szCalc(c), deu = r2(num(k.resto)), d = r2(Math.min(deu, Math.max(0, num(F.tot))));
+      F.deu83 = d; F.tot = r2(F.tot - d); c._fq83 = { queda: r2(deu - d), f: iso(TODAY) };
+    }
+  } catch (e) {}
+  return F;
+};
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="finiq118"]'); if (!b) return;
+  var c = chById118(b.dataset.id); if (!c) return;
+  setTimeout(function () {
+    try {
+      var q = c._fq83; if (!c.finiq118 || c.finiq118 !== iso(TODAY) || !q || q.puesto || !(q.queda > 0.005)) return;
+      q.puesto = 1; S.faltantes.push({ ch: c.id, m: q.queda, fecha: iso(TODAY), desc: true, pend: true, arrastre: true, txt: 'Quedó debiendo después del finiquito' });
+      S.avPrecio.push(c.n + ' quedó debiendo ' + money(q.queda) + ' después de su finiquito (no alcanzó para descontarlo todo).'); render();
+    } catch (er) {}
+  }, 30);
+}, true);
+var _sD83 = szDesg;
+szDesg = function (c) {
+  var h = _sD83.apply(this, arguments);
+  try { var F = c && fechaOk118(c.baja118) && !c.finiq118 ? finiq118(c) : null; if (h && F && F.deu83 > 0) h = h.replace(/(<\/div>)\s*$/, '<div class="lbl" style="margin-top:6px">Del finiquito se descuentan <b>' + money(F.deu83) + '</b> que todavía debía.</div>$1'); } catch (e) {}
+  return h;
+};

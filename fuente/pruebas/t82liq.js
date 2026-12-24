@@ -1,6 +1,6 @@
 /* 82 · vender un vehículo que todavía se debe: avisa la deuda y pregunta si ya se liquidó */
 const {chromium}=require('playwright');(async()=>{let nOK=0,nF=0;const ok=(c,m,x)=>{c?nOK++:nF++;console.log((c?'OK   ':'FAIL ')+m+(x!==undefined?' '+JSON.stringify(x).slice(0,300):''))};
-const b=await chromium.launch();const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.addInitScript(()=>{window.__pnTest=1});
+const b=await chromium.launch();const p=await b.newPage();const errs=[];p.on('dialog',d=>d.type()==='prompt'?d.accept(d.defaultValue()):d.accept());p.on('pageerror',e=>errs.push(e.message));await p.addInitScript(()=>{window.__pnTest=1});
 await p.goto('file:///mnt/user-data/outputs/prototipo-platanos.html');await p.waitForTimeout(700);
 let r=await p.evaluate(()=>{S.role='admin';S.tab.admin='inicio';var v=S.veh[0];v.cred={con:'Banco X',tasa:14,mens:12160,pagados:2,fin:445000,primer:iso(new Date(TODAY.getTime()-70*864e5)),dia:5};
  S.ventasPend=[{vid:v.id,m:400000}];var m=confMsg({act:'ventaok',i:0}).m;S.modal=null;render();

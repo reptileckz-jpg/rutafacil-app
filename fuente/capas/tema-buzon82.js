@@ -366,6 +366,7 @@ render = function () {
       if (m && L.length && !m.querySelector('[data-x="liq82"]')) m.insertAdjacentHTML('afterbegin', L.map(function (v) {
         return '<div class="card alert" data-x="liq82" style="margin-bottom:10px"><b>🚚 Vendiste ' + esc(v.n) + ' y debías ' + money(v.liq82.saldo) + ' del crédito</b><div class="lbl">¿Ya lo liquidaste?</div>'
           + '<button class="btn big" style="margin-top:8px" data-act="liq82" data-v="caja" data-id="' + v.id + '">Sí, lo pagué de la caja</button>'
+          + '<button class="btn big" style="margin-top:8px" data-act="liq82" data-v="banco" data-id="' + v.id + '">Sí, lo pagué del banco</button>'
           + '<button class="btn sec big" style="margin-top:8px" data-act="liq82" data-v="no" data-id="' + v.id + '">Todavía no</button></div>';
       }).join(''));
     }
@@ -376,11 +377,18 @@ document.addEventListener('click', function (e) {
   var b = e.target.closest && e.target.closest('[data-act="liq82"]'); if (!b) return;
   e.preventDefault(); e.stopImmediatePropagation();
   var v = vehById(+b.dataset.id); if (!v || !v.liq82) return;
-  if (b.dataset.v === 'caja') {
-    var m = v.liq82.saldo; v.cred.extras = (v.cred.extras || []).concat([{ m: m, f: iso(TODAY), liq82: 1 }]);
-    S.gastos.push({ t: 'Abono a capital de vehículo', m: m, n: v.n + ' (liquidación al venderlo)' }); v.liq82.ok = iso(TODAY);
+  if (b.dataset.v === 'caja' || b.dataset.v === 'banco') {
+    if (S.encOn) { toast('Esto solo lo contesta el administrador.'); return; }
+    var bco = b.dataset.v === 'banco', sug = v.liq82.saldo, hay = bco ? bancoSaldo() : r2(cajaEsp());
+    var tx = prompt('¿Cuánto pagaste para liquidar el crédito de ' + v.n + '? (la app calcula ' + money(sug) + ')', String(sug)); if (tx == null) return;
+    var m = r2(num(String(tx).replace(/[$,\s]/g, ''))); if (!(m > 0)) { toast('Escribe cuánto pagaste'); return; }
+    if (m > hay + 0.5 && !confirm('En ' + (bco ? 'el banco' : 'la caja') + ' solo hay ' + money(Math.max(0, hay)) + '. Si pagas ' + money(m) + ' quedaría en ' + money(hay - m) + '. ¿Seguro que salió de ahí?')) return;
+    if (!confirm('¿Registrar que pagaste ' + money(m) + ' ' + (bco ? 'del banco' : 'de la caja') + ' para liquidar el crédito de ' + v.n + '?')) return;
+    v.cred.extras = (v.cred.extras || []).concat([{ m: m, f: iso(TODAY), liq82: 1 }]);
+    var g = { t: 'Abono a capital de vehículo', m: m, n: v.n + ' (liquidación al venderlo)' }; if (bco) { g.pago = 'Banco'; g.caja = false; S.bancoMov = S.bancoMov || []; S.bancoMov.push({ f: iso(TODAY), h: hhmm(), m: -m, t: 'Liquidación de crédito', n: v.n }); }
+    S.gastos.push(g); v.liq82.ok = iso(TODAY); v.liq82.pag = m;
     try { S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'Liquidó el crédito de ' + v.n + ': ' + money(m) }); } catch (er) {}
-    toast('Listo: salieron ' + money(m) + ' de la caja para liquidar el crédito');
+    toast('Listo: salieron ' + money(m) + (bco ? ' del banco' : ' de la caja') + ' para liquidar el crédito');
   } else toast('Te lo vuelvo a preguntar en Inicio');
   render();
 }, true);

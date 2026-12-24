@@ -168,7 +168,7 @@ function u79Revisa() {
     var dif = r2(sum(L, function (x) { return x.q * (x.n - x.pr); })), c = cl(l.c);
     u79Push(n + ' dio precio de mayoreo a mano a ' + (c ? c.n : 'un cliente') + ': ' + L.map(function (x) { return x.q + (x.p === 'R' ? ' cajas a ' : ' kg a ') + money(x.pr) + ' (normal ' + money(x.n) + ')'; }).join(' y ') + ' · dejó de cobrar ' + money(dif));
   });
-  var cob = 0; try { cob = num(logCash()); } catch (e) {}
+  var cob = 0; try { cob = efe81(); } catch (e) {}
   var gT = 0; try { gT = num(recTot()); } catch (e) {}
   (S.gch || []).forEach(function (g, i) {
     if (!g) return; gT += num(g.m); var kg = i + '|' + g.h + '|' + g.m; if (g.u79 || U.G[kg]) return; U.G[kg] = 1;
@@ -188,11 +188,13 @@ function u79Sube() {
   var A = S.avPrecio; if (!A || !A.length) return;
   for (var i = Math.max(0, A.length - 8); i < A.length; i++) if (typeof A[i] === 'string' && /^(Revisa la gasolina de|Revisa el odómetro de|Revisa los km de)/.test(A[i])) A[i] = 'URGENTE: ' + A[i];
 }
+/* 81 · lo cobrado en efectivo (sin transferencias ni tarjeta) */
+function efe81() { var t = 0; try { t = sum(S.log || [], function (l) { return num(l.tarj) + num(l.trans); }); } catch (e) {} return r2(num(logCash()) - t); }
 var _rdU79 = render;
 render = function () { try { u79Sube(); u79Revisa(); u79Cierre(); } catch (e) { console.error('79 urg', e); } return _rdU79.apply(this, arguments); };
 function u79Cierre() {
   if (S.role !== 'rep' || !S.cierre || !S.cierre.sent || S.cierre.g79) return; S.cierre.g79 = 1;
-  var g = num(gchTot()) + num(recTot()), c = num(logCash());
+  var g = num(gchTot()) + num(recTot()), c = efe81();
   try { var lt = sum(S.recs || [], function (r) { return num(r.litros || r.lt || r.l); }), km = num(S.cierre.odo) - num(S.cierre.odoIni);
     if (lt > 5 && km >= 0 && km / lt < 2) u79Push(chofN(S.chofHoy) + ' cargó ' + lt + ' litros y solo recorrió ' + km + ' km hoy (' + (Math.round(km / lt * 10) / 10) + ' km por litro; lo normal es 6 a 12). Revisa ese ticket de gasolina.');
   } catch (e) {}

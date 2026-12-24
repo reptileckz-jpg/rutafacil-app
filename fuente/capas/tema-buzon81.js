@@ -127,3 +127,13 @@ window.addEventListener('click', function (e) {
   var i = b.dataset.i, n0 = (S.gastos || []).length;
   setTimeout(function () { try { if ((S.gastos || []).length > n0 && FALT81 && String(FALT81.i) === String(i)) FALT81 = null; } catch (er) {} }, 0);
 }, true);
+
+/* ---------- 7 · Aviso falso "El efectivo del chofer no cuadra · Es un error de la app" con transferencias (0142 chofer2 a#1, auditoría 1 #5) ----------
+   La revisión comparaba el efectivo del cierre (que ya resta transferencias y tarjeta) contra todo lo cobrado (que las incluye).
+   Ahora, durante la revisión, se compara con lo mismo. Y el URGENTE "cierra con más gastos que lo que cobró" usa solo el efectivo. */
+var _cRv81 = cuentasRevisar;
+cuentasRevisar = function () {
+  var o = cierreRes;
+  cierreRes = function () { var r = o.apply(this, arguments); if (!r) return r; var x = {}; Object.keys(r).forEach(function (k) { x[k] = r[k]; }); x.efectivo = r2(num(r.efectivo) + num(r.tarj) + num(r.trans)); return x; };
+  try { return _cRv81.apply(this, arguments); } finally { cierreRes = o; }
+};

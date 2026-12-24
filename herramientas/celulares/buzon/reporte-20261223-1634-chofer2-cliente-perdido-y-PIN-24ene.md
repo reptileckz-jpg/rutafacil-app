@@ -28,8 +28,11 @@
 7. **Ajustes → Avisos:** "No están activos: este APK no trae Firebase". Un chofer no entiende esas palabras.
 8. **Pantalla grande con "Letra más grande":** la barra de abajo tapa "Siguiente", y "Siguiente" tapa la opción de la Tornado.
 9. **"Forma de la pantalla → Como teléfono"** no cambió nada al momento en el Fold abierto.
+10. **PIN equivocado sin mensaje:** en los primeros 4 intentos solo se vacían los puntitos. Debería decir "PIN equivocado" y cuántos intentos quedan.
+11. **"Reportar algo" no se ve en Inicio (D):** al dueño le llegó por dentro, pero en Inicio no lo encontró.
 
 ## Lo que pasó bien
+- Al quinto PIN malo se bloquea cerca de 1 minuto, recargar la app no quita el bloqueo y al dueño le llega un aviso URGENTE (D).
 - En cuanto el dueño asignó el Freightliner a un viaje, dejó de salir en mis vehículos.
 - "Reportar algo al administrador" no deja mandar vacío y confirma que se envió.
 - La semana nueva de sueldo empezó en $0.

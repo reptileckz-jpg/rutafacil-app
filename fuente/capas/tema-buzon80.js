@@ -168,3 +168,46 @@ inv65 = function () {
   S.inv.reparto = r2(num(r0) + o.R); S.inv.repartoKg = r2(num(k0) + o.M);
   try { return _inv80.apply(this, arguments); } finally { S.inv.reparto = r0; S.inv.repartoKg = k0; }
 };
+
+/* ---------- 9 · Al contar la bodega con una carga que trajo un chofer, pregunta de quién es lo que falta (1641 #3) ----------
+   Pasaba: pesó 1,660 kg, la app esperaba 1,710 y guardó "Merma registrada: $548.65" sin preguntar.
+   Ahora, si hay una carga que trajo un chofer y no se ha pesado, pregunta: "Cárgaselo a Danu" o "Es merma". Contar la bodega
+   también da por pesada esa carga. */
+var CNT80 = null;
+function cnt80Carga() { return (S.cargas || []).filter(function (c) { return c && c.pesar80 && !c.pesar80.ok; }).slice(-1)[0] || null; }
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act]'); if (!b) return; var a = b.dataset.act;
+  if (a === 'registrarcnt' && !b.dataset.ok80) {
+    var c = cnt80Carga(); if (!c) return;
+    var rc = cntCalc(); if (!rc.d.length) return;
+    var marca = function () { c.pesar80.ok = { q: quien(), f: iso(TODAY), h: hhmm(), cnt: 1 }; };
+    if (!(rc.valor > 0)) { setTimeout(marca, 0); return; }
+    e.preventDefault(); e.stopImmediatePropagation();
+    CNT80 = { cnt: JSON.parse(JSON.stringify(S.cnt || {})), c82: S.cnt82 ? JSON.parse(JSON.stringify(S.cnt82)) : null };
+    var falta = (rc.mR ? rc.mR + ' cajas' : '') + (rc.mR && rc.mM ? ' y ' : '') + (rc.mM ? r2(rc.mM).toLocaleString('es-MX') + ' kg' : '');
+    abrirModal('Faltan ' + falta + ' (' + money(rc.valor) + ')', 'Hoy ' + esc(chofN(c.pesar80.ch)) + ' trajo una carga que no se había pesado. ¿Qué fue?',
+      [['Cárgaselo a ' + esc(chofN(c.pesar80.ch)) + ' (' + money(rc.valor) + ')', 'cnt80', ' data-m="ch"'], ['Es merma (se maltrató o se tiró)', 'cnt80', ' data-m="me"', ' sec']]);
+    render(); return;
+  }
+  if (a === 'cnt80') {
+    e.preventDefault(); e.stopImmediatePropagation();
+    var c2 = cnt80Carga(); S.modal = null;
+    if (CNT80) { S.cnt = CNT80.cnt; if (CNT80.c82) S.cnt82 = CNT80.c82; CNT80 = null; }
+    render();
+    var n0 = (S.mermas || []).length, bt = document.querySelector('[data-act="registrarcnt"]');
+    if (!bt) { toast('Vuelve a tocar "Registrar conteo"'); return; }
+    bt.dataset.ok80 = '1'; try { bt.click(); } finally { if (bt.isConnected) delete bt.dataset.ok80; }
+    try {
+      if (c2) c2.pesar80.ok = { q: quien(), f: iso(TODAY), h: hhmm(), cnt: 1 };
+      var mm = S.mermas[S.mermas.length - 1];
+      if (b.dataset.m === 'ch' && c2 && S.mermas.length > n0 && mm) {
+        var v = num(mm.valor);
+        S.faltantes.push({ ch: +c2.pesar80.ch, m: v, fecha: iso(TODAY), desc: true, pend: true, txt: 'Faltó en la carga que trajo: ' + mm.txt });
+        mm.valor = 0; mm.ch80 = { ch: +c2.pesar80.ch, m: v }; mm.txt = (mm.txt || '') + ' · se le cargó a ' + chofN(c2.pesar80.ch);
+        S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'Conteo de bodega: faltante de ' + money(v) + ' cargado a ' + chofN(c2.pesar80.ch) + ' (carga que trajo)' });
+        setTimeout(function () { toast('Faltante de ' + money(v) + ' anotado a ' + chofN(c2.pesar80.ch)); }, 60);
+      }
+    } catch (er) { console.error('80 cnt', er); }
+    render(); return;
+  }
+}, true);

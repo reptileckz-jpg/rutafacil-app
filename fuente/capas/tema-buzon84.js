@@ -41,7 +41,7 @@ window.addEventListener('click', function (e) {
     try {
       var rec = gs.i != null ? S.gastos[gs.i] : (S.gastos.length > n0 ? S.gastos[S.gastos.length - 1] : null);
       if (!rec || rec === old) return;
-      var nuevo = rec.pago === 'Transferencia' ? r2(num(rec.m)) : 0;
+      var nuevo = (rec.pago === 'Transferencia' || rec.pago === 'Tarjeta') ? r2(num(rec.m)) : 0; /* 85 · tarjeta de débito también sale del banco (1424 #3) */
       if (Math.abs(nuevo - oldBm) > 0.005) bm84Push(-(nuevo - oldBm), oldBm ? 'Corrección de gasto por transferencia' : 'Gasto por transferencia', rec.t + (rec.n ? ' · ' + rec.n : '') + ' · ' + quien());
       if (nuevo) rec.bm84 = nuevo;
     } catch (er) {}

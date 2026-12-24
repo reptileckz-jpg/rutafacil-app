@@ -199,3 +199,46 @@ salirItems = function (dias) {
   } catch (e) {}
   return L;
 };
+
+/* 14) Pagar la semana (1448 #1 y #2):
+       - Si la caja no alcanza, lo dice y deja pagar por transferencia (sale del banco).
+       - Anular ese sueldo en Gastos regresa todo: el empleado vuelve a salir con su semana por pagar, sus adelantos y faltantes
+         vuelven a estar pendientes. El pago anulado queda guardado en "Anulados". */
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="pagarsz"]'); if (!b || S.role !== 'admin' || b.dataset.ok !== '1') return;
+  var c = chById118(b.dataset.id); if (!c) return; var k = null; try { k = szCalc(c); } catch (er) {} if (!k || k.vacio || !(num(k.pagar) > 0)) return;
+  var ban = false;
+  if (cajaEsp() < num(k.pagar) - 0.5) {
+    ban = confirm('En la caja solo hay ' + money(cajaEsp()) + ' y la semana de ' + c.n + ' es de ' + money(k.pagar) + '.\n\nAceptar = pagarle por transferencia (sale del banco, hay ' + money(bancoSaldo()) + ')\nCancelar = no pagar ahorita');
+    if (!ban) { e.preventDefault(); e.stopImmediatePropagation(); toast('No se pagó. Mete dinero a la caja o págale por transferencia.'); return; }
+  }
+  var snap = { ch: c.id, hasta: c.pagoHasta118 || null, dias: c.sz ? [c.sz.dias, c.sz.cv, c.sz.kv] : null,
+    ad: (S.adelantos || []).map(function (x) { return x.pend; }), bo: (S.bonos || []).map(function (x) { return x.pend; }), fa: (S.faltantes || []).map(function (x) { return x.pend; }) };
+  var nG = S.gastos.length, nP = S.pagosSueldo.length, nF = (S.faltantes || []).length;
+  setTimeout(function () {
+    try {
+      var g = S.gastos.slice(nG).filter(function (x) { return x && x.t === 'Sueldos'; })[0], p = S.pagosSueldo.slice(nP)[0]; if (!g || !p) return;
+      snap.p = p; snap.nF = nF; g.sz85 = snap;
+      if (ban) { g.pago = 'Transferencia'; g.caja = false; g.bm84 = r2(num(g.m)); bm84Push(-num(g.m), 'Sueldo por transferencia', g.n + ' · ' + quien()); }
+      render();
+    } catch (er) {}
+  }, 60);
+}, true);
+var _aH85 = anularHaz;
+anularHaz = function () {
+  var f = S.anF, it = f && f.tipo === 'g' ? S.gastos[f.i] : null;
+  if (it && S.role === 'admin' && typeof enc83 === 'function' && enc83()) { toast('El encargado no puede anular gastos. Avísale al dueño.'); S.modal = null; S.anF = null; render(); return false; } /* 1424 #1 */
+  var r = _aH85.apply(this, arguments);
+  try {
+    var z = it && it.sz85;
+    if (r && z && S.gastos.indexOf(it) < 0 && !z.anul) {
+      z.anul = iso(TODAY); var c = chById118(z.ch);
+      if (c) { if (z.hasta) c.pagoHasta118 = z.hasta; else delete c.pagoHasta118; if (z.dias && c.sz) { c.sz.dias = z.dias[0]; c.sz.cv = z.dias[1]; c.sz.kv = z.dias[2]; } }
+      z.ad.forEach(function (v, i) { if (S.adelantos[i]) S.adelantos[i].pend = v; }); z.bo.forEach(function (v, i) { if (S.bonos[i]) S.bonos[i].pend = v; }); z.fa.forEach(function (v, i) { if (S.faltantes[i]) S.faltantes[i].pend = v; });
+      (S.faltantes || []).slice(z.nF).forEach(function (x) { if (x && x.arrastre && +x.ch === +z.ch && x.pend) { x.pend = false; x.anul85 = 1; } });
+      var k = S.pagosSueldo.indexOf(z.p); if (k > -1) { var pp = S.pagosSueldo.splice(k, 1)[0]; var a = S.anulados[S.anulados.length - 1]; if (a && a.item === it) a.pago85 = pp; }
+      toast('Se anuló el pago: ' + (c ? c.n : '') + ' vuelve a tener su semana por pagar'); render();
+    }
+  } catch (e) {}
+  return r;
+};

@@ -119,3 +119,11 @@ render = function () {
   } catch (e) {}
   return r;
 };
+
+/* ---------- 7 · Si se saltó la inspección, no dice "Revisión lista · Todo está bien" (0812 dueño #7) ---------- */
+var _iR83 = inspRepHTML;
+inspRepHTML = function () {
+  var h = _iR83.apply(this, arguments), r = S.inspR;
+  try { if (h && r && r.skip) h = h.replace('class="card good" data-act="inspver"', 'class="card note" data-act="inspver"').replace('<span style="font-size:22px">✓</span>', '<span style="font-size:22px">⚠️</span>').replace('Revisión del vehículo lista', 'Inspección saltada').replace('>Todo está bien<', '>Nadie revisó el vehículo hoy<'); } catch (e) {}
+  return h;
+};

@@ -137,3 +137,25 @@ cuentasRevisar = function () {
   cierreRes = function () { var r = o.apply(this, arguments); if (!r) return r; var x = {}; Object.keys(r).forEach(function (k) { x[k] = r[k]; }); x.efectivo = r2(num(r.efectivo) + num(r.tarj) + num(r.trans)); return x; };
   try { return _cRv81.apply(this, arguments); } finally { cierreRes = o; }
 };
+
+/* ---------- 8 · "No llegó" la transferencia ya le cobra al chofer (0142 chofer2 a#2, auditoría 1 #4) ----------
+   Pasaba: el dueño tocaba "No llegó" y solo se le avisaba al chofer; no quedaba faltante ni cambiaba nada.
+   Ahora queda un faltante del chofer por ese monto (se descuenta de su pago, como los demás faltantes) y se le avisa. */
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="tr79no"]'); if (!b || S.role !== 'admin') return;
+  var x = (S.bancoMov || [])[+b.dataset.i]; if (!x || x.pend79 !== 1) return;
+  setTimeout(function () {
+    try {
+      if (x.pend79 !== 'no' || x.falt81) return;
+      var q = String(x.n || '').split(' · '), chn = q[q.length - 1], c = (S.choferes || []).filter(function (z) { return z && z.n === chn; })[0];
+      if (!c) return;
+      S.faltantes = S.faltantes || [];
+      S.faltantes.push({ ch: +c.id, m: r2(num(x.m)), fecha: iso(TODAY), desc: true, pend: true, txt: 'Transferencia que no llegó: ' + money(x.m) + ' (' + q[0] + ')' });
+      x.falt81 = 1;
+      S.rutaAv[c.id] = (S.rutaAv[c.id] || []).concat(['Se te anotó un faltante de ' + money(x.m) + ' por la transferencia que no llegó (' + q[0] + ').']);
+      S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'Faltante de ' + c.n + ' por ' + money(x.m) + ': transferencia que no llegó' });
+      toast('No llegó: se le anotó a ' + c.n + ' un faltante de ' + money(x.m));
+      render();
+    } catch (er) { console.error('81 trno', er); }
+  }, 0);
+}, true);

@@ -35,12 +35,12 @@
 - ✅ Recibir lo que regresa el chofer (0812, 0841)
 - ⚠️ Inventario y conteo: exacto; con sobrantes ofrece causas de faltante (1547)
 - ⚠️ Maduración: el clima y el método no cuentan (0912)
-- ✅ Merma (0912)
+- ✅ Merma (0912) y remate de fruta pasada (1552)
 - ⚠️ Cajas vacías y taras: compra bien; las del proveedor se olvidan (1223)
 ## Gastos fijos
 - ✅ "Lo que va a salir": exacto (1522)
 - ⚠️ Renta, luz, teléfono, plan del celular: sigue "undefined" (1522)
-- ✅ Cuándo tocan y de dónde se pagan: caja o banco (1424)
+- ⚠️ Cuándo tocan y de dónde se pagan: bien; si uno se arrepiente con "Dinero del dueño", inventa dinero en la caja (1552)
 ## Bienes
 - ⚠️ Alta: ya pregunta de dónde salió, pero "Deshacer" no regresa el dinero (1424); depreciación (0859)
 ## Vehículos

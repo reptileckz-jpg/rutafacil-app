@@ -82,8 +82,8 @@ window.addEventListener('click', function (e) {
   var banco = !caja && confirm('¿Lo pagaste del banco (transferencia o tarjeta de débito)?\n\nAceptar = sí, del banco.\nCancelar = ya lo tenía o lo pagó alguien más (no mueve dinero).');
   if (!caja && !banco) return;
   var g = { t: 'Compra de bien', m: m, n: bf.n, f: iso(TODAY), h: hhmm(), q: quien(), pago: caja ? 'Efectivo de caja' : 'Transferencia', caja: caja, bien84: 1 };
-  if (banco) { g.bm84 = m; bm84Push(-m, 'Compra de bien', bf.n + ' · ' + quien()); }
-  S.gastos.push(g);
+  /* 85 · después de la foto de "Deshacer": así Deshacer también regresa el dinero (1424 #2) */
+  setTimeout(function () { if (banco) { g.bm84 = m; bm84Push(-m, 'Compra de bien', bf.n + ' · ' + quien()); } S.gastos.push(g); try { render(); } catch (er) {} }, 0);
 }, true);
 /* la compra de un bien es inversión: sale de la caja pero en el Cuadre va con "fuera de la operación", igual que los abonos a capital */
 try { FUERA121 = /^sueldos?$|^retiro del due|abono a capital|^compra de bien$/i; } catch (e) {}

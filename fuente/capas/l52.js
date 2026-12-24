@@ -73,7 +73,7 @@ function gpsAnaliza(P){var buenos=P.filter(function(p){return p.lat!=null&&(p.ac
  var i0=0;while(i0<buenos.length){var c={lat:buenos[i0].lat,lng:buenos[i0].lng},j=i0+1;while(j<buenos.length&&gpsDist(c,buenos[j])<=90)j++;var t0=buenos[i0].t,t1=buenos[j-1].t;
   if(t1-t0>=3*60000){var cli=null,bm=121;(S.cli||[]).forEach(function(x){if(x.lat==null)return;var dd=gpsDist(c,{lat:x.lat,lng:x.lng});if(dd<bm){bm=dd;cli=x}});var bod=gpsDist(c,BOD)<=150;E.push({lat:c.lat,lng:c.lng,t0:t0,t1:t1,cli:cli,bod:bod})}i0=j}
  return {km:Math.round(km/100)/10,E:E,t0:buenos.length?buenos[0].t:null,t1:buenos.length?buenos[buenos.length-1].t:null,line:buenos.map(function(p){return {lat:p.lat,lng:p.lng}})}}
-function minTxt(ms){var m=Math.round(ms/60000);return m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min'}
+function minTxt(ms){var m=Math.round(ms/60000);if(m>=2880){var d=Math.round(m/1440);return d+' días'}return m<60?m+' min':Math.floor(m/60)+' h '+(m%60)+' min'}
 function gpsRutaHTML(c){if(!esCh(c)||esAdm(c))return '';var V=S.gpsVer=S.gpsVer||{},dia=V[c.id]||iso(TODAY),dias=[];for(var i=0;i<7;i++)dias.push(iso(new Date(TODAY.getTime()-i*864e5)));
  var h='<div class="card" data-k="gpsruta'+c.id+'" style="margin-top:10px"><b style="font-size:17px">Su recorrido</b><div class="lbl">Por el GPS de su celular: a qué hora llegó a cada cliente y cuánto tardó.</div>'
   +'<div class="chips" role="group" aria-label="Día" style="margin:8px 0;flex-wrap:wrap">'+dias.map(function(d,i){return '<button data-act="gpsdia" data-id="'+c.id+'" data-d="'+d+'" aria-pressed="'+(d===dia)+'">'+(i===0?'Hoy':(i===1?'Ayer':fCorta(d)))+'</button>'}).join('')

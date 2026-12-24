@@ -59,7 +59,7 @@ window.addEventListener('change', function (e) {
   fr.onload = function () {
     var o = null; try { o = JSON.parse(fr.result); } catch (er) {} t.value = '';
     if (!o || !o.datos || o.app !== 'Ruta Fácil') { toast('Ese archivo no es un respaldo de Ruta Fácil'); return; }
-    var fb = String(o.fecha || '').slice(0, 10), er = rest65EnRuta();
+    var fb = (function () { var x = String(o.fecha || ''), d = /T\d/.test(x) ? new Date(x) : null; return d && !isNaN(d) ? iso(d) : x.slice(0, 10); })() /* 85 · día de México, no el de la hora universal (1448 #5) */, er = rest65EnRuta();
     /* 70: si es de otro día y hoy ya hubo movimiento, avisar desde el principio (antes decía "su ruta se conserva" y luego no dejaba) */
     var L69 = typeof rest69Hoy === 'function' ? rest69Hoy() : [];
     if (fb && fb < iso(TODAY) && L69.length) {

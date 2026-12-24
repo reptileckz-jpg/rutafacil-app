@@ -254,3 +254,9 @@ render = function () {
   try { setTimeout(function () { try { (document.getAnimations ? document.getAnimations() : []).forEach(function (a) { var t = a.effect && a.effect.getComputedTiming && a.effect.getComputedTiming(); if (t && t.iterations === Infinity && !/spin|load|gira|rot/i.test(a.animationName || '')) a.effect.updateTiming({ iterations: 3 }); }); } catch (e) {} }, 50); } catch (e) {}
   return r;
 };
+
+/* 16) El letrero "cambios sin subir" ya no tapa botones (1424 #4): los toques pasan a través, y cuando hay una ventana o pasos
+       abiertos se sube arriba de la pantalla. */
+(function () { try { var st = document.createElement('style'); st.id = 'pend85';
+  st.textContent = '.pend80{pointer-events:none}body:has(#wzov) .pend80,body:has(.fsform) .pend80,body:has(#mov) .pend80,body:has(.modal) .pend80{bottom:auto;top:calc(8px + env(safe-area-inset-top,0px))}';
+  document.head.appendChild(st); } catch (e) {} })();

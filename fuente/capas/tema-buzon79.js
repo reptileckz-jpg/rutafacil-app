@@ -69,3 +69,58 @@ rcRegistra = function (x) {
   } catch (e) { console.error('79 neg', e); }
   return _rcR79b.apply(this, arguments);
 };
+
+/* ---------- 4 · Registrar carga nueva (1515 #2 y #3, 1542 #2) ----------
+   Pasaba: (a) se podía pagar en efectivo más de lo que hay en la caja sin aviso (quedaba en −$3,940); (b) lo pagado por transferencia salía de
+   la caja y no del banco; (c) no revisaba si la carga cabe en el vehículo.
+   Ahora: antes de guardar avisa si no alcanza la caja o el banco y si no cabe (se puede seguir si de verdad fue así); lo pagado por transferencia
+   sale del banco. */
+function cm79Revisa() {
+  var m = S.cm; if (!m) return null; var nc; try { nc = cmObj(); } catch (e) { return null; }
+  var efe = 0, tr = 0; (nc.pagos || []).forEach(function (p) { if (p.forma === 'Transferencia') tr += num(p.m); else efe += num(p.m); });
+  try { efe += trTot(nc); } catch (e) {}
+  var av = [];
+  try { var cj = r2(cajaEsp()); if (efe > cj + 0.5) av.push('En la caja solo hay ' + money(Math.max(0, cj)) + ' y vas a pagar ' + money(efe) + ' en efectivo (fruta y gastos). La caja quedaría en ' + money(cj - efe) + '.'); } catch (e) {}
+  try { var bs = r2(bancoSaldo()); if (tr > bs + 0.5) av.push('En el banco solo hay ' + money(Math.max(0, bs)) + ' y vas a pagar ' + money(tr) + ' por transferencia.'); } catch (e) {}
+  try {
+    var chf = cmChof(), vh = chf ? vehById(+m.veh) : null, cp = vh ? capDe(vh) : null;
+    if (cp && cp.c > 0 && cp.k > 0) { var fr = num(nc.cajas) / cp.c + num(nc.kgM) / cp.k; if (fr > 1.05) av.push('No cabe en ' + vh.n + ': lleva ' + cp.c + ' cajas o ' + cp.k.toLocaleString('es-MX') + ' kg y esta carga ocupa ~' + Math.round(fr * 100) + '%.'); }
+  } catch (e) {}
+  return av;
+}
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="cmguardar"]'); if (!b || !S.cm || S.role !== 'admin') return;
+  if (S.cm.ok79) return;
+  var av = cm79Revisa(); if (!av || !av.length) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  abrirModal('Antes de guardar', av.map(function (x) { return '• ' + esc(x); }).join('<br>') + '<div class="lbl" style="margin-top:8px">Si de verdad fue así, guárdala; si no, regresa y corrige.</div>', [['Sí, guardar así', 'cm79si', '']]);
+}, true);
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="cm79si"]'); if (!b) return;
+  e.preventDefault(); e.stopImmediatePropagation(); S.modal = null; if (!S.cm) { render(); return; }
+  S.cm.ok79 = 1; var t = document.createElement('button'); t.dataset.act = 'cmguardar'; t.style.display = 'none'; document.body.appendChild(t);
+  try { t.click(); } finally { t.remove(); if (S.cm) S.cm.ok79 = 0; }
+}, true);
+var _cmG79 = cmGuardar;
+cmGuardar = function () {
+  var n0 = (S.cargas || []).length, r = _cmG79.apply(this, arguments);
+  try {
+    (S.cargas || []).slice(n0).forEach(function (c) {
+      (c.pagos || []).forEach(function (p) {
+        if (!p || p.forma !== 'Transferencia' || !(num(p.m) > 0) || p.ban79 || p.ban34) return; p.ban79 = 1; p.ban34 = 1;
+        c.pagBase = r2(num(c.pagBase) + num(p.m));
+        S.bancoMov = S.bancoMov || []; S.bancoMov.push({ f: iso(TODAY), h: hhmm(), m: -r2(num(p.m)), t: 'Pago a proveedor (transferencia)', n: (p.prov || c.prov || '') + ' · ' + quien() });
+      });
+    });
+  } catch (e) { console.error('79 cm', e); }
+  return r;
+};
+/* lo que le cabe al vehículo: si no tiene la capacidad de viaje, se usa la que se dio de alta ("¿Cuánto le cabe?") */
+var _cap79 = capDe;
+capDe = function (vh, ruta) {
+  try {
+    if (vh && !ruta && !num(vh.capV) && num(vh.capC)) { var o = _cap79.apply(this, arguments); return { c: num(vh.capC), k: num(vh.capVK) || num(vh.capK) || (o && o.k) }; }
+    if (vh && !ruta && !num(vh.capVK) && num(vh.capK)) { var o2 = _cap79.apply(this, arguments); return { c: o2.c, k: num(vh.capK) }; }
+  } catch (e) {}
+  return _cap79.apply(this, arguments);
+};

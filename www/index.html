@@ -14527,7 +14527,7 @@ function toma83(){try{if(S.chofHoy!=null){var f=hoy81(),Q=(S.rq81||{})[f],id=+S.
 /* l90 · 86/88 · el administrador en su propia ruta también recibe los cambios; si le quitan un cliente: "Ya no vayas con X" */
 toma81=function(){
  var ar=!!S.arOn&&S.role==='rep';if(S.arOn&&!ar)return toma83.apply(this,arguments);
- var antes=vivos90(),i0=curStop(),sig0=i0>=0&&S.stops[i0]?+S.stops[i0].c:null,ent=S.role==='rep'&&S.tab.rep==='entrega',hoy=hoy81(),Q=(S.rq81||{})[hoy]||{},quit={};
+ var antes=vivos90(),ent=S.role==='rep'&&S.tab.rep==='entrega',i0=ent&&S.stops[S.cur]&&!S.stops[S.cur].done?S.cur:curStop()/* 82: el que está capturando, no el siguiente */,sig0=i0>=0&&S.stops[i0]?+S.stops[i0].c:null,hoy=hoy81(),Q=(S.rq81||{})[hoy]||{},quit={};
  Object.keys(Q).forEach(function(k){var x=Q[k];if(x&&+x.ch===+S.chofHoy&&!x.hecho&&x.op!=='add')quit[+x.c]=1});
  /* si está entregándole justo a ese cliente, sale de la entrega para que se pueda quitar */
  var salio=false;if(ent&&sig0!=null&&quit[sig0]){S.tab.rep='ruta';salio=true}

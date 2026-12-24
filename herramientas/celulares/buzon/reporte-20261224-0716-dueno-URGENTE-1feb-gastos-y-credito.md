@@ -4,7 +4,8 @@
 1. **GRAVE · Se borraron 3 gastos de enero ya recibidos.** A las 07:06 el Cuadre de enero decía −$15,559.60; unos 20 minutos después, −$14,239.60. La pérdida se ve $1,320 menor de lo real.
    - Faltan en `S.gastos`: $120 (chofer A, 25 ene), $300 de gasolina (chofer B, 27 ene) y $900 (chofer A, 30 ene).
    - Los cierres siguen en `rutasHist` con sus datos, y la caja no se movió.
-   - **Sospecha, sin comprobar:** pasó mientras los choferes abrían sus apps en el día nuevo; su lista vieja pisaría la buena. *(capturas 640 y 659)*
+   - **Causa, leída en el código:** `base-v38.html:3526`. Al **reabrir un cierre** hace `S.gastos=S.gastos.filter(g=>!g.tmp)`, que borra los gastos con `tmp` de **todos** los días y choferes. Al recibir el cierre nunca se quita esa marca. El chofer A reabrió el suyo a las 07:18, dentro de esos 20 minutos.
+   - **Arreglo propuesto:** borrar solo los de ese chofer y ese cierre, y quitar `tmp` al recibir. Falta repetirlo a propósito; lo hago el 2 de febrero. *(capturas 640 y 659)*
 2. **GRAVE · Al vender un vehículo con crédito, la deuda desaparece.** Simulador → Vender → $400,000 → "Ya se vendió". Entran $400,000 a la caja y el vehículo queda de baja, pero se debían **$438,031.67** al banco.
    - El simulador nunca dice que se debe ni cuánto quedaría (aquí faltan $38,031.67).
    - Después nadie lo recuerda: `credAvisos` (`base-v38.html:1850`) se salta los de baja.

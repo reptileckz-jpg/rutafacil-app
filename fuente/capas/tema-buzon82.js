@@ -474,3 +474,27 @@ render = function () {
    Pasaba: todo lo que empezaba con "Vehículo:" se trataba como mantenimiento ("se paga del fondo del desgaste") y no se restaba:
    una multa de $500 pagada por el negocio no movía el Cuadre. El desgaste por km solo cubre servicios y reparaciones normales. */
 MANT121 = /^(?!.*(multa|choque|tr[aá]mite|tenencia|seguro|verificaci))(?:.*(ponchadura|reparaci|aceite|llanta|taller|mantenimiento)|veh[ií]culo:)/i;
+
+/* ---------- 21 · "Pago por día" de un chofer cuenta los días que sí salió a ruta (0728 dueño #3) ----------
+   Pasaba: contaba el calendario menos las faltas; un chofer sin una sola ruta salía con "Días trabajados 10" y $3,000.
+   Ahora, para choferes con pago por día, cuentan los días con ruta (cierres guardados del periodo y hoy si salió).
+   Ayudantes y bodega siguen como antes (no tienen ruta que contar). */
+function diasRuta82(c, ini, hasta) {
+  var hoy = iso(TODAY), D = {};
+  (S.rutasHist || []).forEach(function (x) { if (x && +x.ch === +c.id && x.f >= ini && x.f <= hasta && (x.log || []).length + num(x.salioR) + num(x.salioM) > 0) D[x.f] = 1; });
+  if (hoy >= ini && hoy <= hasta) { var en = false; try { en = typeof rutaViva120 === 'function' && rutaViva120(c.id); } catch (e) {} if (en || (String(S.chofHoy) === String(c.id) && S.salida && S.salida.ok)) D[hoy] = 1; }
+  return Object.keys(D).length;
+}
+var _szC82 = szCalc;
+szCalc = function (c) {
+  var k = _szC82.apply(this, arguments);
+  try {
+    var z = c.sz || {};
+    if (k && !k.vacio && z.tipo === 'dia' && c.puesto === 'chofer') {
+      var d = diasRuta82(c, k.ini, k.hasta), nb = r2(k.rate * d);
+      k.br = r2(k.br - (k.base - k.desc) + nb); k.base = nb; k.desc = 0; k.dias = d; k.prog = d; k.fal = []; k.ruta82 = 1;
+      k.pagar = Math.max(0, r2(k.br - k.ad - k.fa - num(k.pr39))); k.resto = Math.max(0, r2(k.ad + k.fa - k.br));
+    }
+  } catch (e) {}
+  return k;
+};

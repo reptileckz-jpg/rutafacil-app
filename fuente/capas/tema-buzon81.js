@@ -48,3 +48,40 @@ window.addEventListener('click', function (e) {
   if (S.sim) { e.preventDefault(); e.stopImmediatePropagation(); S.sim = null; render(); }
 }, true);
 try { if (S && S.sim) S.sim = null; } catch (e) {}
+
+/* ---------- 4 · "Corregir" + cerrar la app a la fuerza ya no borra la venta (0141 chofer a#1, auditoría 1 #2) ----------
+   Pasaba: al corregir, la venta sale del registro mientras se corrige. Si se cerraba la app a la fuerza, al abrir decía
+   "se dejó como estaba" pero la venta ya no estaba: lo que llegaba de la nube (subido a media corrección) la volvía a quitar.
+   Ahora, al empezar a corregir, se guarda una copia de la venta en el celular (fuera de los datos que se sincronizan). Mientras la
+   corrección no se guarde, si la venta no está en el registro y ya no se está corrigiendo, se regresa como estaba. */
+function cor81K() { return 'pn_cor81_' + (S.chofHoy == null ? 'x' : S.chofHoy); }
+function cor81Lee() { try { return JSON.parse(localStorage.getItem(cor81K()) || 'null'); } catch (e) { return null; } }
+function cor81Pon(v) { try { if (v) localStorage.setItem(cor81K(), JSON.stringify(v)); else localStorage.removeItem(cor81K()); } catch (e) {} }
+function cor81N(c) { return (S.log || []).filter(function (l) { return l && +l.c === +c; }).length; }
+var _eCo81 = entCorregir;
+entCorregir = function (si) {
+  var st = S.stops && S.stops[si], c = st && +st.c, n = c != null ? cor81N(c) : 0;
+  var r = _eCo81.apply(this, arguments);
+  try { if (S.corrigiendo && c != null && +S.corrigiendo.c === c) cor81Pon({ k: JSON.parse(JSON.stringify(S.corrigiendo)), n: n, f: iso(TODAY), t: Date.now() }); } catch (e) {}
+  return r;
+};
+function cor81Revisa() {
+  var B = cor81Lee(); if (!B || !B.k) return;
+  try {
+    if (S.role !== 'rep' || S.corrigiendo) return;
+    if (B.f !== iso(TODAY) || (S.cierre && S.cierre.sent)) { cor81Pon(null); return; }
+    var k = B.k;
+    if (cor81N(k.c) >= B.n) { cor81Pon(null); return; }   /* ya se guardó la corrección o ya se regresó */
+    var si = -1; (S.stops || []).forEach(function (s, j) { if (si < 0 && +s.c === +k.c && !s.done) si = j; });
+    if (si < 0) { S.stops = S.stops || []; S.stops.push({ c: +k.c }); si = S.stops.length - 1; }
+    k.si = si; k.li = Math.min(+k.li, S.log.length); S.corrigiendo = k;
+    entCorrDeshacer();
+    cor81Pon(null);
+    S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'Se regresó la venta a ' + ((cl(k.c) || {}).n || 'un cliente') + ' que se estaba corrigiendo (' + money(num(k.l && k.l.total)) + ')' });
+    S.toast = 'La venta que estabas corrigiendo se regresó como estaba';
+  } catch (e) { console.error('81 cor', e); }
+}
+var _rdC81 = render;
+render = function () { try { cor81Revisa(); } catch (e) {} return _rdC81.apply(this, arguments); };
+var _nbA81 = nbAplica;
+nbAplica = function () { var r = _nbA81.apply(this, arguments); try { cor81Revisa(); } catch (e) {} return r; };

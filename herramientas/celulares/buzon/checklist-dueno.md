@@ -7,19 +7,19 @@
 - ⚠️ Ganancias: día (0859)
 - ⚠️ Ganancias: semana, no existe en Estadísticas; en Cuadre sí (0859)
 - ⚠️ Ganancias: mes (0859)
-- ⚠️ Ganancias: año (0859)
+- ⚠️ Ganancias: año, no coincide con el Cuadre (0859, 1322)
 ## Estadísticas
 - ⚠️ Ranking de clientes: "mejor pagan" sin historial (0859)
 - ✅ Ranking de choferes
 - ⚠️ Gastos y compras (0859)
 - ⚠️ Merma: textos en clave (0859)
-- ⚠️ Meta del mes (0859)
+- ⚠️ Meta del mes: usa otra cuenta que el Cuadre (0859, 1322)
 - ⚠️ Pronóstico de compra (0812)
 ## Clientes
 - ⚠️ Alta: permite duplicados (0859); la edición acepta teléfono y horario malos (1306)
 - ⚠️ Historial de compras: no aparece en la ficha (0859)
-- ⚠️ Deudas y cobranza: claras y exactas; el abono no pregunta la forma de pago (1306); morosos, ⬜
-- ⚠️ Límite de crédito: frena, falta pedir autorización (0841)
+- ⚠️ Deudas y cobranza: claras y exactas; el abono no pregunta la forma de pago (1306); Morosos siempre dice 0 (1322)
+- ⚠️ Límite de crédito: frena, falta pedir autorización (0841) y se pierde el límite que puso el dueño (1322)
 - ⚠️ Promesas de pago: se guardan bien, pero el aviso queda al final (1306)
 - ✅ Estado de cuenta del cliente: texto correcto (1306)
 ## Proveedores
@@ -38,6 +38,7 @@
 - ✅ Merma (0912)
 - ⚠️ Cajas vacías y taras: compra bien; las del proveedor se olvidan (1223)
 ## Gastos fijos
+- ⚠️ "Lo que va a salir": cuenta un día de sueldo y a un empleado de baja (1322)
 - ⚠️ Renta, luz, teléfono, plan del celular (0859)
 - ⚠️ Cuándo tocan: bien; solo se pagan de la caja (0859)
 ## Bienes
@@ -55,19 +56,19 @@
 ## Personal
 - ✅ Sueldo por semana, extra, adelanto y descuentos (0841)
 - ⚠️ Pago por día (0824)
-- ✅ Base más comisión: la base y las faltas (0912); la comisión con ventas, ⬜
+- ✅ Base más comisión: la base y las faltas (0912); la comisión con ventas, ⬜ (necesita un chofer)
 - ✅ Alta y baja (1230)
 - ✅ Faltas y vacaciones (0912)
-- ⚠️ Aguinaldo por partes: exacto, pero no sale en el Cuadre (0912); completo, ⬜
+- ⚠️ Aguinaldo por partes: exacto, pero no sale en el Cuadre (0912); completo, exacto (1322)
 - ⚠️ Finiquito con deudas: el dinero ya sale exacto, falta enseñar el descuento (1230)
 - ⚠️ Recibos: salen con otro nombre de negocio (0912)
 ## Mi sueldo del dueño
-- ✅ Entrevista con números reales (0912); el apartado, ⬜
+- ✅ Entrevista con números reales (0912); el apartado para aguinaldo y vacaciones es una guía clara (1322)
 ## Caja y banco
 - ✅ Transferencia que sí llegó (0812)
 - ⚠️ Pasar al banco y retiro en efectivo bien; por transferencia no baja el banco (0912); aportes sin botón a la vista (1245)
 - ⚠️ Cierre de caja: no ajusta el faltante (0912)
-- ⚠️ Cerrar el mes: protege bien, pero la ventana enseña otra cuenta (1245)
+- ⚠️ Cerrar el mes: protege bien, pero la ventana enseña otra cuenta (1245, 1322)
 ## Encargado y vacaciones
 - ⚠️ Permiso de recibir cierres: también cambia el precio (0824)
 - ⚠️ Los otros permisos: gastos, retiro, mostrador y viajes no se respetan (1245)

@@ -26,3 +26,28 @@ arSalir = function () {
   AR79.id = null;
   return r;
 };
+
+/* ---------- 2 · La recepción de un cierre ya no se queda pegada al siguiente (1542, 1554, 1559) ----------
+   Pasaba: lo que el dueño contó al recibir un cierre (cajas, kilos, vacías) se quedaba guardado y, en el siguiente cierre (segunda vuelta o el
+   día siguiente), la app creía que ya estaba contado: no se anotaba el faltante, ni lo que regresó.
+   Ahora cada cierre enviado lleva su número y la recepción el del cierre que contó; si no coinciden (o el cierre ya no está enviado), esa
+   recepción ya no cuenta para el cierre nuevo. */
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="enviar"]'); if (!b) return;
+  try { var c = S.cierre; if (c && !c.sent && !c.id79) c.id79 = Date.now().toString(36) + '-' + (S.chofHoy == null ? 'x' : S.chofHoy); } catch (er) {}
+}, true);
+function rec79Revisa() {
+  try {
+    var R = S.recep, c = S.cierre; if (!R || !c || S.rcv) return false;
+    var vieja = !c.sent || (R.k79 && c.id79 && R.k79 !== c.id79);
+    if (vieja) { S.recep = null; S._recC = null; return true; }
+    if (!R.k79 && c.id79 && S.cierreReg) R.k79 = c.id79;
+  } catch (e) {}
+  return false;
+}
+var _rdR79 = render;
+render = function () { rec79Revisa(); return _rdR79.apply(this, arguments); };
+var _rcR79 = rcRegistra;
+rcRegistra = function () { rec79Revisa(); var r = _rcR79.apply(this, arguments); try { if (S.recep && S.cierre && S.cierre.id79) S.recep.k79 = S.cierre.id79; } catch (e) {} return r; };
+var _arL79 = arLoad;
+arLoad = function (o) { var r = _arL79.apply(this, arguments); try { if (o && !('recep' in o)) S.recep = null; } catch (e) {} return r; };

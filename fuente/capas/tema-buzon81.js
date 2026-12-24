@@ -159,3 +159,24 @@ window.addEventListener('click', function (e) {
     } catch (er) { console.error('81 trno', er); }
   }, 0);
 }, true);
+
+/* ---------- 9 · Cierre con efectivo negativo: ya no dice "Debes entregar −$650 · Entrego 650 · ✓ Cuadra" (0141 b#3, 0142 a#3, auditoría 1 #7) ----------
+   Cuando el chofer gastó más de lo que cobró en efectivo, no entrega nada: el administrador le regresa la diferencia.
+   Ahora el paso dice eso, sin casilla para escribir, y lo que "entrega" es exactamente esa cantidad negativa (así el administrador
+   la recibe como "le regresas $X", no como "Sobran $X"). */
+var _efE81 = efEntrega;
+efEntrega = function (c) {
+  try { var r = cierreRes(); if (r && num(r.efectivo) < -0.005 && !(c || S.cierre || {}).billOn) return num(r.efectivo); } catch (e) {}
+  return _efE81.apply(this, arguments);
+};
+var _efP81 = efPasoHTML;
+efPasoHTML = function () {
+  try {
+    var r = cierreRes(), deb = num(r && r.efectivo);
+    if (deb < -0.005) {
+      if (S.cierre) S.cierre.entrega = '';
+      return '<div class="card" data-key="efpaso"><b style="font-size:18px">No entregas dinero hoy</b><div style="font-size:16px;margin-top:6px">Gastaste <b>' + money(-deb) + '</b> más de lo que cobraste en efectivo.</div><div class="lbl" style="margin-top:4px">El administrador revisa tus tickets y te regresa ' + money(-deb) + ' de la caja.</div></div>';
+    }
+  } catch (e) {}
+  return _efP81.apply(this, arguments);
+};

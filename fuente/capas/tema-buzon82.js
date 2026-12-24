@@ -444,3 +444,13 @@ window.addEventListener('click', function (e) {
   var q = String(x.n || '').split(' · '), chn = q[q.length - 1];
   if (!confirm('¿Seguro que NO llegó el pago de ' + money(num(x.m)) + '? Se le anota como faltante a ' + chn + ' y se descuenta de su pago.')) { e.preventDefault(); e.stopImmediatePropagation(); }
 }, true);
+
+/* ---------- 18 · El cierre que recibe el dueño enseña solo los gastos de ESE chofer (0716 dueño #8) ----------
+   Pasaba: el cuadro "Gastos" (y la "Ganancia del día") sumaba todos los gastos del negocio: $21,242.71 en los dos cierres.
+   Ahora suma lo que pagó ese chofer en su ruta (gastos de ruta y combustible). */
+var _cA82 = cierreAdm;
+cierreAdm = function () {
+  var G = S.gastos;
+  try { S.gastos = [{ t: 'Gasto de ruta', m: gchTot(), n: '' }]; return _cA82.apply(this, arguments); }
+  finally { S.gastos = G; }
+};

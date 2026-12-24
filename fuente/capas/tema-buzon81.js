@@ -104,3 +104,26 @@ chofViajePend = function (ch) {
   } catch (e) {}
   return r;
 };
+
+/* ---------- 6 · Pagar un gasto fijo sin caja ya no anota la deuda con el dueño dos o tres veces (auditoría 2 a#1) ----------
+   Pasaba: "Ya lo pagué" (luz $850) con la caja en negativo → "Dinero del dueño" → la confirmación volvía a preguntar de dónde
+   sale el dinero, y cada vez anotaba otra deuda: $1,700 por un recibo de $850 (la renta: $4,500 por $1,500). La caja subía de más.
+   Ahora, ya escogido de dónde sale, ese mismo pago no se vuelve a preguntar (2 minutos). */
+var FALT81 = null;
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="faltdueno"],[data-act="faltprest2"]'); if (!b || !S.pendFalta) return;
+  try { var d = S.pendFalta.ds || {}; FALT81 = { act: d.act, i: d.i, t: Date.now() }; } catch (er) {}
+}, true);
+var _fc81 = faltaCheck;
+faltaCheck = function (m, ds) {
+  try {
+    if (FALT81 && ds && ds.act === FALT81.act && String(ds.i) === String(FALT81.i) && Date.now() - FALT81.t < 120000) return false;
+  } catch (e) {}
+  return _fc81.apply(this, arguments);
+};
+/* cuando el gasto fijo ya se pagó, se olvida la aprobación */
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="fijopag"]'); if (!b || !FALT81 || FALT81.act !== 'fijopag') return;
+  var i = b.dataset.i, n0 = (S.gastos || []).length;
+  setTimeout(function () { try { if ((S.gastos || []).length > n0 && FALT81 && String(FALT81.i) === String(i)) FALT81 = null; } catch (er) {} }, 0);
+}, true);

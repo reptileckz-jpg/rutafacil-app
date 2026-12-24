@@ -10,6 +10,7 @@
 - El paso 7 dice "Cajas 0 · Kilos 0" y el paso 6 vuelve a pedir la carga. Si pongo otra vez 1 y 10, "Iniciar reparto" dice "Solo hay 0 cajas maduras en bodega" y no puedo salir.
 - Pongo 0 cajas y 5 kg y sí salgo. Ahora reparto dice 0 y 5, y bodega 0 y 10. La primera carga (1 caja y 10 kg) ya no está en ningún lado y la traigo yo.
 - Esperaba: que "Antes de salir" ya trajera la carga guardada.
+- El dueño ve bodega 0 y 10, reparto 0 y 5, y no le avisó que empecé otra vuelta (D).
 - Capturas 565, 568, 570, 571, 572.
 
 **2. Gasto "Otro" sin explicación**
@@ -22,10 +23,10 @@
 - "Tu ganancia hoy" dice $0.00. En los datos sigue la falta del 25 (`faltas118`). Al otro chofer sí le salen $250.
 - Al salir a ruta se debe quitar la falta, o preguntarle al dueño. Captura 553.
 
-**2. GRAVE · Avisos del bloque 79 que no llegan (D)**
-- 0.3 km por litro al cerrar: sin aviso al dueño.
-- Cierre con más gastos que lo cobrado: sin aviso. A Chofer Dos le pasó igual.
-- Se probaron con la 1.0.105.
+**2. Avisos del bloque 79 (D)**
+- 0.3 km por litro al cerrar: el dueño no ha visto ningún aviso.
+- Cierre con más gastos que lo cobrado: a las 01:43 el dueño dijo que no le había salido; a las 01:50 ya lo tenía ("cierra con más gastos ($1,102.50) que lo que cobró en efectivo ($510)…"). O sea, sí llega, pero no se sabe si tarda o si no se ve a la primera.
+- Corrección: una versión anterior de este reporte decía que ese aviso no llegaba.
 
 **3. El chofer nunca se entera de su faltante**
 - Me cargaron $780. Mi pantalla solo dice "Recibido por el admin ✓". No hay dónde ver mis faltantes.

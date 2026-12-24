@@ -143,3 +143,38 @@ window.addEventListener('click', function (e) {
   S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'Abonó ' + money(mp) + ' a ' + p2.con + (banco ? ' (del banco)' : ' (de la caja)') });
   toast('Abono registrado'); render();
 }, true);
+
+/* 10) Los gastos fijos que ya traían "(undefined)" en el nombre se limpian (1245 #14). */
+try { (S.fijos || []).forEach(function (f) { if (f && typeof f.n === 'string') f.n = f.n.replace(/ \(undefined\)/g, ''); }); } catch (e) {}
+var _rdU85 = render;
+render = function () { try { if (!S.fu85) { S.fu85 = 1; (S.fijos || []).forEach(function (f) { if (f && typeof f.n === 'string') f.n = f.n.replace(/ \((undefined|null)\)/g, ''); }); } } catch (e) {} return _rdU85.apply(this, arguments); };
+
+/* 11) Ajustes (1245 #9): un número negativo, o un porcentaje de más de 100, no se guarda; se regresa al valor de antes y lo explica.
+       Lo que sí se guarda queda en el historial y avisa "Guardado". */
+var AJ85 = { v: {} };
+function aj85Get(p) { try { return p.split('.').reduce(function (o, k) { return o == null ? o : o[k]; }, S); } catch (e) { return undefined; } }
+function aj85Set(p, v) { try { var k = p.split('.'), o = S; for (var i = 0; i < k.length - 1; i++) o = o[k[i]]; o[k[k.length - 1]] = v; } catch (e) {} }
+document.addEventListener('focusin', function (e) { var t = e.target, p = t && t.dataset && t.dataset.bind; if (p && /^cfg\./.test(p)) AJ85.v[p] = aj85Get(p); }, true);
+document.addEventListener('change', function (e) {
+  var t = e.target, p = t && t.dataset && t.dataset.bind; if (!p || !/^cfg\./.test(p) || S.role !== 'admin') return;
+  var old = AJ85.v[p], f = t.closest && t.closest('.field'), lab = f ? (f.textContent || '') : '', mal = '';
+  if (t.type === 'number' && String(t.value).trim() !== '') { var n = Number(t.value); if (!isFinite(n) || n < 0) mal = 'No puede ser negativo.'; else if (/%/.test(lab) && n > 100) mal = 'Un porcentaje no puede pasar de 100.'; }
+  if (mal) { aj85Set(p, old); t.value = old == null ? '' : old; toast('No se guardó: ' + mal); return; }
+  if (String(old == null ? '' : old) !== String(aj85Get(p) == null ? '' : aj85Get(p))) {
+    var nom = (lab.split('\n')[0] || p).replace(/\s+/g, ' ').trim().slice(0, 60);
+    S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'Ajustes · ' + nom + ': de ' + (old == null || old === '' ? '(vacío)' : old) + ' a ' + (aj85Get(p) === '' ? '(vacío)' : aj85Get(p)) });
+    AJ85.v[p] = aj85Get(p); toast('Guardado');
+  }
+}, true);
+
+/* 12) Encargado (1245 #4): no ve Cuadre ni Estadísticas (ganancias y neto); Personal solo si tiene permiso de pagos. */
+var _rdE85 = render;
+render = function () {
+  try {
+    if (S.role === 'admin' && typeof enc83 === 'function' && enc83() && S.tab) {
+      var t = S.tab.admin;
+      if (t === 'cuadre121' || t === 'estadisticas' || (t === 'personal' && !encP83('pagos'))) { S.tab.admin = 'inicio'; setTimeout(function () { toast('Eso solo lo ve el dueño'); }, 0); }
+    }
+  } catch (e) {}
+  return _rdE85.apply(this, arguments);
+};

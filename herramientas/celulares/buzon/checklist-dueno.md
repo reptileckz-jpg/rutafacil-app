@@ -192,3 +192,7 @@
 - ⚠️ Dueño y chofer salen al mismo tiempo: los números cuadran, pero la ruta dañada del dueño le cambió el vehículo al chofer (0856)
 - ✅ Chofer intenta vender más barato sin permiso: bloqueado (0913)
 - ✅ Chofer corrige una venta: pide motivo y avisa al dueño (0913)
+- ✅ Gasolina inventada: al anularla se le cobra al chofer, aunque el camino está escondido (0928)
+- ✅ Chofer cancela una venta ya cobrada: motivo y aviso urgente (0928)
+- ⚠️ Chofer registra menos de lo que vendió: solo lo delata el conteo del dueño (0928)
+- ⬜ Entrega cancelada después de cobrar, contestando "se le cobra": ver que no se cobre dos veces

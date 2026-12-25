@@ -2415,3 +2415,35 @@ function credVivo86(t) {
 }
 var _av86cr = avisos;
 avisos = function () { var a = _av86cr.apply(this, arguments); try { a = a.filter(credVivo86); } catch (e) {} return a; };
+
+/* 110) (0912 #7, 0357) Cierre de caja con faltante: se registraba, pero la caja seguía en lo esperado y no preguntaba por qué; el
+        mismo faltante salía en el siguiente cierre. Ahora pregunta qué pasó y, si el dueño quiere, ajusta la caja a lo contado con
+        un movimiento "Ajuste de caja" (con quién, cuándo y por qué). No se borra nada. */
+try { if (NB_SH.indexOf('cajaAj86') < 0) NB_SH.push('cajaAj86'); } catch (e) {}
+var _cE86aj = cajaEsp;
+cajaEsp = function () { return _cE86aj.apply(this, arguments) + sum(S.cajaAj86 || [], function (x) { return num(x.m); }); };
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="cajacierre"],[data-act="confok"]'); if (!b || S.role !== 'admin') return;
+  if (b.dataset.act === 'confok' && !(S.confirm && S.confirm.ds && S.confirm.ds.act === 'cajacierre')) return;
+  var n0 = (S.cajaCierres || []).length;
+  setTimeout(function () {
+    try {
+      var x = (S.cajaCierres || [])[(S.cajaCierres || []).length - 1]; if ((S.cajaCierres || []).length <= n0 || !x || Math.abs(num(x.dif)) < 0.5) return;
+      S.cajaAjPend86 = { i: S.cajaCierres.length - 1, dif: r2(num(x.dif)) };
+      var fal = x.dif < 0, m = money(Math.abs(x.dif));
+      abrirModal(fal ? 'Faltan ' + m + ' en la caja' : 'Sobran ' + m + ' en la caja',
+        '<div style="font-size:16px">¿Qué pasó?</div><div class="lbl" style="margin-top:4px">Si se te olvidó anotar un gasto o un cobro, anótalo y vuelve a contar. Si no sabes, puedes dejar la caja como la contaste: queda anotado.</div>',
+        [[fal ? 'Dejar la caja en lo que conté (se anota el faltante)' : 'Dejar la caja en lo que conté', 'cajaaj86'], ['Se me olvidó anotar algo', 'modalok']]);
+      render();
+    } catch (er) {}
+  }, 0);
+}, true);
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="cajaaj86"]'); if (!b) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  var P = S.cajaAjPend86; S.modal = null; S.cajaAjPend86 = null; if (!P) { render(); return; }
+  var mot = ''; try { mot = window.__pnTest ? 'prueba' : (prompt('¿Por qué crees que ' + (P.dif < 0 ? 'faltó' : 'sobró') + '? (opcional)') || ''); } catch (er) {}
+  S.cajaAj86 = S.cajaAj86 || []; S.cajaAj86.push({ f: iso(TODAY), h: hhmm(), m: P.dif, q: quien(), mot: mot });
+  S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'Ajuste de caja: ' + (P.dif < 0 ? 'faltaron ' : 'sobraron ') + money(Math.abs(P.dif)) + (mot ? ' (' + mot + ')' : '') });
+  toast('La caja quedó en lo que contaste'); render();
+}, true);

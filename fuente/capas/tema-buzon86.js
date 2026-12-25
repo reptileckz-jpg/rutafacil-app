@@ -2863,3 +2863,33 @@ credBloq = function (c) {
          del chofer quedaba encima. Ahora los campos se acomodan al ancho y la hoja va encima de la barra. */
 (function () { try { var st = document.createElement('style'); st.textContent = '.gxsheet{z-index:78}.gxsheet input,.gxsheet select,.gxsheet textarea{min-width:0;max-width:100%;box-sizing:border-box}'
   + '.gxsheet .row{flex-wrap:wrap}.gxsheet .row>input,.gxsheet .row>.field{flex:1 1 140px}.gxsheet button{max-width:100%;white-space:normal}'; document.head.appendChild(st); } catch (e) {} })();
+
+/* 135) (1223 #6) Un vehículo sin datos de rendimiento (la Tornado, uno nuevo) usaba el consumo del camión (3.5 km/L): 110 L para
+         386 km, y así el costo por caja del viaje salía inflado. Ahora, sin datos, se estima por el tipo: moto 30 km/L, camioneta
+         chica (tanque de hasta 90 L) 9 km/L, camión 3.5 km/L; y dice que es estimado. */
+var _rI86 = rendInfo;
+rendInfo = function (v) {
+  var r = _rI86.apply(this, arguments);
+  try {
+    if (r && !(num(r.rend) > 0) && v) {
+      var cap = num(v.capL), n = String(v.n || '');
+      r.rend = /moto|italika|scooter/i.test(n) ? 30 : ((cap && cap <= 90) || /tornado|np300|saveiro|strada|hilux|ranger|frontier|s10/i.test(n) ? 9 : 3.5);
+      r.txt = 'estimado por el tipo de vehículo, aún sin datos reales';
+    }
+  } catch (e) {}
+  return r;
+};
+
+/* 136) (1223 #5) La carga se guardaba con un precio que pierde ("puesta en bodega $296.53, la vendes a $280") sin avisar. Ahora el
+         resumen de la carga pone arriba, en rojo, "Con ese precio pierdes $X por caja" y cuánto cobrar para no perder. */
+var _dg86 = desg;
+desg = function (c, k) {
+  var h = _dg86.apply(this, arguments);
+  try {
+    var rp = rep68(30), vR = num(c.vCaja) || num(S.precio.R), vM = num(c.vKgM) || num(S.precio.M), eR = k.costoCaja + rp.caja, eM = k.costoKgM + rp.kgc, L = [];
+    if (c.cajas && vR < eR - 0.005) L.push('Con ' + f2(vR) + ' por caja de roatán <b>pierdes ' + f2(eR - vR) + ' por caja</b>. Para no perder, cóbrala a ' + f2(Math.ceil(eR)) + ' o más.');
+    if (c.kgM && vM < eM - 0.005) L.push('Con ' + f2(vM) + ' el kilo de macho <b>pierdes ' + f2(eM - vM) + ' por kilo</b>. Para no perder, cóbralo a ' + f2(Math.ceil(eM * 100) / 100) + ' o más.');
+    if (L.length) h = '<div class="card alert" style="padding:10px 12px;margin-top:8px"><b class="neg">⚠️ Ese precio pierde</b>' + L.map(function (x) { return '<div style="font-size:15px;margin-top:4px">' + x + '</div>'; }).join('') + '</div>' + h;
+  } catch (e) {}
+  return h;
+};

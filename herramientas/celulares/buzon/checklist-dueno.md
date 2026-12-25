@@ -117,7 +117,6 @@
 - ⚠️ Gasolina inventada: avisa bien, pero anularla no se la cobra al chofer (2037)
 - ✅ Fruta mala: al recibir se cuenta y se cobra si falta (2037)
 - ✅ Vender sin señal mientras el dueño mueve clientes (2037)
-- ⚠️ Cerrar la app a media ruta del dueño: sigue mal en la 1.0.125; hay rodeo para recibir su cierre (0856)
 - ⚠️ La cuenta del chofer no explica un pago de $0 (2214)
 - ⚠️ Pendientes e Inicio: esconden avisos urgentes distintos como si fueran repetidos (2240)
 - ⚠️ Cobrar y cancelar una entrega: avisa, pero doble y escondido (2240)
@@ -133,7 +132,6 @@
 - ⚠️ Pagos a proveedores: no se pueden anular ni se ve quién los hizo (2319)
 - ✅ Resumen de 60 días y comisión de abonos en días cerrados (2319)
 - ✅ Cierre de la ruta del dueño: ya no se borra ni se esconde al cambiar de chofer (2331)
-- ⚠️ Cerrar la app a media ruta del dueño: sigue mal en la 1.0.125; hay rodeo para recibir su cierre (0856)
 - ⚠️ Reparación de rutas repetidas: la caja queda bien, pero cambia de fecha una venta real (2341)
 - ✅ Nómina: pregunta por días sin ruta, faltas y arrastre de faltantes (2348)
 - ✅ Odómetro menor: el chofer lo confirma y al dueño le llega aviso (0106)
@@ -196,3 +194,6 @@
 - ✅ Chofer cancela una venta ya cobrada: motivo y aviso urgente (0928)
 - ⚠️ Chofer registra menos de lo que vendió: solo lo delata el conteo del dueño (0928)
 - ⬜ Entrega cancelada después de cobrar, contestando "se le cobra": ver que no se cobre dos veces
+- ✅ Mi ruta de hoy después de cerrar la app a la fuerza: 1.0.127 (0948)
+- ⚠️ Dueño recibe su propio cierre el mismo día: sale el botón, pero no abre (0948)
+- ✅ Cobrarle a un empleado con motivo: se descuenta de su sueldo (0948)

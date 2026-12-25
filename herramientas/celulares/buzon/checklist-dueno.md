@@ -174,7 +174,7 @@
 - ⚠️ URGENTE Abono y cerrar la app: la deuda se descuenta doble o no se descuenta (0629)
 - ⚠️ Cobrarle al chofer un monto: no existe, y un extra negativo se vuelve bono (0629)
 - ⚠️ Trampa a ciegas: descubre 2 de 3; las cajas vacías no (0629)
-- ⚠️ URGENTE Venta del chofer y cerrar la app: con señal se pierde la venta completa; sin señal queda bien (0647)
+- ⚠️ URGENTE Venta del chofer y cerrar la app: con señal se pierde la venta completa; sin señal queda bien (0647) · EN DUDA: puede ser por cómo simulamos la fecha, se está repitiendo
 - ⚠️ Pagar la semana antes de la última ruta: se pierde la comisión de ese día (0716)
 - ✅ Transferencia del chofer: se confirma en Inicio antes de contar en el banco (0740)
 - ✅ Bajar el kilometraje de un vehículo: al chofer le sugiere el corregido (0740)
@@ -183,7 +183,7 @@
 - ✅ Pagar varias semanas atrasadas con adelanto y arrastre (0755)
 - ⚠️ Cliente "Cerrado" que debe pasar a la ruta de mañana: a veces no pasa (0913)
 - ⚠️ Cerrar la app a la fuerza después de un abono: 4 de 8 mal en la 1.0.125 (0808)
-- ⚠️ Cerrar la app del chofer después de vender: 4 de 7 ventas perdidas en la 1.0.125 (0839)
+- ⚠️ Cerrar la app del chofer después de vender: 4 de 7 ventas perdidas en la 1.0.125 (0839) · EN DUDA: puede ser por cómo simulamos la fecha, se está repitiendo
 - ⚠️ Recibir un cierre con dinero de más y cajas de menos: le cobra al chofer lo que ya entregó y no se puede quitar (0913)
 - ⚠️ Cobrarle a un empleado con "Extra" y signo menos: se lo suma (0839)
 - ✅ Pagar la semana después de recibir el último cierre (0839)

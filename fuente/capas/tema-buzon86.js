@@ -1534,7 +1534,8 @@ render = function () {
        espera, y la nube no la tenía. Ahora, en el celular del chofer, cada venta deja al instante una nota chica en localStorage ('j86':
        la lista de ventas de hoy, las paradas, lo que trae en el camión y los datos de esos clientes). Al abrir, si esa nota es más nueva
        que lo último guardado completo y trae ventas que no están (las de antes sí están), se recuperan y se vuelven a subir. */
-var J86 = { sig: '', ya: false };
+var J86 = { sig: '', ya: false, idb: null, idbOk: false };
+try { idbAbrir(function (db) { if (!db) { J86.idbOk = true; return; } try { var rq = db.transaction('kv', 'readonly').objectStore('kv').get('j86'); rq.onsuccess = function () { J86.idb = rq.result || null; J86.idbOk = true; }; rq.onerror = function () { J86.idbOk = true; }; } catch (e) { J86.idbOk = true; } }); } catch (e) { J86.idbOk = true; }
 function j86Sig() { var L = S.log || []; return L.length + '|' + (L.length ? (L[L.length - 1].id || '') + '|' + num(L[L.length - 1].total) + '|' + num(L[L.length - 1].abono) : '') + '|' + (S.stops || []).filter(function (x) { return x && x.done; }).length; }
 function j86Escribe() {
   try {
@@ -1542,13 +1543,18 @@ function j86Escribe() {
     var sg = j86Sig(); if (sg === J86.sig) return; J86.sig = sg;
     var ids = {}; (S.log || []).forEach(function (l) { if (l && l.c != null) ids[+l.c] = 1; }); (S.stops || []).forEach(function (x) { if (x && x.done) ids[+x.c] = 1; });
     var cli = {}; Object.keys(ids).forEach(function (id) { var c = cl(+id); if (!c) return; var o = {}; CLIK.forEach(function (k) { if (c[k] !== undefined) o[k] = c[k]; }); cli[id] = o; });
-    localStorage.setItem('j86', JSON.stringify({ t: Date.now(), dia: iso(TODAY), rd: S.rutaDia80 || null, ch: +S.chofHoy, log: S.log || [], stops: S.stops || [], cur: S.cur, inv: { reparto: S.inv.reparto, repartoKg: S.inv.repartoKg }, cli: cli }));
+    var jt = JSON.stringify({ t: Date.now(), dia: iso(TODAY), rd: S.rutaDia80 || null, ch: +S.chofHoy, log: S.log || [], stops: S.stops || [], cur: S.cur, inv: { reparto: S.inv.reparto, repartoKg: S.inv.repartoKg }, cli: cli });
+    localStorage.setItem('j86', jt);
+    /* 77) (1239 #1, 1237 #3) además en IndexedDB (escritura chica, se pasa al disco más rápido que localStorage en Android) */
+    try { idbAbrir(function (db) { if (!db) return; try { db.transaction('kv', 'readwrite').objectStore('kv').put(jt, 'j86'); } catch (e) {} }); } catch (e) {}
   } catch (e) {}
 }
 function j86Lee() {
   if (J86.ya) return false; J86.ya = true;
   try {
-    var j = JSON.parse(localStorage.getItem('j86') || 'null'); if (!j || j.dia !== iso(TODAY) || S.role !== 'rep' || +j.ch !== +S.chofHoy) return false;
+    var j = JSON.parse(localStorage.getItem('j86') || 'null');
+    try { var ji = J86.idb ? JSON.parse(J86.idb) : null; if (ji && (!j || num(ji.t) > num(j.t))) j = ji; } catch (e) {}
+    if (!j || j.dia !== iso(TODAY) || S.role !== 'rep' || +j.ch !== +S.chofHoy) return false;
     var g = +localStorage.getItem('g86t') || 0; if (!(j.t > g)) return false;
     var L = S.log || [], JL = j.log || [], jid = {}; JL.forEach(function (l) { if (l && l.id) jid[l.id] = 1; });
     if (JL.length <= L.length) return false;
@@ -1564,7 +1570,7 @@ function j86Lee() {
 }
 var _rdJ86 = render;
 render = function () {
-  try { if (_cargado && !J86.ya && (typeof NB === 'undefined' || !NB.on || NB.listo || NB.fresco56 === 'sinRed' || NB.fresco56 === false)) { if (j86Lee()) { setTimeout(function () { try { guardarYa(); if (typeof nbEmpuja === 'function') nbEmpuja(); } catch (e) {} }, 0); } } } catch (e) {}
+  try { if (_cargado && !J86.ya && J86.idbOk && (typeof NB === 'undefined' || !NB.on || NB.listo || NB.fresco56 === 'sinRed' || NB.fresco56 === false)) { if (j86Lee()) { setTimeout(function () { try { guardarYa(); if (typeof nbEmpuja === 'function') nbEmpuja(); } catch (e) {} }, 0); } } } catch (e) {}
   var r = _rdJ86.apply(this, arguments);
   try { if (_cargado) j86Escribe(); } catch (e) {}
   return r;
@@ -1615,25 +1621,23 @@ pagoCard86 = function () {
   } catch (e) { return h; }
 };
 
-/* 73) (1111 #2, 1112 a1) Venta rápida sin regresar la vacía: la app decía "Seguiría debiendo 1 caja", pero el cliente rápido no guarda
-       deuda de cajas y nadie la pedía. Ahora queda anotada (S.vacRap86) y al dueño le llega aviso con cuántas vacías no regresaron,
-       para que al recibir el cierre sepa que el chofer las debe traer o explicar. */
-window.addEventListener('click', function (e) {
-  var b = e.target.closest && e.target.closest('[data-act="guardar"]'); if (!b || S.role !== 'rep' || !S.d) return;
-  try {
-    var k = entregaCalc(), c = k && k.c; if (!c || !c.rapida) return;
-    var fal = Math.round(num(S.d.R)) - Math.round(num(k.vacias)); if (!(fal > 0)) return;
-    var n0 = (S.log || []).length, ch = +S.chofHoy, R = Math.round(num(S.d.R));
-    setTimeout(function () {
-      try {
-        if ((S.log || []).length <= n0) return;
-        S.vacRap86 = (S.vacRap86 || []).concat([{ ch: ch, f: iso(TODAY), n: fal, t: Date.now() }]);
-        (S.avPrecio = S.avPrecio || []).push(chofN(ch) + ': venta rápida de ' + R + ' caja' + (R === 1 ? '' : 's') + ' sin regresar ' + fal + ' vacía' + (fal === 1 ? '' : 's') + ' (' + hhmm() + '). Pídesela al recibir su cierre.');
-        render();
-      } catch (er) {}
-    }, 0);
-  } catch (er) {}
-}, true);
+/* 73) (1111 #2, 1112 a1, 1239 #2, 1237 #2) Venta rápida sin regresar la vacía: la app decía "Seguiría debiendo 1 caja", pero el cliente
+       rápido no guarda deuda de cajas y nadie la pedía. Ahora, al dibujar, cada venta rápida de hoy con menos vacías que cajas queda
+       anotada (S.vacRap86, una vez por venta) y al dueño le llega aviso para pedirla al recibir el cierre. (Antes se revisaba al tocar
+       "Guardar", pero ese botón primero abre su ventana y la venta todavía no existía.) */
+function vacRap86() {
+  if (S.role !== 'rep' || S.chofHoy == null) return false;
+  var cam = false, ch = +S.chofHoy;
+  (S.log || []).forEach(function (l) {
+    if (!l || l.vr86) return; var c = cl(+l.c); if (!c || !c.rapida) return;
+    var R = Math.round(num(l.R)), fal = R - Math.round(num(l.V)); l.vr86 = 1; if (!(fal > 0)) return; cam = true;
+    S.vacRap86 = (S.vacRap86 || []).concat([{ ch: ch, f: iso(TODAY), n: fal, id: l.id || null, t: Date.now() }]);
+    (S.avPrecio = S.avPrecio || []).push(chofN(ch) + ': venta rápida de ' + R + ' caja' + (R === 1 ? '' : 's') + ' sin regresar ' + fal + ' vacía' + (fal === 1 ? '' : 's') + ' (' + hhmm() + '). Pídesela al recibir su cierre.');
+  });
+  return cam;
+}
+var _rdVr86 = render;
+render = function () { try { if (_cargado && vacRap86() && typeof guardarLuego === 'function') guardarLuego(); } catch (e) {} return _rdVr86.apply(this, arguments); };
 
 /* 74) (1130 a1 GRAVE, 1128 #1) El permiso de mayoreo por 1 caja servía para 2 o 3: ahora el permiso vale solo hasta las cajas y kilos que
        se pidieron. Si el chofer sube la cantidad, se le pide otro permiso. */
@@ -1695,5 +1699,48 @@ window.addEventListener('click', function (e) {
     var ch = (S.choferes || []).filter(function (z) { return z && z.n === chn; })[0];
     if (ch) { S.rutaAv = S.rutaAv || {}; S.rutaAv[ch.id] = (S.rutaAv[ch.id] || []).concat(['La transferencia de ' + cn + ' (' + money(num(x.m)) + ') no llegó: quedó como deuda del cliente. Cóbrasela en tu próxima visita.']); }
     toast('Quedó como deuda de ' + cn);
+  } catch (er) {}
+}, true);
+
+/* 78) (1237 #1) Renta (o luz, teléfono…) atrasada de varios meses: al pagar una vez se borraban todos los meses que se debían. Ahora la
+       tarjeta dice cuántos pagos se deben y cuáles, y "Ya lo pagué" paga solo el más viejo (los demás siguen pendientes). */
+function fijoAtras86(f) {
+  try {
+    if (!f || !f.pag) return [];
+    var a = new Date(f.pag + 'T12:00:00'); a.setDate(a.getDate() + 1);
+    return fijoFechas(f, a, TODAY);
+  } catch (e) { return []; }
+}
+function mesC86(d) { return ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'][d.getMonth()] + ' ' + d.getDate(); }
+var _rdFj86 = render;
+render = function () {
+  var r = _rdFj86.apply(this, arguments);
+  try {
+    if (S.role !== 'admin' && !S.encOn) return r;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-act="fijopag"]'), function (b) {
+      var f = (S.fijos || [])[+b.dataset.i], L = fijoAtras86(f); if (L.length < 2) return;
+      var card = b.closest('.card'); if (!card || card.querySelector('[data-x="fa86"]')) return;
+      var t = Array.prototype.filter.call(card.querySelectorAll('div'), function (d) { return /Falta pagar · tocaba/.test(d.textContent) && !d.querySelector('div'); })[0];
+      var x = document.createElement('div'); x.dataset.x = 'fa86'; x.className = 'neg'; x.style.cssText = 'font-weight:700;margin-top:4px';
+      x.textContent = 'Debes ' + L.length + ' pagos (' + L.map(mesC86).join(', ') + ') · ' + money(L.length * num(f.m)) + '. "Ya lo pagué" paga el más viejo.';
+      if (t) t.after(x); else b.parentNode.before(x);
+    });
+  } catch (e) {}
+  return r;
+};
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="fijopag"]'); if (!b) return;
+  try {
+    var f = (S.fijos || [])[+b.dataset.i], L = fijoAtras86(f); if (L.length < 2) return;
+    var g0 = (S.gastos || []).length, pag0 = f.pag;
+    setTimeout(function () {
+      try {
+        if (f.pag === pag0) return; /* no se pagó (se canceló o faltó dinero) */
+        f.pag = iso(L[0]);
+        var g = (S.gastos || []).slice(g0).filter(function (x) { return x && x.n === f.n; })[0]; if (g) g.n = f.n + ' (' + mesC86(L[0]) + ')';
+        toast('Pagaste el de ' + mesC86(L[0]) + '. Faltan ' + (L.length - 1) + ' pago' + (L.length - 1 === 1 ? '' : 's') + ' de ' + f.n);
+        render();
+      } catch (er) {}
+    }, 0);
   } catch (er) {}
 }, true);

@@ -3033,3 +3033,10 @@ window.addEventListener('click', function (e) {
   try { var x = (S.faltantes || [])[+b.dataset.i]; if (!x) return; if (!window.__pnTest && !confirm('¿Descontarle ' + money(num(x.m)) + ' de su próximo pago?')) return;
     x.desc = true; x.absorbe = false; S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'Se le va a descontar a ' + chofN(x.ch) + ' un faltante de ' + money(num(x.m)) }); toast('Listo: se le descuenta en su próximo pago'); render(); } catch (er) {}
 }, true);
+
+/* 144) (1159 #6, 1854) Celular acostado: la barra de arriba, la del cobro y el menú de abajo dejaban libres 63 de 336 puntos y tapaban
+         "Cajas de roatán" y el cobro; en Cierre el menú tapaba "Atrás". Con el celular acostado (pantalla de poca altura) la barra de
+         arriba ya no se queda fija, la del cobro es más delgada, el menú es más chico y abajo queda espacio para que nada se tape. */
+(function () { try { var st = document.createElement('style'); st.textContent = '@media (orientation:landscape) and (max-height:520px){header.top{position:static!important}'
+  + '.entbar{padding-top:4px!important;padding-bottom:4px!important}.entbar .mid,.entbar b{font-size:20px}'
+  + 'nav.floating-nav{transform:scale(.78);transform-origin:bottom center}main{padding-bottom:110px!important}.toast{max-width:60vw}}'; document.head.appendChild(st); } catch (e) {} })();

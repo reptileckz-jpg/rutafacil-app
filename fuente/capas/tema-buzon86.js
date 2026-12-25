@@ -1090,11 +1090,12 @@ toast = function (m) {
        poco, se le pregunta al chofer y al dueño le llega URGENTE. */
 function perdV2_86() {
   if (S.role !== 'rep' || !S.salida || !S.salida.ok) return null;
-  var L = S.log, St = S.stops, sv = S.sv || [];
+  var L = S.log, St = S.stops, sv = S.sv || [], Ci = S.cierre;
   try {
+    if (Ci && Ci.sent) S.cierre = Object.assign({}, Ci, { sent: false });
     S.log = []; S.stops = (St || []).filter(function (s) { return s && !s.done; }).concat(sv.map(function (id) { return { c: id }; }));
     return viaje160(S.chofHoy);
-  } catch (e) { return null; } finally { S.log = L; S.stops = St; }
+  } catch (e) { return null; } finally { S.log = L; S.stops = St; S.cierre = Ci; }
 }
 window.addEventListener('click', function (e) {
   var b = e.target.closest && e.target.closest('[data-act="sviniciar"]'); if (!b) return;
@@ -1265,3 +1266,22 @@ function rhGuarda86() {
 }
 var _rdRh86 = render;
 render = function () { try { if (rhGuarda86() && typeof nbEmpuja === 'function') setTimeout(nbEmpuja, 0); } catch (e) {} return _rdRh86.apply(this, arguments); };
+
+/* 58) (0755 #1, 0742, 0729) La segunda vuelta real no pasa por "sviniciar": es "Iniciar otra vuelta" / "Cargar más" → "¿Cuánto
+       cargaste?" → "Guardar lo que cargué" (cxsave). El aviso de pérdida (52) nunca corría. Ahora, después de guardar la carga, se
+       calcula con lo que trae en el camión y los clientes que faltan; si pierde o casi no deja, se le avisa al chofer y al dueño le
+       llega URGENTE (una vez por carga). */
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="cxsave"]'); if (!b || S.role !== 'rep') return;
+  var n0 = (S.extras || []).length;
+  setTimeout(function () {
+    try {
+      if ((S.extras || []).length <= n0) return;
+      var x = S.extras[S.extras.length - 1]; if (x.perd86) return;
+      var v = perdV2_86(); if (!v || !v.malo) return; x.perd86 = 1;
+      alert('⚠️ ' + perdTit86(v) + ' (con lo que cargaste).\n\n' + perdTxt86(v) + '\n\nSe le avisó al administrador.');
+      avUno86('URGENTE: ' + chofN(S.chofHoy) + ' cargó más y salió (' + fCorta91(iso(TODAY)) + ' ' + hhmm() + ') con ' + v.cajas + ' caja' + (v.cajas === 1 ? '' : 's') + (v.kg ? ' y ' + n65(v.kg) + ' kg' : '') + ': ' + (v.gana < 0 ? 'sale con pérdida (' + money(v.gana) + ').' : 'casi no deja ganancia (~' + money(v.gana) + ').'));
+      render();
+    } catch (er) {}
+  }, 0);
+}, true);

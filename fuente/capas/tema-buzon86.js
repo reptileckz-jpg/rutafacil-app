@@ -105,3 +105,15 @@ render = function () {
   } catch (e) {}
   return r;
 };
+
+/* 8) Textos que no caben (1736, 1748): ninguna palabra se parte dentro de un botón; si una fila de botones no cabe, los botones bajan
+      a otro renglón. El letrero de "Deshacer" usa casi todo el ancho. Botones − y + más grandes. */
+(function () { try { var st = document.createElement('style'); st.id = 'css86'; st.textContent = [
+  'main button,.modal button,#wzov button{-webkit-hyphens:manual!important;hyphens:manual!important;overflow-wrap:normal;word-break:normal}',
+  'main button{min-width:min-content}',
+  'main [data-act="gsopen"]{font-size:10px!important;padding-left:2px!important;padding-right:2px!important;letter-spacing:-.2px}',
+  'main [data-act="gsopen"] span,main [data-act="gsopen"] small{font-size:inherit}',
+  'main .row:has(> button:not(.row)),main .row:has(> .btn){flex-wrap:wrap;row-gap:6px}',
+  '#toast,.toast{max-width:min(92vw,560px)!important;min-width:min(80vw,320px)}',
+  'main .step > button{min-width:48px;min-height:48px}'
+].join('\n'); document.head.appendChild(st); } catch (e) {} })();

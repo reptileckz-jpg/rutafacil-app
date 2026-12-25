@@ -2731,3 +2731,18 @@ window.addEventListener('click', function (e) {
       (S.bancoMov || []).slice(b0).forEach(function (x) { if (x && x.t === 'Transferencia' && !x.folio86) { x.folio86 = fo; x.n = (x.n || '') + ' · folio …' + fo; } }); } catch (er) {} }, 60);
   } catch (er) {}
 }, true);
+
+/* 126) (1213 #2 del chofer) Antes del pago el chofer solo veía "Se te descuentan $2,314.82", sin cuánto lleva ganado ni el resultado.
+         Ahora abajo de los descuentos dice: Llevas ganado esta semana $X − descuentos $Y = te tocaría $Z (o "quedarías debiendo $W"). */
+var _f81H86 = falt81HTML;
+falt81HTML = function () {
+  var h = _f81H86.apply(this, arguments);
+  try {
+    if (!h) return h; var c = (S.choferes || []).filter(function (x) { return +x.id === +S.chofHoy; })[0]; if (!c || !c.sz || c.sz.tipo === 'ninguno') return h;
+    var k = szCalc(c), t = r2(k.ad + k.fa), q = r2(k.br - t);
+    var add = '<div style="margin-top:8px;padding-top:6px;border-top:1px solid var(--line)">' + rw('Llevas ganado esta semana', money(k.br)) + (k.ad ? rw('Menos adelantos', '−' + money(k.ad)) : '') + (k.fa ? rw('Menos descuentos', '−' + money(k.fa)) : '')
+      + (q >= 0 ? rw('<b>Te tocaría hoy</b>', '<b>' + money(q) + '</b>') : rw('<b>Quedarías debiendo</b>', '<b class="neg">' + money(-q) + '</b>')) + '<div class="lbl">Es lo que va hasta hoy; puede cambiar con lo que vendas el resto de la semana.</div></div>';
+    h = h.replace('</details>', add + '</details>');
+  } catch (e) {}
+  return h;
+};

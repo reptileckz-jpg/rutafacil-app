@@ -15,7 +15,7 @@ function clic63(act,ds){var b=document.createElement('button');b.dataset.act=act
 function swHTML63(k,l,d,ayuda){var on=!!d[k];return '<div class="wzsw"><span>'+l+(ayuda?'<br><span class="lbl">'+ayuda+'</span>':'')+'</span><button class="btn'+(on?'':' sec')+'" data-act="wzop" data-k="'+k+'" data-v="'+(on?'':'1')+'" aria-pressed="'+on+'">'+(on?'Sí':'No')+'</button></div>'}
 
 /* ---------- 13 · "No estaba" ---------- */
-var NOEST_M=[['Cerrado','🔒 Cerrado'],['Tenía producto','📦 Tenía producto'],['Sin dinero','💸 Sin dinero'],['Compró a otro','🔄 Compró a otro'],['Cerró el negocio','🚫 Cerró el negocio']];
+var NOEST_M=[['No estaba','🚪 No estaba'],['Cerrado','🔒 Cerrado'],['Tenía producto','📦 Tenía producto'],['Sin dinero','💸 Sin dinero'],['Compró a otro','🔄 Compró a otro'],['Cerró el negocio','🚫 Cerró el negocio']];
 WZ.noest={tit:'No se pudo entregar',fin:'Registrar',pasos:[
  {q:function(d){return '¿Por qué no se pudo entregar a '+d.n+'?'},c:[{k:'m',t:'opc',o:NOEST_M,falta:'Escoge el motivo'}],auto:true},
  {q:'Revisa',html:function(d){var m=d.m==='Cerrado'||d.m==='Sin dinero';return '<div class="card good">'+rw('Cliente',esc(d.n))+rw('Motivo',esc(d.m))+'</div><div class="lbl">'+(m?'Pasa a tu ruta de mañana.':'Se queda con su siguiente visita.')+'</div>'}}],

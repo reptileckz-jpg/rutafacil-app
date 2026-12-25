@@ -63,7 +63,7 @@
 - ✅ Alta y baja (1230)
 - ✅ Faltas y vacaciones (0912)
 - ⚠️ Aguinaldo por partes: exacto, pero no sale en el Cuadre (0912); completo, exacto (1322)
-- ⚠️ Finiquito: ya enseña el descuento; paga doble el aguinaldo y deja días fuera (1522)
+- ⚠️ Finiquito: ya no paga doble el aguinaldo y cuadra con una semana (1748); con varias semanas debidas, arreglo en camino (1522)
 - ⚠️ Aviso de sueldos atrasados: no sale (1522)
 - ✅ Recibo de sueldo con el nombre del negocio (1448); no se mandó por WhatsApp
 ## Mi sueldo del dueño
@@ -100,4 +100,5 @@
 
 ## Diseño
 - ⚠️ Textos y botones que no caben: Gastos fijos, Gastos, Vehículos, Cargas, Bodega (1736)
-- ⬜ Diseño en proveedores, detalle de ruta y pantallas del repartidor
+- ⚠️ Diseño en pantallas de reparto, vistas con el dueño repartiendo (1748)
+- ⬜ Diseño con la cuenta del chofer

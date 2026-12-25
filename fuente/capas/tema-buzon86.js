@@ -442,7 +442,10 @@ window.addEventListener('click', function (e) {
       var suelta = arPack(); suelta.rutaDia80 = S.rutaDia80 || suelta.rutaDia80;
       var g = S.arSt || S.chSt[ADM85];
       var ok = suelta && (suelta.rutaDia80 || hoy) === hoy && ((suelta.salida && suelta.salida.ok) || ventas86(suelta));
-      if (ok && (!g || g.rutaDia80 !== hoy || mejor86(suelta, g) || (!(g.salida && g.salida.ok) && !ventas86(g)))) { if (g && g.rutaDia80 === hoy && (ventas86(g) || (g.cierre && g.cierre.sent))) guardaDup86(g, ADM85, 'entrar'); S.arSt = suelta; S.chSt[ADM85] = suelta; }
+      /* 34 (2331 #1-2): con las mismas ventas y las dos con salida, se queda la suelta (la que se estaba usando) si la guardada trae otro vehículo o la camioneta vacía */
+      var empate = g && g.rutaDia80 === hoy && !(g.cierre && g.cierre.sent) && !(suelta.cierre && suelta.cierre.sent) && ventas86(g) === ventas86(suelta) && g.salida && g.salida.ok && suelta.salida && suelta.salida.ok
+        && ((suelta.vehHoy != null && +g.vehHoy !== +suelta.vehHoy) || (num(g.invR) + num(g.invM) === 0 && num(suelta.invR) + num(suelta.invM) > 0));
+      if (ok && (!g || g.rutaDia80 !== hoy || empate || mejor86(suelta, g) || (!(g.salida && g.salida.ok) && !ventas86(g)))) { if (g && g.rutaDia80 === hoy && (ventas86(g) || (g.cierre && g.cierre.sent))) guardaDup86(g, ADM85, 'entrar'); S.arSt = suelta; S.chSt[ADM85] = suelta; }
     }
     if (!S.arSt && S.chSt[ADM85] && S.chSt[ADM85].rutaDia80 === hoy) S.arSt = S.chSt[ADM85];
   } catch (er) {}

@@ -1285,3 +1285,23 @@ window.addEventListener('click', function (e) {
     } catch (er) {}
   }, 0);
 }, true);
+
+/* 59) (0755 #2, 0756 #1) Un cliente marcado "Cerrado" ("pasa a tu ruta de mañana") se perdía al otro día, sobre todo con dos vueltas:
+       si la lista guardada al mandar el cierre (pendManana) venía vacía o era de la vuelta anterior, se usaban solo las paradas sin
+       hacer y la marcada "Cerrado" ya cuenta como hecha. Ahora se juntan las dos: lo guardado al cerrar + las paradas que siguen
+       pendientes con la misma regla de "Quedaron sin visitar". */
+function pendStops86(r) {
+  var okk = {}, out = [], st = (r && r.stops) || [];
+  st.forEach(function (x) { if (x && x.done && !x.nov) okk[x.c] = 1; });
+  st.forEach(function (x) { if (!x || x.calle) return; if ((!x.done || (x.nov && x.man)) && !okk[x.c] && out.indexOf(x.c) < 0) out.push(x.c); });
+  return out;
+}
+var _pD86 = pendDe81;
+pendDe81 = function (r) {
+  var a = _pD86.apply(this, arguments) || []; if (!r) return a;
+  var trab = r.salida && r.salida.ok || (r.log || []).length; if (!trab) return a;
+  var hechos = {}; (r.log || []).forEach(function (l) { if (l && !l.anul && l.c != null) hechos[+l.c] = 1; });
+  var L = a.filter(function (x) { return !hechos[+x]; });
+  pendStops86(r).concat(Array.isArray(r.pendManana) ? r.pendManana : []).forEach(function (x) { var c = cl(+x); if (!c || c.oculto || hechos[+x]) return; if (L.indexOf(x) < 0 && L.indexOf(+x) < 0) L.push(x); });
+  return L;
+};

@@ -79,7 +79,8 @@ function casos6() {
   try {
     (S.faltantes || []).forEach(function (x, i) {
       if (!x || x.multa || x.arrastre || x.tar72 || x.tar108 || !x.fecha || x.fecha < lim || !(num(x.m) > 0)) return;
-      L.push({ k: 'F|' + x.fecha + '|' + x.ch + '|' + r2(num(x.m)), tipo: 'F', f: x.fecha, dif: -r2(num(x.m)), x: x, tit: chofN(+x.ch) + ': ' + (x.txt || x.mot || 'entregó de menos') + ' · ' + money(num(x.m)) + ' (' + fCorta91(x.fecha) + ')' });
+      var kF = 'F|' + x.fecha + '|' + x.ch + '|' + r2(num(x.m)); L.vF6 = L.vF6 || {}; if (L.vF6[kF]) kF += '|' + (L.vF6[kF]++); else L.vF6[kF] = 1; /* 86 (0032 #1): dos faltantes iguales del mismo día ya no comparten caso */
+      L.push({ k: kF, tipo: 'F', f: x.fecha, dif: -r2(num(x.m)), x: x, tit: chofN(+x.ch) + ': ' + (x.txt || x.mot || 'entregó de menos') + ' · ' + money(num(x.m)) + ' (' + fCorta91(x.fecha) + ')' });
     });
   } catch (e) {}
   /* ⚖️ kilos y cajas llenas que faltaron (al regresar, o en un conteo de bodega) */

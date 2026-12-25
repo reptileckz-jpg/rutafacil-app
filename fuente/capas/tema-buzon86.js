@@ -337,7 +337,7 @@ window.addEventListener('click', function (e) {
     try {
       cancL().slice(n0).forEach(function (x) {
         if (!(num(x.cobro) > 0)) return;
-        S.avPrecio.push('URGENTE: ' + chofN(x.ch) + ' canceló la entrega de ' + x.n + ' después de cobrarle ' + money(num(x.cobro)) + ' (motivo: ' + x.mot + '). Revisa que ese dinero llegue en su cierre.');
+        S.avPrecio.push('URGENTE: ' + chofN(x.ch) + ' canceló (' + fCorta91(iso(TODAY)) + ' ' + hhmm() + ') la entrega de ' + x.n + ' después de cobrarle ' + money(num(x.cobro)) + ' (motivo: ' + x.mot + '). Revisa que ese dinero llegue en su cierre.');
       });
       render();
     } catch (er) {}
@@ -389,7 +389,7 @@ window.addEventListener('click', function (e) {
   setTimeout(function () {
     try {
       if (!S.salida.ok || !v || S.salida.perd86) return; S.salida.perd86 = 1;
-      S.avPrecio.push('URGENTE: ' + chofN(S.chofHoy) + ' salió con ' + v.cajas + ' caja' + (v.cajas === 1 ? '' : 's') + ': la vuelta sale con pérdida (' + money(v.gana) + '). ' + (v.min == null ? 'El precio de hoy (' + money(v.pv) + ') no cubre lo que cuesta la caja (' + money(v.cc) + ').' : 'Para no perder hacían falta ' + v.min + ' cajas.'));
+      S.avPrecio.push('URGENTE: ' + chofN(S.chofHoy) + ' salió (' + fCorta91(iso(TODAY)) + ') con ' + v.cajas + ' caja' + (v.cajas === 1 ? '' : 's') + ': la vuelta sale con pérdida (' + money(v.gana) + '). ' + (v.min == null ? 'El precio de hoy (' + money(v.pv) + ') no cubre lo que cuesta la caja (' + money(v.cc) + ').' : 'Para no perder hacían falta ' + v.min + ' cajas.'));
       render();
     } catch (er) {}
   }, 30);
@@ -510,7 +510,7 @@ anularHaz = function () {
     if (r === false || !it || S.gastos.indexOf(it) >= 0) return r;
     if (!/^(Gasto de ruta|Combustible de reparto)$/.test(it.t || '') || it.caja !== false || !(num(it.m) > 0)) return r;
     var nom0 = String(it.n || '').split(' · ')[0], c0 = (S.choferes || []).filter(function (x) { return x && x.n === nom0; })[0];
-    if (it.tmp && c0) { var ci0 = nbRGet(c0.id, 'cierre'); if (!(ci0 && ci0.sent)) return r; } /* 31 (2348 #1): un gasto de la ruta de hoy cuenta si ya mandó su cierre */
+    if (it.tmp && c0 && (!it.f || it.f === iso(TODAY))) { var ci0 = nbRGet(c0.id, 'cierre'); if (!(ci0 && ci0.sent)) return r; } /* otro día: ya se cerró */ /* 31 (2348 #1): un gasto de la ruta de hoy cuenta si ya mandó su cierre */
     var nom = String(it.n || '').split(' · ')[0], c = (S.choferes || []).filter(function (x) { return x && x.n === nom; })[0]; if (!c) return r;
     if (confirm('Este gasto (' + money(num(it.m)) + ') ' + c.n + ' lo pagó con lo que cobró.\n\nSi no se hizo, ese dinero lo tiene él.\nAceptar = se le anota como faltante\nCancelar = no se le cobra')) {
       S.faltantes = S.faltantes || []; S.faltantes.push({ ch: +c.id, m: r2(num(it.m)), fecha: iso(TODAY), desc: true, pend: true, txt: 'Gasto anulado: ' + (it.n || it.t), gAn86: 1 });
@@ -573,8 +573,12 @@ render = function () {
 /* 27) (2253 #3, 2247 #4) "Ya apareció ✓" de cajas o kilos que faltaron: pregunta si se regresan a la bodega. */
 window.addEventListener('click', function (e) {
   var b = e.target.closest && e.target.closest('[data-act="desc6ok"]'); if (!b || S.role !== 'admin' || (typeof enc83 === 'function' && enc83())) return;
-  var k = b.dataset.k || S.caso6k, cs = null; try { cs = casos6().filter(function (x) { return x.k === k; })[0]; } catch (er) {} if (!cs || cs.tipo !== 'K' || !cs.x || cs.x.bod86) return;
-  var x = cs.x, R = Math.round(num(x.R)), M = r2(num(x.M)); if (!(R > 0 || M > 0)) return;
+  var k = b.dataset.k || S.caso6k, cs = null; try { cs = casos6().filter(function (x) { return x.k === k; })[0]; } catch (er) {} if (!cs || !cs.x || cs.x.bod86) return;
+  var x = cs.x, R = 0, M = 0;
+  if (cs.tipo === 'K') { R = Math.round(num(x.R)); M = r2(num(x.M)); }
+  else if (cs.tipo === 'F' && x.rec && /^Faltó al regresar/.test(x.txt || '')) { var t = x.txt, mr = /(\d+) caja(s)? (llena|de roat)/i.exec(t), mm = /([\d.]+) ?kg/i.exec(t); R = mr ? +mr[1] : 0; M = mm ? r2(+mm[1]) : 0; } /* 86 (0032 #3): también la caja que faltó en un cierre */
+  else return;
+  if (!(R > 0 || M > 0)) return;
   setTimeout(function () {
     try {
       var q = [R > 0 ? R + ' caja' + (R === 1 ? '' : 's') : '', M > 0 ? M + ' kg' : ''].filter(Boolean).join(' y ');

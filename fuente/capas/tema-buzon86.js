@@ -2372,3 +2372,46 @@ bienesValor = function () {
   try { (S.bienes || []).forEach(function (b) { if (b.est === 'Dado de baja' || b.est === 'Perdido') return; var a = valAuto86(b); if (a != null) t += a; }); } catch (e) {}
   return t;
 };
+
+/* 108) (0859 #18) Clientes: la ficha no enseñaba el historial de compras y decía "Sin historial" a quien sí compraba de contado.
+        Ahora la pestaña "Visitas" trae sus últimas 15 compras (fecha, cajas, kilos, total y cuánto pagó), y quien compra de contado
+        sin nunca fiar dice "Paga de contado". */
+function compCli86(id) {
+  var L = [];
+  try {
+    (S.rutasHist || []).forEach(function (e) { (e && e.log || []).forEach(function (l) { if (l && !l.anul && +l.c === +id) L.push({ f: e.f, l: l }); }); });
+    (S.log || []).forEach(function (l) { if (l && !l.anul && +l.c === +id) L.push({ f: iso(TODAY), l: l }); });
+  } catch (e) {}
+  return L.sort(function (a, b) { return a.f < b.f ? 1 : -1; }).slice(0, 15);
+}
+var _fC86 = fiCli;
+fiCli = function (f) {
+  var h = _fC86.apply(this, arguments);
+  try {
+    if ((S.fiTab || {})[f.t + ':' + f.id] !== 'vis' || h.indexOf('data-x="comp86"') > -1) return h;
+    var L = compCli86(f.id);
+    var add = '<div class="card" data-x="comp86"><b>Últimas compras</b>' + (L.length ? L.map(function (x) { var l = x.l, q = [num(l.R) ? num(l.R) + ' caja' + (num(l.R) === 1 ? '' : 's') : '', num(l.M) ? num(l.M) + ' kg' : ''].filter(Boolean).join(' · '); return rw(fCorta91(x.f) + (q ? '<br><span class="lbl">' + q + '</span>' : ''), money(num(l.total)) + (num(l.total) - num(l.pago) > 0.005 ? '<br><span class="lbl neg">fió ' + money(r2(num(l.total) - num(l.pago))) + '</span>' : '')); }).join('') : '<div class="lbl">Todavía no hay compras guardadas.</div>') + '</div>';
+    var i = h.lastIndexOf('</div></div>');
+    return i > 0 ? h.slice(0, i) + add + h.slice(i) : h + add;
+  } catch (e) { return h; }
+};
+var _tP86 = tagPago;
+tagPago = function (c) {
+  var t = _tP86.apply(this, arguments);
+  try { if (t === 'Sin historial' && c && (num(c.compras) > 0 || c.ult)) return 'Paga de contado'; } catch (e) {}
+  return t;
+};
+
+/* 109) (0859 #18, 0841 #2) Avisos de deudas que el cliente ya pagó seguían en la lista (uno de "$0"). Los de "pasó su límite de
+        crédito" y "quedó con deuda" se quitan solos cuando ese cliente ya no debe. */
+function credVivo86(t) {
+  try {
+    if (typeof t !== 'string') return true;
+    if (/ debe \$0(\.00)?\b/.test(t) && /límite de crédito|quedó con deuda/.test(t)) return false;
+    var m = /^(?:URGENTE: )?(.+?) (pasó su límite de crédito|quedó con deuda de )/.exec(t); if (!m) return true;
+    var c = (S.cli || []).filter(function (x) { return x && x.n === m[1]; })[0]; if (!c) return true;
+    return num(c.cred) > 0.005;
+  } catch (e) { return true; }
+}
+var _av86cr = avisos;
+avisos = function () { var a = _av86cr.apply(this, arguments); try { a = a.filter(credVivo86); } catch (e) {} return a; };

@@ -128,3 +128,7 @@
 - ⚠️ "Ya apareció ✓": quita el descuento, pero no regresa la caja a la bodega (2253)
 - ✅ Otra vuelta: ya no cuenta dos veces la fruta (2253)
 - ⚠️ Cambio de día: un cierre ya recibido se guardó dos veces y subió la caja; causa exacta en el reporte (2257)
+- ⚠️ Encargado con todos los permisos: recibe su propia fruta, anota merma, gastos y pagos sin que el dueño se entere (2319)
+- ✅ Encargado: no puede recibir su efectivo, pagarse ni quitarse faltantes (2319)
+- ⚠️ Pagos a proveedores: no se pueden anular ni se ve quién los hizo (2319)
+- ✅ Resumen de 60 días y comisión de abonos en días cerrados (2319)

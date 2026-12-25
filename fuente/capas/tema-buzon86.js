@@ -1366,3 +1366,71 @@ render = function () {
   } catch (e) {}
   return r;
 };
+
+/* 63) Diagnóstico para las pruebas (0839 #1 sigue perdiendo ventas al cerrar): una bitácora corta en localStorage 'd86' (sobrevive al
+       cierre a la fuerza) con cada guardado (tamaño y tiempo), cada envío y lo que decidió la app al abrir. Solo números, sin datos. */
+function d86(o) { try { var L = JSON.parse(localStorage.getItem('d86') || '[]'); o.t = Date.now(); o.dia = iso(TODAY); L.push(o); if (L.length > 40) L = L.slice(-40); localStorage.setItem('d86', JSON.stringify(L)); } catch (e) {} }
+var _gY86d = guardarYa;
+var D86 = { ln: -1 };
+guardarYa = function () { var t0 = Date.now(); var r = _gY86d.apply(this, arguments); try { var ms = Date.now() - t0, ln = (S.log || []).length; if (ms > 30 || ln !== D86.ln) { D86.ln = ln; d86({ e: 'guarda', ms: ms, log: ln, pend: (typeof NB !== 'undefined' ? NB.pend : null) }); } } catch (e) {} return r; };
+var _nbE86d = nbEmpuja;
+nbEmpuja = function () { var t0 = Date.now(); var r = _nbE86d.apply(this, arguments); try { if (NB.on && NB.listo) d86({ e: 'envia', ms: Date.now() - t0, log: (S.log || []).length, pend: NB.pend }); } catch (e) {} return r; };
+var _nbP86d = nbPrimera;
+nbPrimera = function (docs) {
+  try { var c0 = NBC86.C0; d86({ e: 'abre', cargando: NBC86.cargando, c0: !!c0, c0dia: c0 && c0.dia, c0u: !!(c0 && NB.user && c0.u === NB.user.uid), diaNube: S.diaNube, log: (S.log || []).length, docs: (docs || []).length, P: c0 && c0.P ? Object.keys(c0.P).length : 0 }); } catch (e) {}
+  var r = _nbP86d.apply(this, arguments);
+  try { d86({ e: 'abierto', log: (S.log || []).length }); } catch (e) {}
+  return r;
+};
+(function () { try { d86({ e: 'inicio', guarda: typeof PN_GUARDA !== 'undefined' && PN_GUARDA }); } catch (e) {} })();
+
+/* 64) (0847 #1) "Mi ruta de hoy" seguía cargando la copia vieja: los otros arreglos del botón corren ANTES que el 55 y se salían porque
+       S.arOn seguía prendido. Ahora se apaga al tocar (pointerdown/touchstart, que llega antes del click) y en CADA dibujo con rol de
+       administrador (entrar a la ruta pone rol de chofer y arOn al mismo tiempo, así que no estorba).
+   (0847 #2) Con el dueño de regreso como administrador, rutaViva120 devolvía la copia suelta (S, 0 ventas, sin enviar) antes que la de
+       su celular (arSt, con la venta y enviada): Rutas decía "todavía no manda su cierre" y el Cuadre $0. Ahora, si arSt es de hoy y
+       tiene ventas o ya se mandó, esa es la buena. */
+function aoApaga86() { try { if (S.role === 'admin' && S.arOn && (typeof NB === 'undefined' || !NB.on || NB.listo)) { S.arOn = false; S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: 'La app', x: 'Se cerró la app a media ruta del administrador: se recuperó su ruta' }); return true; } } catch (e) {} return false; }
+['pointerdown', 'touchstart', 'mousedown'].forEach(function (ev) {
+  window.addEventListener(ev, function (e) { var b = e.target && e.target.closest && e.target.closest('[data-act="arentrar"]'); if (b) aoApaga86(); }, true);
+});
+var _rdAo86b = render;
+render = function () { aoApaga86(); return _rdAo86b.apply(this, arguments); };
+function arBuena86() {
+  var a = S.arSt; if (!a || S.arOn || S.role !== 'admin') return null;
+  var hoy = iso(TODAY); if (a.rutaDia80 && a.rutaDia80 !== hoy) return null;
+  var vivas = (a.log || []).some(function (l) { return l && !l.anul; }), env = a.cierre && a.cierre.sent;
+  if (!vivas && !env) return null;
+  var s = S.chofHoy != null && +S.chofHoy === +ADM85 ? S : null;
+  if (s && ((s.log || []).some(function (l) { return l && !l.anul; }) || (s.cierre && s.cierre.sent))) return null;
+  return a;
+}
+var _rV86 = rutaViva120;
+rutaViva120 = function (id) { try { if (+id === +ADM85) { var a = arBuena86(); if (a) return a; } } catch (e) {} return _rV86.apply(this, arguments); };
+
+/* 65) (0839 #3) El signo menos no llega: el campo "Extra $" lo quita mientras se escribe. Ahora junto a "Agregar extra" hay un botón
+       "Cobrarle" que toma el mismo monto y concepto y lo anota como cobro (se descuenta de su sueldo), con confirmación. */
+function cobro86(id) {
+  var c = (S.choferes || []).filter(function (x) { return +x.id === +id; })[0]; if (!c) return;
+  var inp = document.getElementById('bn_' + id), cm = document.getElementById('bm_' + id), m = r2(Math.abs(num(String(inp && inp.value || '').replace(/[^\d.]/g, ''))));
+  if (!(m > 0)) { toast('Escribe el monto que le vas a cobrar'); return; }
+  var con = cm && String(cm.value || '').trim() || 'Cobro del administrador';
+  if (!confirm('¿Cobrarle ' + money(m) + ' a ' + c.n + '?\n\nMotivo: ' + con + '\n\nSe le descuenta de su sueldo.')) return;
+  S.faltantes.push({ ch: c.id, m: m, fecha: iso(TODAY), desc: true, pend: true, txt: con, cobro86: 1 });
+  S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'Le cobró ' + money(m) + ' a ' + c.n + ' (se descuenta de su sueldo): ' + con });
+  if (inp) inp.value = ''; if (cm) cm.value = '';
+  toast('Se le descuentan ' + money(m) + ' a ' + c.n + ' de su sueldo'); render();
+}
+window.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-act="cobro86"]'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation(); cobro86(+b.dataset.id); }, true);
+var _rdCb86 = render;
+render = function () {
+  var r = _rdCb86.apply(this, arguments);
+  try {
+    if (S.role === 'admin') Array.prototype.forEach.call(document.querySelectorAll('[data-act="bono"]'), function (b) {
+      if (b.nextElementSibling && b.nextElementSibling.dataset && b.nextElementSibling.dataset.act === 'cobro86') return;
+      var x = document.createElement('button'); x.className = 'btn sm sec'; x.style.marginTop = '4px'; x.style.marginLeft = '6px'; x.dataset.act = 'cobro86'; x.dataset.id = b.dataset.id; x.textContent = 'Cobrarle (descontar)';
+      b.parentNode.insertBefore(x, b.nextSibling);
+    });
+  } catch (e) {}
+  return r;
+};

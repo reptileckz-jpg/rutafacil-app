@@ -1990,3 +1990,34 @@ cuadreDia121 = function (d) {
   } catch (e) {}
   return T;
 };
+
+/* 86) (2037 #3) El dueño anulaba la gasolina inventada de un cierre ya enviado y nadie debía la diferencia: el gasto bajaba a $0, la
+       caja no cambiaba y no se creaba faltante. Ahora, si el dueño anula un gasto del chofer (lo pagó con lo cobrado) y el cierre de ese
+       día ya se envió, ese dinero se le anota al chofer como faltante y le llega aviso. */
+var _aH86g = anularHaz;
+anularHaz = function () {
+  var f = S.anF, it = null, ch = +S.chofHoy, env = false;
+  try { if (f && f.tipo === 'ch' && S.role === 'admin') { it = S.gch[f.i]; env = !!(S.cierre && (S.cierre.sent || S.cierre.enviado)) || !!S.recep; } } catch (e) {}
+  var r = _aH86g.apply(this, arguments);
+  try {
+    if (r !== false && it && env && (S.gch.indexOf(it) < 0 || it.anul) && !it.fal86 && num(it.m) > 0) {
+      it.fal86 = 1;
+      S.faltantes = S.faltantes || []; S.faltantes.push({ ch: ch, m: r2(num(it.m)), fecha: iso(TODAY), desc: true, pend: true, txt: 'Gasto anulado por el administrador: ' + (it.tipo || 'gasto') + ' de ' + money(num(it.m)) + ' (lo había pagado con lo cobrado)' });
+      S.rutaAv = S.rutaAv || {}; S.rutaAv[ch] = (S.rutaAv[ch] || []).concat(['El administrador anuló tu gasto de ' + (it.tipo || 'gasto') + ' (' + money(num(it.m)) + '). Ese dinero se te descuenta de tu pago.']);
+      S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'Anuló el gasto de ' + chofN(ch) + ' (' + (it.tipo || '') + ', ' + money(num(it.m)) + '): se le anota como faltante' });
+      toast('Se le anotan ' + money(num(it.m)) + ' a ' + chofN(ch));
+    }
+  } catch (e) {}
+  return r;
+};
+
+/* 87) (1826 #2) Un extra agregado por error ya no se podía quitar después del "Deshacer". Ahora cada extra pendiente tiene "Quitar". */
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="bono86x"]'); if (!b || S.role !== 'admin') return;
+  e.stopImmediatePropagation();
+  var x = (S.bonos || [])[+b.dataset.i]; if (!x || !x.pend) return;
+  if (!confirm('¿Quitar el extra de ' + money(num(x.m)) + ' a ' + chofN(x.ch) + '?')) return;
+  S.bonos.splice(+b.dataset.i, 1);
+  S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'Quitó el extra de ' + money(num(x.m)) + ' a ' + chofN(x.ch) + (x.mot ? ' (' + x.mot + ')' : '') });
+  toast('Extra quitado'); render();
+}, true);

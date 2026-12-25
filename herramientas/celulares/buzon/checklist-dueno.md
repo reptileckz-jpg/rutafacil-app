@@ -39,8 +39,8 @@
 - ⚠️ Cajas vacías y taras: compra bien; las del proveedor se olvidan (1223)
 ## Gastos fijos
 - ✅ "Lo que va a salir": exacto (1522)
-- ⚠️ Renta, luz, teléfono, plan del celular: sigue "undefined" (1522)
-- ⚠️ Cuándo tocan y de dónde se pagan: arrepentirse ya no inventa dinero; al reintentar no pregunta de dónde sale, y quedan botones sueltos (1736)
+- ✅ Renta, luz, teléfono, plan del celular: ya sin "undefined" (1736)
+- ⚠️ Cuándo tocan y de dónde se pagan: arrepentirse ya no inventa dinero; al reintentar no pregunta de dónde sale, y quedan botones sueltos (1736); al anular uno sigue como pagado (1756)
 ## Bienes
 - ⚠️ Alta: ya pregunta de dónde salió, pero "Deshacer" no regresa el dinero (1424); depreciación (0859)
 ## Vehículos
@@ -72,10 +72,10 @@
 - ✅ Transferencia que sí llegó (0812)
 - ⚠️ Pasar al banco y retiro en efectivo bien; por transferencia ya baja el banco, con tarjeta no (1424); aportes sin botón a la vista (1245)
 - ⚠️ Cierre de caja: no ajusta el faltante (0912)
-- ⚠️ Cerrar el mes: protege bien, pero no avisa de dinero ni sueldos pendientes (1547)
+- ✅ Cerrar el mes: avisa de sueldos pendientes, cuadra y protege el mes cerrado (1756)
 ## Encargado y vacaciones
-- ⚠️ Permiso de recibir cierres: ya no cambia precios, pero anula gastos del dueño (1424)
-- ⚠️ Los otros permisos se respetan (1424); Cuadre, Estadísticas y Personal cerrados, pero ve sueldos en Gastos (1522)
+- ⚠️ Encargado solo con recibir cierres: ve sueldos y puede quitar gastos fijos; anular y pagar ya bloqueados (1756)
+- ⚠️ Los otros permisos se respetan (1424); Cuadre, Estadísticas y Personal cerrados (1756)
 - ⚠️ Dinero que se le deja y regreso (0812, 0841)
 ## Otros
 - ✅ Descuadres: lo resuelto ya sale aparte (1522)

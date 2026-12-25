@@ -301,3 +301,27 @@ cambioDeDia = function () {
   } catch (e) { console.error('86 cdd', e); }
   return r;
 };
+
+/* 17) Adelantos (1954 #4, #5):
+       - si tampoco alcanza el banco, no deja darlo por transferencia;
+       - una vez: los adelantos que se anularon antes de esta versión ya no se descuentan. */
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="adelanto"]'); if (!b || S.role !== 'admin' || b.dataset.ok !== '1') return;
+  var ae = document.getElementById('adl_' + b.dataset.id), m = num(ae && ae.value); if (!(m > 0)) return;
+  if (cajaEsp() < m - 0.5 && bancoSaldo() < m - 0.5) { e.preventDefault(); e.stopImmediatePropagation(); toast('No alcanza: en la caja hay ' + money(cajaEsp()) + ' y en el banco ' + money(bancoSaldo()) + '. No se dio el adelanto.'); }
+}, true);
+function adMig86() {
+  try {
+    if (S.adMig86 || S.role !== 'admin') return; S.adMig86 = iso(TODAY);
+    var A = S.adelantos || [], n = 0;
+    (S.anulados || []).forEach(function (r) {
+      var it = r && r.item; if (!it || r.tipo !== 'g' || !/^Adelanto a /.test(it.n || '') || r.adMig86) return;
+      var nom = it.n.replace(/^Adelanto a /, ''), c = (S.choferes || []).filter(function (x) { return x && x.n === nom; })[0]; if (!c) return;
+      var a = A.filter(function (x) { return x && +x.ch === +c.id && x.pend && !x.anul86 && Math.abs(num(x.m) - num(it.m)) < 0.01; })[0];
+      if (a) { a.pend = false; a.anul86 = r.f || iso(TODAY); r.adMig86 = 1; n++; }
+    });
+    if (n) S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: 'La app', x: 'Ya no se descuentan ' + n + ' adelanto' + (n === 1 ? '' : 's') + ' que se habían anulado' });
+  } catch (e) {}
+}
+var _rdM86 = render;
+render = function () { adMig86(); return _rdM86.apply(this, arguments); };

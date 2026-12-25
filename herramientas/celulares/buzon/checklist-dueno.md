@@ -178,3 +178,7 @@
 - ⚠️ Trampa a ciegas: descubre 2 de 3; las cajas vacías no (0629)
 - ⚠️ URGENTE Venta del chofer y cerrar la app: con señal se pierde la venta completa; sin señal queda bien (0647)
 - ⚠️ Pagar la semana antes de la última ruta: se pierde la comisión de ese día (0716)
+- ✅ Transferencia del chofer: se confirma en Inicio antes de contar en el banco (0740)
+- ✅ Bajar el kilometraje de un vehículo: al chofer le sugiere el corregido (0740)
+- ⚠️ Aviso de salir a perder: bien en la primera vuelta; en la segunda no avisa (0740)
+- ⚠️ Ficha del cliente: "Pagos de hoy" muestra pagos de otros días (0740)

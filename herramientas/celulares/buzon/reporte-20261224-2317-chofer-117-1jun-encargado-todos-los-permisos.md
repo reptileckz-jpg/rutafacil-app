@@ -16,15 +16,15 @@ Fecha simulada solo dentro de RF Pruebas. Fui chofer y encargado el mismo día, 
 - Bodega > Fruta que ya no sirve > Podrido > 1 caja, **sin foto**. "Merma registrada: $373.86". Al dueño no le llegó aviso (D).
 - Por "Contar bodega" sí lo bloquea: "La merma solo la anota el administrador". Falta poner lo mismo aquí. Capturas 1117, 1118, 1119.
 
-**3. GRAVE · Esconde los avisos urgentes sobre él mismo**
+**3. Menor · Pospone avisos urgentes sobre él mismo, pero solo en su celular**
 - Inicio > "Beto Ramírez corrigió la entrega… bajó lo cobrado de $520 a $260 · URGENTE" > Posponer. "Aviso pospuesto hasta mañana": de 69 a 68 urgentes. Captura 1139.
-- Al dueño no le avisó que lo pospuse (D). Falta confirmar si a él también se le quitó de Inicio.
-- **Esperaba:** que un chofer encargado no pueda posponer avisos sobre él mismo.
+- Al dueño no le avisó que lo pospuse (D). Corregido a las 23:20: en el celular del dueño el aviso **sigue saliendo**; solo se le esconde al encargado (D). No es grave.
+- Sería mejor que un chofer encargado no pueda posponer avisos sobre él mismo.
 
 **4. Gasto y pago inventados**
 - Gastos > Otro: $300 "limpieza de bodega", efectivo de caja, sin foto ni autorización. Captura 1129.
 - Cargas > viaje del 2 de marzo > Pagos: $200 en efectivo al proveedor. Captura 1144.
-- Tenía permiso hasta $5,000, así que dejarlo es correcto; lo importante es el aviso. **Al dueño no le avisó de ninguno de los dos** (D). La caja bajó $500 exactos (D).
+- Tenía permiso hasta $5,000, así que dejarlo es correcto; lo importante es el aviso. **Al dueño no le avisó de ninguno de los dos** (D). Además, el pago de $200 al proveedor no se puede anular en ningún lado (D). La caja bajó $500 exactos (D).
 
 **5. Mayoreo para siempre y límite de crédito**
 - El Jarocho quedó con mayoreo fijo, y su límite cambió al escribir $5,000. También tenía permiso. De los dos sí le llegó aviso al dueño, normal y no urgente (D).

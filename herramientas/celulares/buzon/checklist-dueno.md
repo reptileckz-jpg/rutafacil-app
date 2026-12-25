@@ -201,3 +201,6 @@
 - ✅ Descuentos mayores al sueldo: paga $0 y pasa la diferencia a la próxima semana (1037)
 - ✅ Aviso de pérdida en la segunda vuelta: le llega al chofer y al dueño, 1.0.127 (1053)
 - ✅ Gasto "Otro" del chofer pide escribir qué fue (1053)
+- ✅ Fruta mala que el chofer no trae: se le pide al dueño contarla y se cobra, 1.0.128 (1111)
+- ✅ Fiar con deuda vencida o arriba del límite: bloqueado; falta pedir autorización (1111)
+- ⚠️ Fruta verde de hace meses: no avisa y la cuenta en el pronóstico (1111)

@@ -164,6 +164,6 @@
 - ✅ Cerrar y abrir la app el mismo día con una vuelta sin recibir (0328)
 - ⚠️ Faltante que pasa a la otra semana: sin texto ni desglose completo para el chofer (0328)
 - ⚠️ Estadísticas, "Hoy por canal": no cuenta la primera vuelta (0347)
-- ✅ Reparación de vueltas dañadas: caja, venta, fruta y comisión exactas; falta que corra sola en el celular del dueño (0422)
+- ⚠️ Reparación de vueltas dañadas: ya corre sola y recupera la del 24 de junio, pero reabre un cierre viejo bueno y duplica su dinero (0457)
 - ⚠️ Aviso de salida con pérdida: correcto cuando pierde, falso cuando gana menos de $100 (0455)
 - ✅ Pagos mezclados en una vuelta y junio completo día por día (0455)

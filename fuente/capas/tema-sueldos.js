@@ -61,7 +61,7 @@ szDesg=function(c){var k=szCalc(c),z=c.sz||{};if(z.tipo==='ninguno')return '';
 /* al pagar: queda hasta qué día se le pagó y el pago dice qué semana fue */
 window.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-act="pagarsz"]');if(!b)return;var c=chById118(b.dataset.id);if(!c)return;var k=szCalc(c);
  if(k.vacio){e.preventDefault();e.stopImmediatePropagation();toast('A '+c.n+' ya se le pagó esta semana');return}var n0=S.pagosSueldo.length;
- setTimeout(function(){if(S.pagosSueldo.length<=n0)return;var p=S.pagosSueldo[S.pagosSueldo.length-1];p.ini=k.ini;p.fin=k.hasta;p.n=(k.ini===k.hasta?fCorta118(k.ini):'Semana del '+fCorta118(k.ini)+' al '+fCorta118(k.hasta))+(k.fal.length?' · '+k.fal.length+' falta'+(k.fal.length===1?'':'s'):'');c.pagoHasta118=k.hasta;render()},0)},true);
+ setTimeout(function(){if(S.pagosSueldo.length<=n0)return;var p=S.pagosSueldo[S.pagosSueldo.length-1];p.ini=k.ini;p.fin=k.hasta;p.n=(k.ini===k.hasta?fCorta118(k.ini):(function(){var n=Math.round((dOf(k.hasta)-dOf(k.ini))/864e5)+1;return n>8?Math.round(n/7)+' semanas, del '+fCorta118(k.ini)+' al '+fCorta118(k.hasta):'Semana del '+fCorta118(k.ini)+' al '+fCorta118(k.hasta)})())/* 86 (0106 #6) */+(k.fal.length?' · '+k.fal.length+' falta'+(k.fal.length===1?'':'s'):'');c.pagoHasta118=k.hasta;render()},0)},true);
 
 /* ---------- antigüedad, vacaciones y aguinaldo (Ley Federal del Trabajo) ---------- */
 function anios118(c,al){if(!fechaOk118(c.ing))return 0;var a=dOf(c.ing),b=dOf(al||iso(TODAY)),n=b.getFullYear()-a.getFullYear();if(b.getMonth()<a.getMonth()||(b.getMonth()===a.getMonth()&&b.getDate()<a.getDate()))n--;return Math.max(0,n)}

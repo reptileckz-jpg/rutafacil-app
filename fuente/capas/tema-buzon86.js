@@ -2233,3 +2233,13 @@ km154 = function (c) {
     return { rec: rec, esp: esp, src: k.src + ', 2 vueltas', t: t, dif: Math.round(rec - esp) };
   } catch (e) { return k; }
 };
+
+/* 100) (0328 #5, 0841 #2) Avisos urgentes de fruta mala que no trajo seguían saliendo aunque ese faltante ya se cobró. Ahora se
+        quitan solos cuando el faltante ya no está pendiente (se pagó o se anuló). El faltante y el historial no cambian. */
+function fmVivo86(t) {
+  var m = /^URGENTE: (.+?) no trajo (\d+) cajas con fruta mala del cambio a cliente · se le anotó faltante de (.+)$/.exec(t || ''); if (!m) return true;
+  var ch = (S.choferes || []).filter(function (c) { return c && c.n === m[1]; })[0]; if (!ch) return true;
+  return (S.faltantes || []).some(function (f) { return f && f.fm66 && +f.ch === +ch.id && f.pend && money(num(f.m)) === m[3]; });
+}
+var _av86fm = avisos;
+avisos = function () { var a = _av86fm.apply(this, arguments); try { a = a.filter(function (x) { return typeof x !== 'string' || fmVivo86(x); }); } catch (e) {} return a; };

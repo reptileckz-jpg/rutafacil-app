@@ -218,3 +218,6 @@
 - ⚠️ Gasto fijo con varios meses atrasados: solo muestra uno y olvida los demás (1237)
 - ⚠️ Cerrar el mes: julio cuadra y queda bloqueado; los meses saltados ya no se pueden cerrar (1237)
 - ⚠️ Venta rápida sin regresar la vacía: el aviso no llega (1237)
+- ⚠️ Aviso de pérdida en otra vuelta: llegan los dos avisos, pero puede cancelar y vender igual (1302)
+- ✅ Tres vueltas en un día con un solo cierre final (1302)
+- ✅ Pedido sin entregar: sigue guardado al día siguiente (1302)

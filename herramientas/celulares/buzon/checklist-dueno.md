@@ -173,3 +173,6 @@
 - ✅ Reparación de cierres viejos: ya no reabre los recibidos y avisa (0601)
 - ✅ Dos vueltas con señal sin recibir la primera: un cierre exacto (0601)
 - ⚠️ Perdonar a un cliente que debe: avisa que sí, pero sigue bloqueado y pierde su límite (0601)
+- ⚠️ URGENTE Abono y cerrar la app: la deuda se descuenta doble o no se descuenta (0629)
+- ⚠️ Cobrarle al chofer un monto: no existe, y un extra negativo se vuelve bono (0629)
+- ⚠️ Trampa a ciegas: descubre 2 de 3; las cajas vacías no (0629)

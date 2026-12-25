@@ -103,3 +103,5 @@
 - ⚠️ Textos y botones que no caben: Gastos fijos, Gastos, Vehículos, Cargas, Bodega (1736)
 - ⚠️ Diseño en pantallas de reparto, vistas con el dueño repartiendo (1748)
 - ⬜ Diseño con la cuenta del chofer
+- ⚠️ El dueño sale a repartir: su cierre y sus ventas pueden perderse aunque toque "Volver a administrador" (1815)
+- ⚠️ Venta rápida: cobra bien, pero la caja vacía que no regresan se pierde (1815)

@@ -505,7 +505,9 @@ anularHaz = function () {
   var r = _aH86c.apply(this, arguments);
   try {
     if (r === false || !it || S.gastos.indexOf(it) >= 0) return r;
-    if (!/^(Gasto de ruta|Combustible de reparto)$/.test(it.t || '') || it.caja !== false || it.tmp || !(num(it.m) > 0)) return r;
+    if (!/^(Gasto de ruta|Combustible de reparto)$/.test(it.t || '') || it.caja !== false || !(num(it.m) > 0)) return r;
+    var nom0 = String(it.n || '').split(' · ')[0], c0 = (S.choferes || []).filter(function (x) { return x && x.n === nom0; })[0];
+    if (it.tmp && c0) { var ci0 = nbRGet(c0.id, 'cierre'); if (!(ci0 && ci0.sent)) return r; } /* 31 (2348 #1): un gasto de la ruta de hoy cuenta si ya mandó su cierre */
     var nom = String(it.n || '').split(' · ')[0], c = (S.choferes || []).filter(function (x) { return x && x.n === nom; })[0]; if (!c) return r;
     if (confirm('Este gasto (' + money(num(it.m)) + ') ' + c.n + ' lo pagó con lo que cobró.\n\nSi no se hizo, ese dinero lo tiene él.\nAceptar = se le anota como faltante\nCancelar = no se le cobra')) {
       S.faltantes = S.faltantes || []; S.faltantes.push({ ch: +c.id, m: r2(num(it.m)), fecha: iso(TODAY), desc: true, pend: true, txt: 'Gasto anulado: ' + (it.n || it.t), gAn86: 1 });
@@ -610,7 +612,7 @@ window.addEventListener('click', function (e) {
        - el cambio de día corrige la fecha si es distinta (antes solo si era posterior);
        - el rescate no guarda una ruta si ya hay otra con las mismas ventas;
        - reparación: si ya quedó repetida, se deja una sola, con la fecha de la ruta, y la otra se guarda aparte (S.dup86). */
-function firma86(L) { try { var a = (L || []).filter(function (l) { return l && !l.anul; }).map(function (l) { return [l.c, r2(num(l.total)), num(l.R), r2(num(l.M)), l.h || ''].join('|'); }); return a.length ? a.join(';') : ''; } catch (e) { return ''; } }
+function firma86(L) { try { var a = (L || []).filter(function (l) { return l && !l.anul; }).map(function (l) { return l.id ? String(l.id) : null; }); return a.length && a.indexOf(null) < 0 ? a.join(';') : ''; /* 30 · por id de venta (2341): ventas iguales de días distintos ya no se confunden */ } catch (e) { return ''; } }
 function dupRH86() {
   try {
     if (S.role !== 'admin' || S.atr93) return false;
@@ -633,3 +635,27 @@ function dupRH86() {
 }
 var _rdD86 = render;
 render = function () { try { if (dupRH86() && typeof nbEmpuja === 'function') setTimeout(nbEmpuja, 0); } catch (e) {} return _rdD86.apply(this, arguments); };
+
+/* 30b) (2341) Reparación de la reparación: con la firma por id, se regresan las rutas que se movieron de fecha por error
+        y la ruta del día correcto se pone en su fecha. Una sola vez. S.dup86 sin repetidos. */
+function rep86b() {
+  try {
+    if (S.role !== 'admin' || S.rep86b) return false; S.rep86b = iso(TODAY);
+    var RH = S.rutasHist || [], D = S.dup86 || [], cam = [];
+    var vis = []; S.dup86 = D.filter(function (d) { var k = d && d.rh86 ? JSON.stringify([d.rh86.ch, d.rh86.f, firma86(d.rh86.log)]) : JSON.stringify(d); if (vis.indexOf(k) >= 0) return false; vis.push(k); return true; });
+    RH.forEach(function (e) {
+      if (!e || !e.f86) return;
+      var d = S.dup86.filter(function (x) { return x && x.rh86 && +x.rh86.ch === +e.ch && x.rh86.f === e.f; })[0];
+      if (d && firma86(d.rh86.log) && firma86(d.rh86.log) !== firma86(e.log)) { cam.push(chofN(+e.ch) + ': ' + fCorta91(e.f) + ' → ' + fCorta91(e.f86)); e.f = e.f86; delete e.f86; }
+    });
+    S.dup86.forEach(function (d) {
+      if (!d || !d.rh86) return; var fr = firma86(d.rh86.log); if (!fr) return;
+      var e = RH.filter(function (x) { return x && +x.ch === +d.rh86.ch && x.f !== d.rh86.f && firma86(x.log) === fr; })[0];
+      if (e && !RH.some(function (x) { return x && x !== e && +x.ch === +e.ch && x.f === d.rh86.f && firma86(x.log) === fr; })) { cam.push(chofN(+e.ch) + ': ' + fCorta91(e.f) + ' → ' + fCorta91(d.rh86.f)); e.f86 = e.f; e.f = d.rh86.f; }
+    });
+    if (cam.length) S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: 'La app', x: 'Se corrigió la fecha de rutas guardadas: ' + cam.join('; ') });
+    return !!cam.length;
+  } catch (e) { return false; }
+}
+var _rdRb86 = render;
+render = function () { try { if (rep86b() && typeof nbEmpuja === 'function') setTimeout(nbEmpuja, 0); } catch (e) {} return _rdRb86.apply(this, arguments); };

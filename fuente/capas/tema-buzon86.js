@@ -2691,3 +2691,43 @@ render = function () {
 /* al guardar la entrega se borra */
 var _eG86d = typeof entGuardar === 'function' ? entGuardar : null;
 window.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-act="confok"],[data-act="entok"],[data-act="guardar"]'); if (b && S.role === 'rep') setTimeout(function () { if (!S.tab || S.tab.rep !== 'entrega') dr86Borra(); }, 50); }, true);
+
+/* 124) (1159 #9) En "¿Quién fue por la fruta?" el dueño salía dos veces: con su nombre y como "Yo". Se quita el botón con su nombre. */
+var _rdQy86 = render;
+render = function () {
+  var r = _rdQy86.apply(this, arguments);
+  try {
+    if (S.role === 'admin' && document.querySelector('[data-act="cmset"][data-k="quien"][data-v="yo"]')) {
+      var b = document.querySelector('[data-act="cmset"][data-k="quien"][data-v="' + ADM85 + '"]'); if (b && S.cm && S.cm.quien !== String(ADM85)) b.remove();
+    }
+  } catch (e) {}
+  return r;
+};
+
+/* 125) (1159 #4, 1201 #1) Transferencia del chofer sin ninguna prueba, y "¿Guardar la entrega?" decía "Pagó $450" sin decir que fue
+         transferencia. Ahora la ventana dice la forma de pago, y antes de guardar pide los últimos números del folio o la clave de
+         rastreo del comprobante; queda anotado en la venta para que el dueño lo busque en su banco. */
+function fp86() { var f = (S.d && S.d.forma) || 'efe'; return f; }
+var _eR86 = entResumen;
+entResumen = function () {
+  var h = _eR86.apply(this, arguments);
+  try {
+    var f = fp86(); if (f === 'efe') return h;
+    var k = entregaCalc(), t = f === 'trans' ? 'Por transferencia (todo)' : f === 'tarj' ? 'Con tarjeta (todo)' : 'Mixto: ' + money(num(document.getElementById('pmix') ? document.getElementById('pmix').value : S.d.mix)) + (S.d.mixT === 'tarj' ? ' con tarjeta' : ' por transferencia') + ', lo demás en efectivo';
+    h = h.replace(rw('Pagó', money(k.pago) + (k.abono > 0 ? ' + abono ' + money(k.abono) : '')), rw('Pagó', money(k.pago) + (k.abono > 0 ? ' + abono ' + money(k.abono) : '')) + rw('Forma de pago', t));
+  } catch (e) {}
+  return h;
+};
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="guardar"]'); if (!b || S.role !== 'rep' || !S.d) return;
+  try {
+    var f = fp86(); if (!(f === 'trans' || (f === 'mixto' && S.d.mixT !== 'tarj'))) return; if (S.d.folio86) return;
+    var v = window.__pnTest ? (window.__folio86 || '1234') : prompt('¿Cuáles son los últimos 4 números del folio o de la clave de rastreo del comprobante?\n(Pídele al cliente que te enseñe su comprobante)');
+    v = String(v || '').replace(/\s/g, '');
+    if (v.length < 4) { e.preventDefault(); e.stopImmediatePropagation(); toast('Escribe al menos 4 números del comprobante de la transferencia'); return; }
+    S.d.folio86 = v.slice(-8);
+    var n0 = (S.log || []).length, b0 = (S.bancoMov || []).length, fo = v.slice(-8);
+    setTimeout(function () { try { var l = (S.log || [])[S.log.length - 1]; if (S.log.length > n0 && l && !l.folio86) l.folio86 = fo;
+      (S.bancoMov || []).slice(b0).forEach(function (x) { if (x && x.t === 'Transferencia' && !x.folio86) { x.folio86 = fo; x.n = (x.n || '') + ' · folio …' + fo; } }); } catch (er) {} }, 60);
+  } catch (er) {}
+}, true);

@@ -165,7 +165,7 @@
 - ⚠️ Faltante que pasa a la otra semana: sin texto ni desglose completo para el chofer (0328)
 - ⚠️ Estadísticas, "Hoy por canal": no cuenta la primera vuelta (0347)
 - ⚠️ Reparación de vueltas dañadas: ya corre sola y recupera la del 24 de junio, pero reabre un cierre viejo bueno y duplica su dinero (0457)
-- ⚠️ Aviso de salida con pérdida: se contradice en las cajas que faltan (0601)
+- ✅ Aviso de salida con pérdida o casi sin ganancia: ya coincide con las cajas (0647)
 - ✅ Pagos mezclados en una vuelta y junio completo día por día (0455)
 - ✅ Cierre atrasado con dinero y vacías de menos: lo cobra y sale en su pago (0545)
 - ✅ Dos vueltas sin señal que llegan juntas (0545)
@@ -176,3 +176,4 @@
 - ⚠️ URGENTE Abono y cerrar la app: la deuda se descuenta doble o no se descuenta (0629)
 - ⚠️ Cobrarle al chofer un monto: no existe, y un extra negativo se vuelve bono (0629)
 - ⚠️ Trampa a ciegas: descubre 2 de 3; las cajas vacías no (0629)
+- ⚠️ URGENTE Venta del chofer y cerrar la app: con señal se pierde la venta completa; sin señal queda bien (0647)

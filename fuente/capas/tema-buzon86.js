@@ -2198,6 +2198,10 @@ render = function () {
 function encHoy86(id, f) {
   try {
     var P = S.vacPlan; if (P && +P.ch === +id && f >= P.desde && f <= P.hasta) return true;
+    /* 131) (1423 #1) el día que hizo un viaje de carga también trabajó: no es falta */
+    var ch = (S.choferes || []).filter(function (x) { return +x.id === +id; })[0];
+    if (ch && (S.vjHist || []).some(function (x) { return x && (x.quien === ch.n || +x.quien === +id || +x.ch === +id) && String(x.f || '').slice(0, 10) === f; })) return true;
+    if ((S.cargas || []).some(function (c) { return c && c.vw && (+c.vw.quien === +id || (ch && c.vw.quien === ch.n)) && String(c.fecha || '').slice(0, 10) === f; })) return true;
     var E = S.enc; if (E && +E.ch === +id && (!E.desde || f >= E.desde) && (!E.hasta || f <= E.hasta)) return true;
     if ((S.encHist86 || []).some(function (x) { return x && +x.ch === +id && f >= x.desde && f <= x.hasta; })) return true;
   } catch (e) {}
@@ -2804,3 +2808,37 @@ avDestino = function (x) {
   try { if (/Pésala tú en la bodega|Contar bodega/.test(String(x || ''))) { r.t = 'bodega'; setTimeout(function () { try { marca78('[data-act="registrarcnt"]', 'Baja a "Contar bodega y merma"'); } catch (e) {} }, 150); } } catch (e) {}
   return r;
 };
+
+/* 132) (1423 #2, 1401 #5) Un gasto inventado de $350 con foto negra no avisaba: solo quedaba un renglón dentro de "Lo que pasó hoy".
+         Ahora cada gasto del chofer le llega al dueño como aviso (los sospechosos ya eran URGENTE), y si la foto sale casi negra
+         se dice "la foto sale negra: no se ve el ticket". Lo mismo con las fotos de la revisión de la mañana: si salen negras,
+         al chofer se le pide repetirla con luz. */
+function oscura86(src, cb) {
+  try {
+    if (!src || typeof src !== 'string') return cb(false);
+    var im = new Image(); im.onload = function () {
+      try { var c = document.createElement('canvas'), w = c.width = 24, h = c.height = 24, x = c.getContext('2d'); x.drawImage(im, 0, 0, w, h); var d = x.getImageData(0, 0, w, h).data, s = 0;
+        for (var i = 0; i < d.length; i += 4) s += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]; cb(s / (d.length / 4) < 18); } catch (e) { cb(false); }
+    }; im.onerror = function () { cb(false); }; im.src = src;
+  } catch (e) { cb(false); }
+}
+var _u79R86 = u79Revisa;
+u79Revisa = function () {
+  var r = _u79R86.apply(this, arguments);
+  try {
+    if (S.role !== 'rep' || S.chofHoy == null) return r;
+    var n = chofN(S.chofHoy); S.g86av = S.g86av || {};
+    (S.gch || []).forEach(function (g, i) {
+      if (!g) return; var k = iso(TODAY) + '|' + i + '|' + g.h + '|' + g.m; if (S.g86av[k]) return; S.g86av[k] = 1;
+      var t = n + ' anotó un gasto: ' + (g.tipo || 'Gasto') + ' ' + money(num(g.m)) + (g.nota ? ' "' + String(g.nota).slice(0, 50) + '"' : '') + '. Revisa la foto del ticket al recibir su cierre.';
+      oscura86(g.foto, function (neg) { try { S.avPrecio = S.avPrecio || []; S.avPrecio.push(neg ? 'URGENTE: ' + t.replace('Revisa la foto del ticket al recibir su cierre.', 'La foto sale negra: no se ve el ticket. Pídeselo.') : t); } catch (e) {} });
+    });
+  } catch (e) {}
+  return r;
+};
+/* fotos de la revisión de la mañana */
+document.addEventListener('change', function (e) {
+  var t = e.target; if (!t || t.type !== 'file' || S.role !== 'rep') return;
+  var f = t.files && t.files[0]; if (!f || !/^image\//.test(f.type)) return;
+  try { var rd = new FileReader(); rd.onload = function () { oscura86(rd.result, function (neg) { if (neg) { try { toast('La foto salió muy oscura: tómala otra vez con luz'); } catch (er) {} } }); }; rd.readAsDataURL(f); } catch (er) {}
+}, true);

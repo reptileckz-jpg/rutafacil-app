@@ -518,3 +518,18 @@ anularHaz = function () {
 /* los avisos que ya se guardaron con "URGENTE · " pasan a "URGENTE: " (un solo formato) */
 var _rdUF86 = render;
 render = function () { try { var A = S.avPrecio || []; for (var i = 0; i < A.length; i++) if (typeof A[i] === 'string' && A[i].indexOf('URGENTE · ') === 0) A[i] = 'URGENTE: ' + A[i].slice(10); } catch (e) {} return _rdUF86.apply(this, arguments); };
+
+/* 25) (2253 #1, 2247 #1) Cobrar, cancelar y quedarse el dinero: al recibir el cierre, la app pregunta por cada entrega cancelada que ya
+       estaba cobrada si el chofer le devolvió el dinero al cliente. Si no, se le anota el faltante. */
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="rcabre"]'); if (!b || S.role !== 'admin') return;
+  try {
+    var ch = +S.chofHoy, L = cancL().filter(function (x) { return x && +x.ch === ch && num(x.cobro) > 0 && !x.res86; });
+    L.forEach(function (x) {
+      var dev = confirm('Al recibir: ' + chofN(ch) + ' canceló la entrega de ' + x.n + ' después de cobrarle ' + money(num(x.cobro)) + ' (motivo: ' + x.mot + ').\n\n¿Le devolvió ese dinero al cliente?\nAceptar = sí, se lo devolvió\nCancelar = no, se le cobra a ' + chofN(ch));
+      x.res86 = { dev: dev, f: iso(TODAY), q: quien() };
+      if (!dev) { S.faltantes = S.faltantes || []; S.faltantes.push({ ch: ch, m: r2(num(x.cobro)), fecha: iso(TODAY), desc: true, pend: true, txt: 'Cobró y canceló la entrega de ' + x.n, can86: 1 }); S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'Le anotó a ' + chofN(ch) + ' ' + money(num(x.cobro)) + ': cobró y canceló la entrega de ' + x.n }); toast('Se le anotaron ' + money(num(x.cobro)) + ' a ' + chofN(ch)); }
+      else S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: chofN(ch) + ' sí le devolvió ' + money(num(x.cobro)) + ' a ' + x.n });
+    });
+  } catch (er) {}
+}, true);

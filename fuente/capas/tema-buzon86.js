@@ -346,3 +346,15 @@ window.addEventListener('click', function (e) {
     } catch (er) {}
   }, 20);
 }, true);
+
+/* 19) "Llegaste con … · Abrir su entrega" (1958 #3, 1945 chofer #4): abre la entrega de ESE cliente (por su id, no por su lugar en
+       la lista) y la tarjeta se quita en cuanto ya se le entregó. */
+function mjK86(x) { try { if (!x || !x.c) return -1; for (var k = 0; k < S.stops.length; k++) { if (S.stops[k] && +S.stops[k].c === +x.c.id && !S.stops[k].done) return k; } } catch (e) {} return -1; }
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="mjent"]'); if (!b) return;
+  var x = S.mjLlega; if (!x) return; var k = mjK86(x);
+  if (k < 0) { e.preventDefault(); e.stopImmediatePropagation(); S.mjLlega = null; toast('A ' + x.c.n + ' ya le entregaste'); render(); return; }
+  x.k = k;
+}, true);
+var _mjL86 = mjLlegaHTML;
+mjLlegaHTML = function () { try { if (S.mjLlega && mjK86(S.mjLlega) < 0) { S.mjLlega = null; return ''; } } catch (e) {} return _mjL86.apply(this, arguments); };

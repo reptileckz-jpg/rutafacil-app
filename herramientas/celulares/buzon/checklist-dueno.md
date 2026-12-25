@@ -33,7 +33,7 @@
 - ⚠️ Camión, Nissan y Tornado: odómetro arreglado (1424); falta el consumo de la Tornado (1223)
 ## Bodega
 - ⚠️ Recibir lo que regresa el chofer: dinero y fruta bien; dice "Todo cuadra" antes de avisar que falta fruta (1945); contando se descubre la venta cancelada (2012)
-- ⚠️ Segunda vuelta del chofer: dinero bien; cuenta doble la carga (1945)
+- ✅ Segunda vuelta sin recibir: sigue pendiente al otro día con su dinero (1.0.122, 0511)
 - ⚠️ Inventario y conteo: exacto; con sobrantes ofrece causas de faltante (1547)
 - ⚠️ Maduración: el clima y el método no cuentan (0912)
 - ✅ Merma (0912) y remate de fruta pasada (1552)
@@ -158,7 +158,7 @@
 - ⚠️ Encargado: los avisos falsos viejos no se limpian (0355) y descuenta fruta con "Ya no está" (0422)
 - ⚠️ Regreso de vacaciones: cuenta 266 cosas falsas y no pide cuentas del efectivo (0422)
 - ✅ Encargado: no puede pagarse, quitarse faltantes, retirar ni ver Cuadre y Estadísticas (0159)
-- ⚠️ URGENTE Segunda vuelta sin recibir: ya no copia dinero, pero desaparece de pendientes y no se puede recibir (0357)
+- ✅ Segunda vuelta sin recibir: sigue pendiente al otro día con su dinero (1.0.122, 0511)
 - ✅ Dos vueltas recibidas el mismo día: caja y bodega exactas (0247)
 - ✅ Dos vueltas sin recibir ninguna: se juntan en un cierre y se reciben atrasadas exactas (0328)
 - ✅ Cerrar y abrir la app el mismo día con una vuelta sin recibir (0328)

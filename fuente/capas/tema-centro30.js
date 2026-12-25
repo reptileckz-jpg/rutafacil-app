@@ -49,7 +49,7 @@ function c30Items() {
     if (cr && vale('cr:dec')) L.push({ id: 'cr:dec', sec: 'clientes', u: false, t: 'Créditos por decidir (' + cr + ')', cred: 1 });
   } catch (e) {}
   var vis = {};
-  return L.filter(function (o) { var k = o.t.toLowerCase().replace(/\s*[·(].*$/, '').trim(); if (vis[k]) return false; vis[k] = 1; return true; });
+  return L.filter(function (o) { var k = String(o.av || o.t).toLowerCase().trim(); /* 86 · texto completo: antes todos los 'URGENTE · …' y gastos distintos se tapaban entre sí (2240) */ if (vis[k]) return false; vis[k] = 1; return true; });
 }
 function c30Grupos() {
   var G = {}; c30Items().forEach(function (o) { (G[o.sec] = G[o.sec] || []).push(o); });

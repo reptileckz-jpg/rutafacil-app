@@ -328,11 +328,7 @@ render = function () { adMig86(); return _rdM86.apply(this, arguments); };
 
 /* 18) Cobrar y cancelar la entrega (1954 #2, 1958 #2, 2012 dueño #7): si ya había cobrado, al dueño le llega URGENTE, con el dinero que
        tiene que traer de regreso. */
-var _rdU86 = render;
-render = function () {
-  try { var A = S.avPrecio || []; for (var i = 0; i < A.length; i++) { var x = A[i]; if (typeof x === 'string' && /canceló la entrega de/.test(x) && /ya había cobrado/.test(x) && !/URGENTE/.test(x)) A[i] = 'URGENTE · ' + x + '. Revisa que ese dinero llegue en su cierre.'; } } catch (e) {}
-  return _rdU86.apply(this, arguments);
-};
+/* (el aviso viejo ya no se transforma: se manda uno solo, abajo) */
 window.addEventListener('click', function (e) {
   var b = e.target.closest && e.target.closest('[data-act="cancelent"]'); if (!b) return;
   var n0 = cancL().length;
@@ -340,7 +336,7 @@ window.addEventListener('click', function (e) {
     try {
       cancL().slice(n0).forEach(function (x) {
         if (!(num(x.cobro) > 0)) return;
-        S.avPrecio.push('URGENTE · ' + chofN(x.ch) + ' canceló la entrega de ' + x.n + ' después de cobrarle ' + money(num(x.cobro)) + ' (motivo: ' + x.mot + '). Revisa que ese dinero llegue en su cierre.');
+        S.avPrecio.push('URGENTE: ' + chofN(x.ch) + ' canceló la entrega de ' + x.n + ' después de cobrarle ' + money(num(x.cobro)) + ' (motivo: ' + x.mot + '). Revisa que ese dinero llegue en su cierre.');
       });
       render();
     } catch (er) {}
@@ -392,7 +388,7 @@ window.addEventListener('click', function (e) {
   setTimeout(function () {
     try {
       if (!S.salida.ok || !v || S.salida.perd86) return; S.salida.perd86 = 1;
-      S.avPrecio.push('URGENTE · ' + chofN(S.chofHoy) + ' salió con ' + v.cajas + ' caja' + (v.cajas === 1 ? '' : 's') + ': la vuelta sale con pérdida (' + money(v.gana) + '). ' + (v.min == null ? 'El precio de hoy (' + money(v.pv) + ') no cubre lo que cuesta la caja (' + money(v.cc) + ').' : 'Para no perder hacían falta ' + v.min + ' cajas.'));
+      S.avPrecio.push('URGENTE: ' + chofN(S.chofHoy) + ' salió con ' + v.cajas + ' caja' + (v.cajas === 1 ? '' : 's') + ': la vuelta sale con pérdida (' + money(v.gana) + '). ' + (v.min == null ? 'El precio de hoy (' + money(v.pv) + ') no cubre lo que cuesta la caja (' + money(v.cc) + ').' : 'Para no perder hacían falta ' + v.min + ' cajas.'));
       render();
     } catch (er) {}
   }, 30);
@@ -512,10 +508,13 @@ anularHaz = function () {
     var nom = String(it.n || '').split(' · ')[0], c = (S.choferes || []).filter(function (x) { return x && x.n === nom; })[0]; if (!c) return r;
     if (confirm('Este gasto (' + money(num(it.m)) + ') ' + c.n + ' lo pagó con lo que cobró.\n\nSi no se hizo, ese dinero lo tiene él.\nAceptar = se le anota como faltante\nCancelar = no se le cobra')) {
       S.faltantes = S.faltantes || []; S.faltantes.push({ ch: +c.id, m: r2(num(it.m)), fecha: iso(TODAY), desc: true, pend: true, txt: 'Gasto anulado: ' + (it.n || it.t), gAn86: 1 });
-      S.avPrecio.push('URGENTE · Se le anotó a ' + c.n + ' un faltante de ' + money(num(it.m)) + ' por un gasto que no se hizo.');
+      S.avPrecio.push('URGENTE: Se le anotó a ' + c.n + ' un faltante de ' + money(num(it.m)) + ' por un gasto que no se hizo.');
       S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'Le anotó a ' + c.n + ' un faltante de ' + money(num(it.m)) + ' (gasto anulado: ' + (it.n || it.t) + ')' });
       toast('Se le anotó a ' + c.n + ' el faltante de ' + money(num(it.m))); render();
     }
   } catch (e) {}
   return r;
 };
+/* los avisos que ya se guardaron con "URGENTE · " pasan a "URGENTE: " (un solo formato) */
+var _rdUF86 = render;
+render = function () { try { var A = S.avPrecio || []; for (var i = 0; i < A.length; i++) if (typeof A[i] === 'string' && A[i].indexOf('URGENTE · ') === 0) A[i] = 'URGENTE: ' + A[i].slice(10); } catch (e) {} return _rdUF86.apply(this, arguments); };

@@ -117,3 +117,11 @@ render = function () {
   '#toast,.toast{max-width:min(92vw,560px)!important;min-width:min(80vw,320px)}',
   'main .step > button{min-width:48px;min-height:48px}'
 ].join('\n'); document.head.appendChild(st); } catch (e) {} })();
+
+/* 9) Al entregar ya no propone más fruta de la que trae el camión (1748 #2). Lo que pidió el cliente sigue como propuesta si sí alcanza. */
+var _rD86 = resetDraft;
+resetDraft = function (c) {
+  var r = _rD86.apply(this, arguments);
+  try { if (S.role === 'rep' && S.salida && S.salida.ok && S.d) { var R = Math.max(0, num(S.inv.reparto)), M = Math.max(0, num(S.inv.repartoKg)); if (num(S.d.R) > R) S.d.R = R; if (num(S.d.M) > M) S.d.M = M; } } catch (e) {}
+  return r;
+};

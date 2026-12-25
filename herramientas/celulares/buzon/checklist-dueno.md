@@ -108,5 +108,5 @@
 - ⚠️ Diseño en pantallas de reparto, vistas con el dueño repartiendo (1748)
 - ⚠️ Diseño con la cuenta del chofer: 4 pestañas antes de iniciar el día, sin textos cortados pero desiguales; falta verlo en ruta (1854)
 - ⚠️ Diseño con el celular acostado: botones que tapan y poco espacio (1854)
-- ⚠️ El dueño sale a repartir: su cierre no sale si `chofHoy` ya era el dueño; causa confirmada (1854)
+- ⚠️ El dueño sale a repartir: en la 1.0.114 su cierre sigue sin salir; causa exacta en el reporte (1929)
 - ⚠️ Venta rápida: cobra bien, pero la caja vacía que no regresan se pierde (1815)

@@ -2301,3 +2301,24 @@ render = function () {
   } catch (e) {}
   return r;
 };
+
+/* 104) (0859 #13) Compras: "Más barato $0.00" y "Última compra $0.00" salían por cargas sin precio. Ya no se cuentan las que no
+        tienen precio. */
+var _sC86 = serieCompras;
+serieCompras = function () {
+  var o = _sC86.apply(this, arguments) || {};
+  try { Object.keys(o).forEach(function (k) { o[k] = (o[k] || []).filter(function (x) { return x && num(x.p) > 0.005; }); if (!o[k].length) delete o[k]; }); } catch (e) {}
+  return o;
+};
+
+/* 105) (0859 #15) "Plan Samsung A15 de reparto (undefined)" en Gastos fijos, y cobraba un mes antes del alta del celular. Ahora el
+        nombre no trae "(undefined)" y el gasto fijo empieza el día que se dio de alta (como los gastos fijos nuevos). */
+var _bF86 = bienFijo;
+bienFijo = function (b) {
+  var r = _bF86.apply(this, arguments);
+  try {
+    var f = (S.fijos || []).filter(function (x) { return x && b && x.bien === b.id; })[0];
+    if (f) { f.n = String(f.n || '').replace(/ \((undefined|null|)\)$/, ''); if (!f.alta74 && !f.pag) f.alta74 = (b.fecha && fechaOk118(b.fecha) ? b.fecha : iso(TODAY)); }
+  } catch (e) {}
+  return r;
+};

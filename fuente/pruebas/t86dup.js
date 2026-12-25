@@ -6,7 +6,7 @@ let r=await p.evaluate(()=>{S.role='admin';S.atr93=null;var d1=addD121(iso(TODAY
  S.rutasHist=[{f:d1,ch:ADM85,log:JSON.parse(JSON.stringify(lg)),enviado:true,res:{},cierreReg82:reg},{f:d2,ch:ADM85,log:JSON.parse(JSON.stringify(lg)),enviado:true,res:{},cierreReg82:reg,rescate86:1}];
  var c0=cajaEsp();render();var c1=cajaEsp();var L=S.rutasHist.filter(e=>+e.ch===+ADM85);return {c0,c1,n:L.length,f:L[0]&&L[0].f,d2,dup:(S.dup86||[]).length}});
 ok(r.n===1&&r.f===r.d2&&r.dup===1,'queda una sola ruta, con la fecha de la ruta',r);ok(r.c1<=r.c0,'la caja no sube',r);
-r=await p.evaluate(()=>{S.rep86b=null;var d0=addD121(iso(TODAY),-8),d1=addD121(iso(TODAY),-6),d2=addD121(iso(TODAY),-4);var A=[{id:'en44',c:S.cli[0].id,R:1,M:0,total:450}],B=[{id:'en4a',c:S.cli[0].id,R:1,M:0,total:450}];
+r=await p.evaluate(()=>{S.rep86b2=null;var d0=addD121(iso(TODAY),-8),d1=addD121(iso(TODAY),-6),d2=addD121(iso(TODAY),-4);var A=[{id:'en44',c:S.cli[0].id,R:1,M:0,total:450}],B=[{id:'en4a',c:S.cli[0].id,R:1,M:0,total:450}];
  S.rutasHist=[{f:d2,f86:d0,ch:ADM85,log:A,enviado:true,res:{}},{f:d1,ch:ADM85,log:B,enviado:true,res:{}}];S.dup86=[{rh86:{f:d2,ch:ADM85,log:B,rescate86:1}},{rh86:{f:d2,ch:ADM85,log:B,rescate86:1}}];render();
  var g=id=>S.rutasHist.filter(e=>e.log[0].id===id)[0].f;return {a:g('en44')===d0,b:g('en4a')===d2,n:S.rutasHist.length,dup:S.dup86.length}});
 ok(r.a&&r.b&&r.n===2&&r.dup===1,'repara una ruta movida por error y pone la buena en su fecha',r);

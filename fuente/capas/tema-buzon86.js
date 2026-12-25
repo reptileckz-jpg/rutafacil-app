@@ -648,9 +648,11 @@ render = function () { try { if (dupRH86() && typeof nbEmpuja === 'function') se
 
 /* 30b) (2341) Reparación de la reparación: con la firma por id, se regresan las rutas que se movieron de fecha por error
         y la ruta del día correcto se pone en su fecha. Una sola vez. S.dup86 sin repetidos. */
+/* las reparaciones de una vez esperan a que el negocio ya esté cargado (de la nube, si hay nube) */
+function listo86() { try { if (typeof NB !== 'undefined' && NB.on && !NB.listo) return false; return !!(S.rutasHist && S.rutasHist.length); } catch (e) { return false; } }
 function rep86b() {
   try {
-    if (S.role !== 'admin' || S.rep86b) return false; S.rep86b = iso(TODAY);
+    if (S.role !== 'admin' || S.rep86b2 || !listo86()) return false; S.rep86b2 = iso(TODAY);
     var RH = S.rutasHist || [], D = S.dup86 || [], cam = [];
     var vis = []; S.dup86 = D.filter(function (d) { var k = d && d.rh86 ? JSON.stringify([d.rh86.ch, d.rh86.f, firma86(d.rh86.log)]) : JSON.stringify(d); if (vis.indexOf(k) >= 0) return false; vis.push(k); return true; });
     RH.forEach(function (e) {
@@ -738,7 +740,7 @@ document.addEventListener('click', function (e) { var b = e.target.closest && e.
        - "Registrar como merma" (tirar) tampoco lo puede hacer. */
 function encLimpia86() {
   try {
-    if (S.encLimp86) return; S.encLimp86 = iso(TODAY);
+    if (S.encLimp86b || !listo86()) return; S.encLimp86b = iso(TODAY);
     var quita = [];
     ['gastos', 'mermas'].forEach(function (k) { (S[k] || []).forEach(function (g) { if (g && g.enc86) { var fe = g.f || g.fecha || ''; if (!(S.enc && S.enc.desde && fe >= S.enc.desde && fe === iso(TODAY))) { delete g.enc86; delete g.encAv86; quita.push(g); } } }); });
     if (!quita.length) return;
@@ -820,7 +822,7 @@ rec54Revisa = function () {
     Object.keys(M).forEach(function (k) {
       var e = A[k], m = M[k]; if (!e || !m || e.hecho) return;
       var fe = e.pack ? firma86(e.pack.log) : '';
-      var otro = m.fr != null ? (m.fr !== fe) : (m.cp && fe && Math.abs(num(m.cp.rec) - num(e.ef)) > 0.5);
+      var otro = !fe ? false : m.fr ? (m.fr !== fe) : (m.cp && fe && Math.abs(num(m.cp.rec) - num(e.ef)) > 0.5);
       if (otro) { fuera[k] = m; delete M[k]; }
     });
   } catch (er) {}
@@ -828,7 +830,7 @@ rec54Revisa = function () {
 };
 function rep86c() {
   try {
-    if (S.role !== 'admin' || S.atr93 || S.rep86c) return false; S.rep86c = iso(TODAY);
+    if (S.role !== 'admin' || S.atr93 || S.rep86d || !listo86()) return false; S.rep86d = iso(TODAY);
     var RH = S.rutasHist || [], A = S.atras93 || {}, cam = [];
     RH.forEach(function (h) {
       if (!h || !h.rep58) return; var fh = firma86(h.log); if (!fh) return;
@@ -847,3 +849,52 @@ function rep86c() {
 }
 var _rdRc86 = render;
 render = function () { try { if (rep86c() && typeof nbEmpuja === 'function') setTimeout(nbEmpuja, 0); } catch (e) {} return _rdRc86.apply(this, arguments); };
+
+/* 41) URGENTE (0357, 0358, 0407): la marca de "recibido hoy" (rec56) no decía qué cierre se recibió; al cambiar de día marcaba como recibida
+       la segunda vuelta (sin quién) y ya no salía para recibir. Ahora la marca guarda las ventas, y una marca vieja sin ventas solo vale si
+       ese mismo cierre (mismas ventas) quedó recibido en el historial. La vuelta que quedó así vuelve a pendientes. */
+function recFirma86(id, f) {
+  var o = (S.chofHoy != null && +id === +S.chofHoy && !S.arOn && S.rutaDia80 === f) ? { log: S.log } : (S.chSt || {})[id];
+  return o && (!o.rutaDia80 || o.rutaDia80 === f) ? firma86(o.log) : '';
+}
+var _rA56b86 = rec56Anota;
+rec56Anota = function () {
+  var M = rec54(), ant = {}; Object.keys(M).forEach(function (k) { ant[k] = 1; });
+  var r = _rA56b86.apply(this, arguments);
+  try { var c = false; Object.keys(M).forEach(function (k) { if (ant[k] || !M[k] || !M[k].dia56 || M[k].fr != null) return; var p = k.split('|'); M[k].fr = recFirma86(+p[0], p[1]); c = true; }); if (c) rec54Guarda(); } catch (e) {}
+  return r;
+};
+function recEsOtro86(k, e, m) {
+  if (!e || !m) return false; var fe = e.pack ? firma86(e.pack.log) : ''; if (!fe) return false;
+  if (m.fr) return m.fr !== fe;
+  if (m.dia56 || !m.cp) return !(S.rutasHist || []).some(function (h) { return h && +h.ch === +e.id && h.f === e.f && (h.cierreReg82 || h.recibido94) && firma86(h.log) === fe; });
+  return false;
+}
+var _r54W86 = rec54Revisa;
+rec54Revisa = function () {
+  var M = rec54(), A = S.atras93 || {}, fuera = {};
+  try { Object.keys(M).forEach(function (k) { var e = A[k]; if (e && !e.hecho && recEsOtro86(k, e, M[k])) { fuera[k] = M[k]; delete M[k]; } }); } catch (er) {}
+  try { return _r54W86.apply(this, arguments); } finally { Object.keys(fuera).forEach(function (k) { M[k] = fuera[k]; }); }
+};
+var _aA86 = atrasAbre93;
+atrasAbre93 = function (k) {
+  var M = rec54(), e = (S.atras93 || {})[k], m = M[k], fuera = false;
+  try { if (m && e && !e.hecho && recEsOtro86(k, e, m)) { delete M[k]; fuera = true; } } catch (er) {}
+  try { return _aA86.apply(this, arguments); } finally { if (fuera) M[k] = m; }
+};
+function rep86e() {
+  try {
+    if (S.role !== 'admin' || S.atr93 || S.rep86e || !listo86()) return false; S.rep86e = iso(TODAY);
+    var A = S.atras93 || {}, M = rec54(), cam = [];
+    Object.keys(A).forEach(function (k) {
+      var e = A[k]; if (!e || !e.hecho || !e.rec || e.rec.q) return;
+      var m = M[k]; if (!m || (!m.dia56 && m.fr == null && m.cp)) return;
+      if (!recEsOtro86(k, e, m)) return;
+      e.hecho = 0; e.mal86 = e.rec; delete e.rec; cam.push(chofN(+e.id) + ' del ' + fCorta91(e.f) + ' (' + money(num(e.ef)) + ')');
+    });
+    if (cam.length) { S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: 'La app', x: 'Volvió a pendientes un cierre que la app había marcado como recibido sin que nadie lo recibiera: ' + cam.join(', ') + '. Recíbelo en Inicio.' }); S.avPrecio.push('URGENTE: falta recibir el cierre de ' + cam.join(', ') + ' (la app lo había marcado como recibido sola).'); }
+    return !!cam.length;
+  } catch (er) { return false; }
+}
+var _rdRe86 = render;
+render = function () { try { if (rep86e() && typeof nbEmpuja === 'function') setTimeout(nbEmpuja, 0); } catch (e) {} return _rdRe86.apply(this, arguments); };

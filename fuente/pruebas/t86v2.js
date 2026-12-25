@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');(async()=>{let nOK=0,nF=0;const ok=(c,m,x)=>{c?nOK++:nF++;console.log((c?'OK   ':'FAIL ')+m+(x!==undefined?' '+JSON.stringify(x).slice(0,300):''))};
 const b=await chromium.launch();const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.addInitScript(()=>{window.__pnTest=1});
 await p.goto('file:///mnt/user-data/outputs/prototipo-platanos.html');await p.waitForTimeout(700);
-let r=await p.evaluate(()=>{S.role='admin';S.atr93=null;S.rep86c=iso(TODAY);var ch=S.choferes.filter(c=>c.puesto==='chofer')[0].id,f=addD121(iso(TODAY),-1),k=ch+'|'+f;
+let r=await p.evaluate(()=>{S.role='admin';S.atr93=null;S.rep86d=iso(TODAY);var ch=S.choferes.filter(c=>c.puesto==='chofer')[0].id,f=addD121(iso(TODAY),-1),k=ch+'|'+f;
  var A=[{id:'v1a',c:S.cli[0].id,R:1,total:450,pago:450}],B=[{id:'v2a',c:S.cli[1].id,R:2,total:900,pago:900}];
  S.rutasHist=(S.rutasHist||[]).filter(e=>!(+e.ch===+ch&&e.f===f));S.rutasHist.push({f:f,ch:ch,log:A,enviado:true,res:{efectivo:450},cierreReg82:{rec:450}});S.rutasHist.push({f:f,ch:ch,log:[],enviado:true,res:{}});
  S.atras93=S.atras93||{};S.atras93[k]={id:ch,f:f,ef:900,env:true,pack:{log:B,cierre:{sent:true,res:{efectivo:900}}}};
@@ -10,11 +10,11 @@ let r=await p.evaluate(()=>{S.role='admin';S.atr93=null;S.rep86c=iso(TODAY);var 
  return {reg:!!v2.cierreReg82,dc:r2(cajaEsp()-c0),pend:!S.atras93[k].hecho}});
 ok(!r.reg&&r.dc===0&&r.pend,'la vuelta 2 sigue pendiente y la caja no sube',r);
 r=await p.evaluate(()=>{var ch=S.choferes.filter(c=>c.puesto==='chofer')[0].id,f=addD121(iso(TODAY),-1),k=ch+'|'+f;var L=S.rutasHist.filter(e=>+e.ch===+ch&&e.f===f);var A=L[0].log;
- L[1].log=JSON.parse(JSON.stringify(A));L[1].cierreReg82={rec:450};L[1].rep58=1;S.atras93[k].hecho=1;S.rep86c=null;var c0=cajaEsp();render();L=S.rutasHist.filter(e=>+e.ch===+ch&&e.f===f);
+ L[1].log=JSON.parse(JSON.stringify(A));L[1].cierreReg82={rec:450};L[1].rep58=1;S.atras93[k].hecho=1;S.rep86d=null;var c0=cajaEsp();render();L=S.rutasHist.filter(e=>+e.ch===+ch&&e.f===f);
  return {log:L[1].log[0].id,reg:!!L[1].cierreReg82,pend:!S.atras93[k].hecho,dc:r2(cajaEsp()-c0)}});
 ok(r.log==='v2a'&&!r.reg&&r.pend,'reparación: la vuelta 2 recupera sus ventas y vuelve a pendientes',r);ok(r.dc<=0,'la caja no se queda con el dinero copiado',r);
 r=await p.evaluate(()=>{var ch=S.choferes.filter(c=>c.puesto==='chofer')[0].id,f=addD121(iso(TODAY),-2),k=ch+'|'+f;var A=[{id:'w1',c:S.cli[0].id,R:1,total:450,pago:450}],B=[{id:'w2',c:S.cli[1].id,R:2,total:900,pago:900}];
  S.rutasHist.push({f:f,ch:ch,log:JSON.parse(JSON.stringify(A)),enviado:true,res:{},cierreReg82:{rec:450},rep58:1});S.atras93[k]={id:ch,f:f,ef:900,env:true,hecho:1,pack:{log:B,cierre:{sent:true,res:{efectivo:900}}}};rec58()[k]={f:f,ch:ch,n:1,reg:{rec:450},res:{},log:A};
- S.rep86c=null;var c0=cajaEsp();render();var h=S.rutasHist.filter(e=>+e.ch===+ch&&e.f===f)[0];return {log:h.log[0].id,pend:!S.atras93[k].hecho,dc:r2(cajaEsp()-c0)}});
+ S.rep86d=null;var c0=cajaEsp();render();var h=S.rutasHist.filter(e=>+e.ch===+ch&&e.f===f)[0];return {log:h.log[0].id,pend:!S.atras93[k].hecho,dc:r2(cajaEsp()-c0)}});
 ok(r.log==='w2'&&r.pend&&r.dc===-450,'reparación con una sola ruta guardada: quita los $450 copiados y vuelve a pendientes',r);
 ok(!errs.length,'sin errores',errs);console.log(nOK+' OK · '+nF+' FAIL');await b.close()})();

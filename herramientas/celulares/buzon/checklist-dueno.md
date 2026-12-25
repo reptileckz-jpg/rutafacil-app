@@ -75,6 +75,7 @@
 - ✅ Cerrar el mes: avisa de sueldos pendientes, cuadra y protege el mes cerrado (1756)
 - ⚠️ Descuento de taras al sueldo: avisa que lo hizo, pero no lo descuenta (1806)
 - ⚠️ Adelantos: anular o corregir no cambia el descuento, y deja la caja en negativo sin avisar (1823)
+- ⚠️ Extras (bonos): se suman bien, pero no se pueden quitar después (1826)
 ## Encargado y vacaciones
 - ⚠️ Encargado solo con recibir cierres: ve sueldos y puede quitar gastos fijos; anular y pagar ya bloqueados (1756)
 - ⚠️ Los otros permisos se respetan (1424); Cuadre, Estadísticas y Personal cerrados (1756)
@@ -104,5 +105,5 @@
 - ⚠️ Textos y botones que no caben: Gastos fijos, Gastos, Vehículos, Cargas, Bodega (1736)
 - ⚠️ Diseño en pantallas de reparto, vistas con el dueño repartiendo (1748)
 - ⬜ Diseño con la cuenta del chofer
-- ⚠️ El dueño sale a repartir: su cierre y sus ventas pueden perderse aunque toque "Volver a administrador" (1815)
+- ⚠️ El dueño sale a repartir: su cierre puede no salir para recibirlo y archivarse con otra fecha (1826)
 - ⚠️ Venta rápida: cobra bien, pero la caja vacía que no regresan se pierde (1815)

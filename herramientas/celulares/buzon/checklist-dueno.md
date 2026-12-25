@@ -193,7 +193,8 @@
 - ✅ Gasolina inventada: al anularla se le cobra al chofer, aunque el camino está escondido (0928)
 - ✅ Chofer cancela una venta ya cobrada: motivo y aviso urgente (0928)
 - ⚠️ Chofer registra menos de lo que vendió: solo lo delata el conteo del dueño (0928)
-- ⬜ Entrega cancelada después de cobrar, contestando "se le cobra": ver que no se cobre dos veces
+- ⚠️ Entrega cancelada después de cobrar, contestando "se le cobra": cobra dos veces (1000)
 - ✅ Mi ruta de hoy después de cerrar la app a la fuerza: 1.0.127 (0948)
 - ⚠️ Dueño recibe su propio cierre el mismo día: sale el botón, pero no abre (0948)
 - ✅ Cobrarle a un empleado con motivo: se descuenta de su sueldo (0948)
+- ✅ Abonos y cerrar la app a la fuerza: 8 de 8 bien en la 1.0.127 (1000)

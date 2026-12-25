@@ -898,3 +898,14 @@ function rep86e() {
 }
 var _rdRe86 = render;
 render = function () { try { if (rep86e() && typeof nbEmpuja === 'function') setTimeout(nbEmpuja, 0); } catch (e) {} return _rdRe86.apply(this, arguments); };
+
+/* 42) (0347 #2) "Hoy por canal" en Estadísticas también cuenta la primera vuelta ya recibida (parcial120), sin repetir ventas */
+var _l82H86 = log82Hoy;
+log82Hoy = function () {
+  var L = _l82H86.apply(this, arguments) || [];
+  try {
+    var f = iso(TODAY), ids = {}; L.forEach(function (x) { if (x && x.id) ids[x.id] = 1; });
+    (S.rutasHist || []).forEach(function (e) { if (e && e.f === f && e.parcial120) (e.log || []).forEach(function (x) { if (x && (!x.id || !ids[x.id])) { L = L.concat([x]); if (x.id) ids[x.id] = 1; } }); });
+  } catch (er) {}
+  return L;
+};

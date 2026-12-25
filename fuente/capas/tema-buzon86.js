@@ -546,7 +546,9 @@ function pagoCard86() {
     var P = (S.pagosSueldo || []).filter(function (x) { return x && +x.ch === ch && x.f >= lim; }); if (!P.length) return '';
     var x = P[P.length - 1], c = (S.choferes || []).filter(function (z) { return +z.id === ch; })[0] || {};
     var ini = addD121(x.f, -6), fa = (c.faltas118 || []).filter(function (s) { return s >= ini && s <= x.f; });
-    var ds = (S.faltantes || []).filter(function (f) { return f && +f.ch === ch && f.desc && !f.pend && f.fecha >= addD121(x.f, -14) && f.fecha <= x.f; });
+    var ant = (S.pagosSueldo || []).filter(function (z) { return z && z !== x && +z.ch === ch && z.f < x.f; }).map(function (z) { return z.f; }).sort().pop();
+    var desde = ant ? addD121(ant, 1) : addD121(x.f, -14); /* 33 (2350): solo lo que se descontó en este pago */
+    var ds = (S.faltantes || []).filter(function (f) { return f && +f.ch === ch && f.desc && !f.pend && f.fecha >= desde && f.fecha <= x.f; });
     var h = '<div class="card" data-x="pago86" style="border-left:4px solid #16a34a"><b>💵 Te pagaron ' + money(num(x.m)) + '</b><div class="lbl">' + esc(fmtF(x.f)) + ' · ' + esc(x.n || 'Sueldo') + '</div>';
     if (fa.length) h += '<div style="margin-top:6px">Faltas marcadas: <b>' + fa.length + '</b> (' + fa.map(function (s) { return fCorta91(s); }).join(', ') + ')</div>';
     if (ds.length) h += '<div style="margin-top:4px">Se te descontó: ' + ds.map(function (f) { return money(num(f.m)) + ' · ' + esc(f.txt || f.mot || 'faltante') + ' (' + fCorta91(f.fecha) + ')'; }).join('<br>') + '</div>';
@@ -659,3 +661,29 @@ function rep86b() {
 }
 var _rdRb86 = render;
 render = function () { try { if (rep86b() && typeof nbEmpuja === 'function') setTimeout(nbEmpuja, 0); } catch (e) {} return _rdRb86.apply(this, arguments); };
+
+/* 32) (2317 #1-4, 2319 #1-5) Encargado:
+       - no recibe la fruta de su propio cierre ni anota merma directa en "Fruta que ya no sirve" (la manda para que la apruebe el dueño);
+       - cada gasto, pago a proveedor o merma que registre le llega al dueño como URGENTE. */
+window.addEventListener('click', function (e) {
+  if (typeof enc83 !== 'function' || !enc83()) return;
+  var b = e.target.closest && e.target.closest('[data-act]'); if (!b) return; var a = b.dataset.act;
+  if (a === 'recep' && encYo86(S.chofHoy)) { e.preventDefault(); e.stopImmediatePropagation(); toast('Tu propio cierre (también la fruta) lo recibe el administrador.'); encAv86('intentó recibir la fruta de su propio cierre.'); render(); return; }
+  if (a === 'tfok') { e.preventDefault(); e.stopImmediatePropagation(); toast('La merma solo la anota el administrador. Mándale foto de la fruta para que la apruebe.'); return; }
+}, true);
+var ENC86 = null;
+/* solo cuenta lo que se agrega en este celular mientras es encargado (no lo que llega de la nube) */
+function encPush86(k) { var A = S[k]; if (!Array.isArray(A) || A.push86) return; Object.defineProperty(A, 'push86', { value: 1, enumerable: false }); Object.defineProperty(A, 'push', { value: function () { try { if (typeof enc83 === 'function' && enc83()) for (var j = 0; j < arguments.length; j++) if (arguments[j] && typeof arguments[j] === 'object') arguments[j].enc86 = 1; } catch (e) {} return Array.prototype.push.apply(this, arguments); }, enumerable: false, writable: true, configurable: true }); }
+var _rdEn86 = render;
+render = function () {
+  try {
+    if (typeof enc83 === 'function' && enc83() && S.enc) {
+      var nom = chofN(+S.enc.ch);
+      ['gastos', 'pagosProv', 'mermas'].forEach(encPush86);
+      (S.gastos || []).forEach(function (g) { if (g && g.enc86 && !g.encAv86) { g.encAv86 = 1; S.avPrecio.push('URGENTE: ' + nom + ' (encargado) registró un gasto: ' + (g.t || '') + (g.n ? ' · ' + g.n : '') + ' ' + money(num(g.m)) + (g.foto || g.ft ? '' : ' (sin foto)') + '. Revisa que sea real.'); } });
+      (S.pagosProv || []).forEach(function (g) { if (g && g.enc86 && !g.encAv86) { g.encAv86 = 1; g.q86 = g.q86 || nom + ' (encargado)'; S.avPrecio.push('URGENTE: ' + nom + ' (encargado) le pagó ' + money(num(g.m)) + ' a un proveedor. Revisa que sea real.'); } });
+      (S.mermas || []).forEach(function (g) { if (g && g.enc86 && !g.encAv86) { g.encAv86 = 1; S.avPrecio.push('URGENTE: ' + nom + ' (encargado) anotó merma: ' + (g.tipo || '') + ' ' + money(num(g.valor)) + '. Revisa que sea real.'); } });
+    }
+  } catch (e) {}
+  return _rdEn86.apply(this, arguments);
+};

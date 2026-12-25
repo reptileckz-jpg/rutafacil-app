@@ -1607,10 +1607,11 @@ window.addEventListener('click', function (e) {
   try {
     var pz = S.choferes.filter(function (x) { return x.id === +id; })[0]; if (!pz) return;
     var k = szCalc(pz), n0 = (S.pagosSueldo || []).length, f0 = (S.faltantes || []).length, sem = 'Lo que faltó descontar de la semana al ' + fechaL(TODAY);
+    var bn86 = (S.bonos || []).filter(function (x) { return x && x.ch === pz.id && x.pend; }).map(function (x) { return (x.mot || 'Extra') + ' ' + money(num(x.m)); });
     setTimeout(function () {
       try {
         var P = S.pagosSueldo || [], x = P[P.length - 1];
-        if (P.length > n0 && x && +x.ch === pz.id && !x.det86) x.det86 = { gano: r2(k.br), bo: r2(k.bo), ad: r2(k.ad), fa: r2(k.fa), queda: r2(k.resto) };
+        if (P.length > n0 && x && +x.ch === pz.id && !x.det86) x.det86 = { gano: r2(k.br), bo: r2(k.bo), ad: r2(k.ad), fa: r2(k.fa), queda: r2(k.resto), bn: bn86 };
         (S.faltantes || []).slice(f0).forEach(function (f) { if (f && f.arrastre && +f.ch === pz.id && !f.txt) f.txt = sem; });
         render();
       } catch (er) {}
@@ -1624,7 +1625,7 @@ pagoCard86 = function () {
     if (!h) return h;
     var ch = +S.chofHoy, lim = addD121(iso(TODAY), -7), P = (S.pagosSueldo || []).filter(function (x) { return x && +x.ch === ch && x.f >= lim; }), x = P[P.length - 1];
     if (!x || !x.det86) return h;
-    var d = x.det86, t = '<div style="margin-top:6px">Ganaste <b>' + money(d.gano) + '</b>' + (d.bo ? ' (incluye ' + money(d.bo) + ' de extras)' : '') + '.' + (d.ad + d.fa > 0 ? ' Se te descontaron <b>' + money(Math.min(d.gano, d.ad + d.fa)) + '</b>' + (d.ad ? ' (adelantos ' + money(d.ad) + ')' : '') + '.' : '') + (d.queda > 0 ? ' Quedas debiendo <b>' + money(d.queda) + '</b> para la próxima semana.' : '') + '</div>';
+    var d = x.det86, t = '<div style="margin-top:6px">Ganaste <b>' + money(d.gano) + '</b>' + (d.bo ? ' (incluye ' + ((d.bn && d.bn.length) ? 'extras: ' + d.bn.map(esc).join(', ') : money(d.bo) + ' de extras') + ')' : '') + '.' + (d.ad + d.fa > 0 ? ' Se te descontaron <b>' + money(Math.min(d.gano, d.ad + d.fa)) + '</b>' + (d.ad ? ' (adelantos ' + money(d.ad) + ')' : '') + '.' : '') + (d.queda > 0 ? ' Quedas debiendo <b>' + money(d.queda) + '</b> para la próxima semana.' : '') + '</div>';
     if (num(x.m) <= 0) h = h.replace(/<b>💵 Te pagaron [^<]*<\/b>/, '<b>💵 Esta semana no recibiste dinero</b>');
     return h.replace(/(<div class="lbl">[^<]*<\/div>)/, '$1' + t);
   } catch (e) { return h; }
@@ -2943,5 +2944,20 @@ window.addEventListener('click', function (e) {
     S.hist = S.hist || []; S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'No aceptó el gasto de ' + chofN(S.chofHoy) + ': ' + g.t + ' ' + money(g.m) + ' (se le descuenta)' });
     S.rutaAv = S.rutaAv || {}; try { (S.rutaAv[S.chofHoy] = S.rutaAv[S.chofHoy] || []).push('El administrador no aceptó tu gasto: ' + g.t + ' ' + money(g.m) + '. Se te descuenta de tu pago.'); } catch (er) {}
     toast('Listo: se le descuenta ' + money(g.m)); render();
+  } catch (er) {}
+}, true);
+
+/* 139) (0928 #4) Con "Corregir" y luego "No estaba > Cerrado", la venta ya cobrada se quedaba y el cierre ponía al cliente en "No
+         entregados". Ahora, si ese cliente ya tiene una venta guardada hoy, no deja marcarlo como no entregado: hay que cancelar la venta
+         primero (con su motivo), y lo dice. */
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="nov"]'); if (!b || S.role !== 'rep') return;
+  try {
+    var c = curCli(); if (!c) return;
+    var st = S.stops && S.stops[curStop()], l0 = st && st.logI != null ? (S.log || [])[st.logI] : null;
+    var v = l0 && +l0.c === +c.id && !l0.anul && (num(l0.R) > 0 || num(l0.M) > 0) ? [l0] : [];
+    if (!v.length) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    toast(c.n + ' ya tiene una venta guardada hoy (' + money(num(v[v.length - 1].total)) + '). Si no se entregó, primero cancela esa venta.');
   } catch (er) {}
 }, true);

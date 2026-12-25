@@ -76,6 +76,7 @@
 - ⚠️ Descuento de taras al sueldo: avisa que lo hizo, pero no lo descuenta (1806)
 - ⚠️ Adelantos: anular o corregir no cambia el descuento, y deja la caja en negativo sin avisar (1823)
 - ⚠️ Extras (bonos): se suman bien, pero no se pueden quitar después (1826)
+- ⚠️ Resumen de los días de hace más de 60 días: vuelve efectivo los abonos por transferencia y sube la caja (1843)
 ## Encargado y vacaciones
 - ⚠️ Encargado solo con recibir cierres: ve sueldos y puede quitar gastos fijos; anular y pagar ya bloqueados (1756)
 - ⚠️ Los otros permisos se respetan (1424); Cuadre, Estadísticas y Personal cerrados (1756)

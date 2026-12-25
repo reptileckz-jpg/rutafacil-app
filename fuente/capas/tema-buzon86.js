@@ -533,3 +533,47 @@ window.addEventListener('click', function (e) {
     });
   } catch (er) {}
 }, true);
+
+/* 26) (2251 #1-2, 2041 #1, 2214 #4) El chofer ve su último pago: cuánto, cuándo, faltas marcadas y descuentos. Y un aviso cuando le
+       marcan una falta. */
+function pagoCard86() {
+  try {
+    if (S.role !== 'rep' || S.chofHoy == null) return '';
+    var ch = +S.chofHoy, hoy = iso(TODAY), lim = addD121(hoy, -7);
+    var P = (S.pagosSueldo || []).filter(function (x) { return x && +x.ch === ch && x.f >= lim; }); if (!P.length) return '';
+    var x = P[P.length - 1], c = (S.choferes || []).filter(function (z) { return +z.id === ch; })[0] || {};
+    var ini = addD121(x.f, -6), fa = (c.faltas118 || []).filter(function (s) { return s >= ini && s <= x.f; });
+    var ds = (S.faltantes || []).filter(function (f) { return f && +f.ch === ch && f.desc && !f.pend && f.fecha >= addD121(x.f, -14) && f.fecha <= x.f; });
+    var h = '<div class="card" data-x="pago86" style="border-left:4px solid #16a34a"><b>💵 Te pagaron ' + money(num(x.m)) + '</b><div class="lbl">' + esc(fmtF(x.f)) + ' · ' + esc(x.n || 'Sueldo') + '</div>';
+    if (fa.length) h += '<div style="margin-top:6px">Faltas marcadas: <b>' + fa.length + '</b> (' + fa.map(function (s) { return fCorta91(s); }).join(', ') + ')</div>';
+    if (ds.length) h += '<div style="margin-top:4px">Se te descontó: ' + ds.map(function (f) { return money(num(f.m)) + ' · ' + esc(f.txt || f.mot || 'faltante') + ' (' + fCorta91(f.fecha) + ')'; }).join('<br>') + '</div>';
+    h += '<div class="lbl" style="margin-top:6px">¿Algo no está bien? Díselo al administrador.</div></div>';
+    return h;
+  } catch (e) { return ''; }
+}
+var _rdPg86 = render;
+render = function () {
+  var r = _rdPg86.apply(this, arguments);
+  try {
+    if (S.role !== 'rep' || document.querySelector('[data-x="pago86"]')) return r;
+    var h = pagoCard86(); if (!h) return r; var m = document.querySelector('main'); if (!m) return r;
+    var w = document.createElement('div'); w.innerHTML = h; var first = m.querySelector('.card'); if (first) first.after(w.firstElementChild); else m.prepend(w.firstElementChild);
+  } catch (e) {}
+  return r;
+};
+
+/* 27) (2253 #3, 2247 #4) "Ya apareció ✓" de cajas o kilos que faltaron: pregunta si se regresan a la bodega. */
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="desc6ok"]'); if (!b || S.role !== 'admin' || (typeof enc83 === 'function' && enc83())) return;
+  var k = b.dataset.k || S.caso6k, cs = null; try { cs = casos6().filter(function (x) { return x.k === k; })[0]; } catch (er) {} if (!cs || cs.tipo !== 'K' || !cs.x || cs.x.bod86) return;
+  var x = cs.x, R = Math.round(num(x.R)), M = r2(num(x.M)); if (!(R > 0 || M > 0)) return;
+  setTimeout(function () {
+    try {
+      var q = [R > 0 ? R + ' caja' + (R === 1 ? '' : 's') : '', M > 0 ? M + ' kg' : ''].filter(Boolean).join(' y ');
+      if (!confirm('¿Regresamos a la bodega ' + q + ' que aparecieron?\n\nAceptar = sí, ya están en la bodega\nCancelar = no')) return;
+      S.inv.maduras = num(S.inv.maduras) + R; S.inv.kgMaduro = r2(num(S.inv.kgMaduro) + M); x.bod86 = iso(TODAY);
+      S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'Regresaron a la bodega ' + q + ' que habían faltado (ya aparecieron)' });
+      toast('Listo: ' + q + ' de regreso en la bodega'); render();
+    } catch (er) {}
+  }, 10);
+}, true);

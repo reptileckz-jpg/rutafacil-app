@@ -18,4 +18,6 @@ await clk('desc6ok',{k:r});ok(await p.evaluate(k=>{var s=(S.casos6||{})[k];retur
 /* dueño: Ya apareció quita el descuento */
 await p.evaluate(()=>{S.encOn=false});await clk('desc6ok',{k:r});await p.waitForTimeout(60);
 r=await p.evaluate(()=>{var f=S.faltantes[S.faltantes.length-1];return {desc:f.desc}});ok(r.desc===false,'"Ya apareció" le quita el descuento al chofer',r);
+r=await p.evaluate(()=>{S.mermas=S.mermas||[];S.mermas.push({tipo:'Faltante al regresar',fecha:iso(TODAY),R:1,M:0,valor:450,txt:'de Danu'});var cs=casos6().filter(x=>x.tipo==='K')[0];window._m0=S.inv.maduras;return cs&&cs.k});
+await clk('desc6ok',{k:r});await p.waitForTimeout(80);r=await p.evaluate(()=>S.inv.maduras-window._m0);ok(r===1,'"Ya apareció" de una caja la regresa a la bodega',r);
 ok(!errs.length,'sin errores',errs);console.log(nOK+' OK · '+nF+' FAIL');await b.close()})();

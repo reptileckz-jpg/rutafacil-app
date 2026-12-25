@@ -2086,3 +2086,11 @@ resumenHTML = function () {
 /* 90) (1214 #8) La meta decía "-459% de ganancia": si el mes va en pérdida, ahora dice "vas en pérdida". */
 var _mL86 = metaLinea;
 metaLinea = function () { var h = _mL86.apply(this, arguments); try { h = h.replace(/-\d+% de ganancia/, 'vas en pérdida'); } catch (e) {} return h; };
+
+/* 91) (1914 #3, 1214 #8) Estadísticas abría en el año, mes o día de cuando se instaló (2027, enero...). Al abrir la app empieza en hoy. */
+var AN86 = 0;
+var _rdAn86 = render;
+render = function () {
+  try { if (!AN86 && S.an && typeof TODAY !== 'undefined') { AN86 = 1; var h = iso(TODAY); if (!S.an.dia || S.an.dia < addD118(h, -7)) S.an.dia = addD118(h, -1); S.an.mes = h.slice(0, 7); S.an.anio = h.slice(0, 4); } } catch (e) {}
+  return _rdAn86.apply(this, arguments);
+};

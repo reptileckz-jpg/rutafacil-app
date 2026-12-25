@@ -13,8 +13,11 @@
    Las cuentas de dinero son las mismas de siempre (cada pago es un gasto de "Sueldos"). Se arma al final.
    ============================================================================================ */
 function ag36Obj(c, an) { var g = agui118(c, an), aj = (c.aguiAj36 || {})[an], P = (c.aguiP36 || {})[an] || []; var obj = aj ? num(aj.m) : num(g.m); var pag = r2(sum(P, function (p) { return num(p.m); })); if (aguiPag118(c, an) && !P.length) pag = obj; return { g: g, aj: aj, obj: r2(obj), P: P, pag: pag, falta: r2(Math.max(0, obj - pag)) }; }
+/* 86 (1914 #1): si quedó algo del aguinaldo del año pasado, se muestra y se paga ese primero */
+function ag36Usaba(y) { try { var m = y + '-12'; return (S.rutasHist || []).some(function (e) { return e && String(e.f || '').slice(0, 7) === m; }) || (S.gastos || []).some(function (g) { return g && String(g.f || g.f82 || '').slice(0, 7) === m; }); } catch (e) { return false; } }
+function ag36An(c) { var y = TODAY.getFullYear(); if (!ag36Usaba(y - 1)) return y; try { var x = ag36Obj(c, y - 1); if (x && x.obj > 0.5 && num(x.falta) > 0.5) return y - 1; } catch (e) {} return y; }
 function ag36HTML(c) {
-  var an = TODAY.getFullYear(), x = ag36Obj(c, an), id = c.id, sd = sdLey118(c);
+  var an = ag36An(c), x = ag36Obj(c, an), id = c.id, sd = sdLey118(c);
   var h = '<div data-x="ag36" style="border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px"><b>Aguinaldo ' + an + '</b>'
     + '<div class="lbl" style="margin-top:4px">Cómo se calcula: ' + money(sd) + ' por día (sueldo base) × 15 días' + (x.g.prop < 1 ? ' × ' + x.g.d + ' días trabajados en el año' + (x.g.fal ? ' (ya sin ' + x.g.fal + ' falta' + (x.g.fal === 1 ? '' : 's') + ')' : '') + ' de ' + (Math.round((new Date(an + '-12-31') - new Date(an + '-01-01')) / 864e5) + 1) : '') + ' = <b>' + money(x.g.m) + '</b></div>'
     + (x.aj ? '<div class="lbl">Ajustado a <b>' + money(x.obj) + '</b>: ' + esc(x.aj.mot || '') + '</div>' : '')
@@ -32,7 +35,7 @@ function ag36HTML(c) {
   return h + '</div>';
 }
 function ag36Paga(c, m, como) {
-  var an = TODAY.getFullYear(), x = ag36Obj(c, an); m = r2(num(m));
+  var an = ag36An(c), x = ag36Obj(c, an); m = r2(num(m));
   if (!(m > 0)) { toast('Escribe cuánto le pagas'); return false; }
   if (m > x.falta + 0.5) { toast('Solo le falta ' + money(x.falta)); return false; }
   if (!confirm('¿Pagarle a ' + c.n + ' ' + money(m) + ' de su aguinaldo ' + an + '?')) return false;
@@ -49,7 +52,7 @@ document.addEventListener('click', function (e) {
   var b = e.target.closest && e.target.closest('[data-act^="ag36"]'); if (!b || S.role !== 'admin') return;
   e.preventDefault(); e.stopImmediatePropagation(); var a = b.dataset.act, c = chById118(b.dataset.id);
   if (a === 'ag36x') { S.ag36 = null; render(); return; }
-  if (!c) return; var an = TODAY.getFullYear(), x = ag36Obj(c, an);
+  if (!c) return; var an = ag36An(c), x = ag36Obj(c, an);
   if (a === 'ag36mitad') { if (ag36Paga(c, Math.min(x.falta, r2(x.obj / 2)), 'mitad')) { S.ag36 = null; render(); } return; }
   if (a === 'ag36resto') { if (ag36Paga(c, x.falta, 'resto')) { S.ag36 = null; render(); } return; }
   if (a === 'ag36otra') { S.ag36 = { id: c.id, modo: 'otra', m: '' }; render(); return; }
@@ -91,12 +94,13 @@ hoyTareas = function () {
   try {
     if (S.role !== 'admin' || S.encOn) return L;
     var m = TODAY.getMonth(), d = TODAY.getDate(), an = TODAY.getFullYear();
-    var nov = m === 10 && d >= 10 && d <= 20, dic = m === 11 && d >= 10 && d <= 20; if (!nov && !dic) return L;
+    /* 86 (1914 #2): el recordatorio sigue (ya tarde) hasta que se pague, y en enero avisa el del año pasado */
+    var ene = m <= 1, nov = m === 10 && d >= 10, dic = m === 11 && d >= 10; if (ene) { if (!ag36Usaba(an - 1)) return L; an = an - 1; dic = true; } if (!nov && !dic) return L;
     (S.choferes || []).forEach(function (c) {
       if (!c || c.baja || c.arch || (typeof esAdm === 'function' && esAdm(c)) || !(sdLey118(c) > 0)) return;
       var x = ag36Obj(c, an); if (!(x.obj > 0)) return;
-      if (nov && x.pag < x.obj / 2 - 0.5) L.push({ k: 'ag36n' + c.id, t: '🎁 Pagar la primera mitad del aguinaldo a ' + c.n + ': ' + money(r2(x.obj / 2 - x.pag)) + ' (antes del 20 de noviembre)', go: 'personal', ok: false });
-      if (dic && x.falta > 0.5) L.push({ k: 'ag36d' + c.id, t: '🎁 Pagar el aguinaldo que falta a ' + c.n + ': ' + money(x.falta) + ' (antes del 20 de diciembre, lo pide la ley)', go: 'personal', ok: false });
+      if (nov && x.pag < x.obj / 2 - 0.5) L.push({ k: 'ag36n' + c.id, t: '🎁 Pagar la primera mitad del aguinaldo a ' + c.n + ': ' + money(r2(x.obj / 2 - x.pag)) + (d > 20 ? ' (ya pasó el 20 de noviembre)' : ' (antes del 20 de noviembre)'), go: 'personal', ok: false });
+      if (dic && x.falta > 0.5) L.push({ k: 'ag36d' + c.id, t: '🎁 Pagar el aguinaldo ' + (ene ? an + ' que se debe' : 'que falta') + ' a ' + c.n + ': ' + money(x.falta) + (ene || d > 20 ? ' (ya pasó el 20 de diciembre: págalo cuanto antes)' : ' (antes del 20 de diciembre, lo pide la ley)'), go: 'personal', ok: false });
     });
   } catch (e) {}
   return L;

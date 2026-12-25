@@ -2129,3 +2129,28 @@ rcHTML = function () {
   try { if (h && S.rcv && S.rcv.p === 3 && h.indexOf('data-x="rcne86"') < 0) { var x = rcNoEfe86(); if (x) { var i = h.indexOf('<div style="margin-top:auto'); h = i > 0 ? h.slice(0, i) + x + h.slice(i) : h + x; } } } catch (e) {}
   return h;
 };
+
+/* 94) (0841 #1, 0716) Pasarse del límite de crédito no dejaba guardar y no había cómo pedir permiso. Ahora sale "Pedir permiso al
+       administrador" (el mismo permiso de fiar que ya existe). Si el dueño dice que sí, hoy se le puede fiar arriba del límite. */
+var _eC86l = entregaCalc;
+entregaCalc = function () {
+  var k = _eC86l.apply(this, arguments);
+  try { if (k && k.c && k.sobreLim && (S.permOk || {})[k.c.id] === iso(TODAY)) { k.sobreLim = false; k.limPerm86 = true; } } catch (e) {}
+  return k;
+};
+var _rdLm86 = render;
+render = function () {
+  var r = _rdLm86.apply(this, arguments);
+  try {
+    if (S.role !== 'rep' || !S.d) return r;
+    var k = entregaCalc(); if (!k || !k.c || !k.sobreLim) return r;
+    var el = Array.prototype.filter.call(document.querySelectorAll('main .neg[role="alert"]'), function (z) { return /pasaría su límite de crédito/.test(z.textContent); })[0];
+    if (!el || el.querySelector('[data-act="permpide"]')) return r;
+    var pend = (S.permisos || []).some(function (x) { return +x.c === +k.c.id && x.est === 'pend' && x.f === iso(TODAY); });
+    var no = (S.permisos || []).some(function (x) { return +x.c === +k.c.id && x.est === 'no' && x.f === iso(TODAY); });
+    var d = document.createElement('div'); d.style.marginTop = '6px';
+    d.innerHTML = pend ? '<div class="lbl">Ya le pediste permiso al administrador: espera su respuesta.</div>' : no ? '<div class="lbl">El administrador dijo que no se le fíe hoy.</div>' : '<button class="btn sm sec" style="min-height:48px" data-act="permpide" data-id="' + k.c.id + '">Pedir permiso al administrador</button>';
+    el.appendChild(d);
+  } catch (e) {}
+  return r;
+};

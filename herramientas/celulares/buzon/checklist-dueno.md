@@ -109,7 +109,7 @@
 - ⚠️ Diseño en pantallas de reparto, vistas con el dueño repartiendo (1748)
 - ⚠️ Diseño con la cuenta del chofer: 4 pestañas antes de iniciar el día, sin textos cortados pero desiguales; falta verlo en ruta (1854)
 - ⚠️ Diseño con el celular acostado: botones que tapan y poco espacio (1854)
-- ⚠️ El dueño sale a repartir: en la 1.0.115 su cierre sale y cuadra, falta repetirlo con el dueño como último repartidor (2024)
+- ⚠️ El dueño sale a repartir: si se cierra la app a media ruta, su cierre no se puede recibir y se borra; causa exacta en el reporte (2218)
 - ✅ Dueño y chofer reparten el mismo día: caja, bodega y Cuadre exactos (2024)
 - ⚠️ Venta rápida: cobra bien, pero la caja vacía que no regresan se pierde (1815)
 - ⚠️ Resumen de los días de hace más de 60 días: sube la caja por cada cierre atrasado; causa exacta en el reporte (2037)

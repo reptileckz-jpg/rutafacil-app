@@ -2154,3 +2154,41 @@ render = function () {
   } catch (e) {}
   return r;
 };
+
+/* 95) (2024 #5) El cierre del dueño ya recibido seguía "sin recibir" en la guía ("faltan 2 cierres"): la recepción se guardaba en
+       S.cierreReg/S.recep y la guía lo lee de su ruta guardada. Ahora se copia a su ruta guardada en cuanto se recibe. No mueve dinero. */
+function admRec86() {
+  try {
+    if (typeof ADM85 === 'undefined' || !adm86(ADM85)) return;
+    var o = adm86Pack(); if (!o) return;
+    if (S.cierreReg != null && o.cierreReg == null && o.cierre && o.cierre.sent) { o.cierreReg = S.cierreReg; if (S.recep) o.recep = S.recep; if (S.arSt && S.arSt !== o) { S.arSt.cierreReg = S.cierreReg; if (S.recep) S.arSt.recep = S.recep; } }
+  } catch (e) {}
+}
+var _rdAR86 = render;
+render = function () { admRec86(); return _rdAR86.apply(this, arguments); };
+
+/* 96) (2024 #6) Cuando el dueño reparte, los textos del chofer le decían "Avísale al administrador" y "el administrador te lo puede
+       reabrir": él es el administrador. Se cambian solo en su pantalla. */
+var _rdTx86 = render;
+render = function () {
+  var r = _rdTx86.apply(this, arguments);
+  try {
+    if (S.role !== 'rep' || typeof admRep85 !== 'function' || !admRep85() || +S.chofHoy !== +ADM85) return r;
+    var m = document.querySelector('main') || document.body, w = document.createTreeWalker(m, NodeFilter.SHOW_TEXT, null), n;
+    while ((n = w.nextNode())) {
+      var t = n.nodeValue; if (!/administrador/.test(t)) continue;
+      n.nodeValue = t.replace(/Si te equivocaste, el administrador te lo puede reabrir\./g, 'Si te equivocaste, lo reabres tú desde tu vista de administrador.')
+        .replace(/Avísale al administrador para que revise/g, 'Revisa tú').replace(/Avísale al administrador\./g, 'Anótalo para revisarlo como administrador.');
+    }
+  } catch (e) {}
+  return r;
+};
+
+/* 97) (2024 #7, 1929 #3) Con la letra grande del celular, renglones que se salían del cuadro y el "quitar" chiquito (45×28).
+       Los renglones ya pueden partir el texto, el monto no se corta y los botones de texto miden por lo menos 44×44. */
+(function () { try { var st = document.createElement('style'); st.textContent = [
+  '.row>span:first-child,.row>.grow{min-width:0;overflow-wrap:anywhere}',
+  '.row>b:last-child,.row>.mid:last-child{flex:none;white-space:nowrap}',
+  'button.link{min-width:44px;min-height:44px;padding:6px 8px}',
+  '.card{max-width:100%;overflow-wrap:anywhere}'
+].join('\n'); document.head.appendChild(st); } catch (e) {} })();

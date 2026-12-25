@@ -202,7 +202,9 @@ window.addEventListener('click', function (e) {
       var dd = 0; try { dd = num(c.cred); } catch (er) {}
       var tel = telDiez(c.tel || '');
       S.avPrecio = S.avPrecio || [];
-      S.avPrecio.push(chofN(ch) + ' dice que ' + c.n + ' no le pagó lo que debía' + (dd > 0 ? ' (' + money(dd) + ')' : '') + '. Llámale al cliente para confirmarlo.' + (tel.length === 10 ? ' [tel:' + tel + ']' : ''));
+      /* 86 (2024 #6): sin deuda de dinero (solo taras) o si el que reparte es el dueño, el texto no le pide llamarle */
+      var tx86 = dd > 0 ? 'no le pagó lo que debía (' + money(dd) + ')' : 'no le regresó las cajas que debía';
+      if (!(typeof admRep85 === 'function' && admRep85() && +ch === +ADM85)) S.avPrecio.push(chofN(ch) + ' dice que ' + c.n + ' ' + tx86 + '. Llámale al cliente para confirmarlo.' + (tel.length === 10 ? ' [tel:' + tel + ']' : ''));
       actAdd(ch, 'Le pidió a ' + c.n + ' lo que debía: dijo que no tenía');
     } catch (er) {}
   }, 120);

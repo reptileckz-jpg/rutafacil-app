@@ -1,6 +1,6 @@
 /* 81 · otra vuelta: lo que ya iba en el camión se suma a lo que carga al salir */
 const {chromium}=require('playwright');(async()=>{let nOK=0,nF=0;const ok=(c,m,x)=>{c?nOK++:nF++;console.log((c?'OK   ':'FAIL ')+m+(x!==undefined?' '+JSON.stringify(x).slice(0,300):''))};
-const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.addInitScript(()=>{window.__pnTest=1});
+const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());await p.addInitScript(()=>{window.__pnTest=1});
 await p.goto('file:///mnt/user-data/outputs/prototipo-platanos.html');await p.waitForTimeout(700);
 const setup=(insp)=>p.evaluate((insp)=>{S.role='rep';S.chofHoy=1;S.pinOk[pinKey()]=true;S.popVisto={admin:iso(TODAY),cont:iso(TODAY)};S.precio.conf=iso(TODAY);S.vws=[];var fo={gas:'data:x'};FOTOS.forEach(x=>fo[x[0]]='data:x');S.salida={ok:false,fotos:fo,R:0,M:5,err:'',odoOk:true,tankOk:true};S.cierre.odoIni=1000;S.inspR=insp?{ok:true,veh:String(S.vehHoy)}:null;S.inv.reparto=1;S.inv.repartoKg=10;S.inv.maduras=0;S.inv.kgMaduro=10;S.tab.rep='ruta';if(typeof salPon124==='function')salPon124(6);render();
  var t=document.querySelector('[data-act="iniciar"]');if(!t){t=document.createElement('button');t.dataset.act='iniciar';document.querySelector('main').appendChild(t)}t.click()},insp);

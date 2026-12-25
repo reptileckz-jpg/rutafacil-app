@@ -38,7 +38,7 @@ r=await B.evaluate(()=>({ov:!!S.eqov,paso:salPaso124(),est:Object.keys(((eqRegDe
 ok(!r.ov&&r.paso===1&&r.est.indexOf('v9')>-1&&r.est.indexOf('v1')<0,'queda registrado que recibió las llaves de la Camioneta Prueba',r);
 await B.evaluate(()=>{var x=S.inspR;inspLista(x.tipo).forEach((y,i)=>x.r[i]='b');render();document.querySelector('[data-act="insprep"]').click()});await B.waitForTimeout(150);
 await B.evaluate(()=>{S.salida.odoOk=true;S.salida.tankOk=true;FOTOS.forEach(f=>S.salida.fotos[f[0]]='data:x');S.salida.R=5;salPon124(6);render();document.querySelector('[data-act="iniciar"]').click()});await B.waitForTimeout(400);
-r=await B.evaluate(()=>({ok:S.salida.ok,veh:vehHoy().n,asig:S.vehAsig[1],av:S.avPrecio.slice(-1)[0]}));
+r=await B.evaluate(()=>({ok:S.salida.ok,veh:vehHoy().n,asig:S.vehAsig[1],av:S.avPrecio.slice(-3).join(' | ')}));
 ok(r.ok&&r.veh==='Camioneta Prueba'&&r.asig===1&&/salió en Camioneta Prueba en lugar de Nissan NP300 2023/.test(r.av),'sale en la Camioneta Prueba; la asignación no cambia; aviso al administrador',r);
 /* entrega y manda su cierre */
 await B.evaluate(()=>{S.log=[{c:S.cli[0].id,R:2,M:0,total:550,pago:550,abono:0,pr:275,pm:20,h:'10:00'}];S.cierre.gxConf=true;S.cierre.tankOk=true;S.salida.fotosFin=S.salida.fotosFin||{};FOTOS.concat([['odo','o']]).forEach(x=>{S.salida.fotosFin[x[0]]='x'});S.cierre.ev79={ok:true,h:'18:00'};S.cierre.fotoReg='x';S.cierre.odo=String(num(S.cierre.odoIni)+40);

@@ -51,6 +51,8 @@ function may71HTML(){var x=S.may71;if(!x)return '';var P=S.precio||{},cR=0,cM=0;
  return ovW70('may71ov','Mayoreo de hoy','<div class="q">¿A cuánto es el mayoreo hoy?</div><div class="lbl">Es lo mínimo que puede cobrar un chofer por mayoreo. Debe quedar arriba del costo y no más alto que el precio normal.</div>'
   +f('may71R','may71.R',x.R,'Caja de roatán',P.R,cR)+f('may71M','may71.M',x.M,'Kilo de macho',P.M,cM)
   +(x.err&&mal.length?'<div class="neg" role="alert" style="font-weight:700;margin-top:10px">'+mal.map(esc).join('<br>')+'</div>':'')
+  /* 86 (2024 #3): si el precio normal ya está abajo del costo, no hay mayoreo posible: se dice y se ofrece cambiar el precio */
+  +((cR&&num(P.R)<cR)||(cM&&num(P.M)<cM)?'<div class="card alert" style="padding:10px 12px;margin-top:10px"><b class="neg">Tu precio normal ya pierde</b><div style="font-size:15px">'+(cR&&num(P.R)<cR?'La caja la vendes en '+money(num(P.R))+' y te cuesta '+money(cR)+'. ':'')+(cM&&num(P.M)<cM?'El kilo de macho lo vendes en '+money(num(P.M))+' y te cuesta '+money(cM)+'. ':'')+'Así no se puede poner mayoreo arriba del costo. Sube el precio normal primero.</div><button class="btn sec" style="margin-top:8px;min-height:50px" data-act="may71x">Cambiar el precio</button></div>':'')
   +'<button class="btn big" data-act="may71ok">Guardar mayoreo</button>','may71x')}
 function may71Abre(sig){var m=S.mayMin||{};S.may71={R:String(m.R==null?'':m.R),M:String(m.M==null?'':m.M),sig:sig||null};render()}
 window.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-act="precioconf"]');if(!b||S.may71)return;var m=S.mayMin||{};if(!may71Mal(m.R,m.M).length)return;e.preventDefault();e.stopImmediatePropagation();may71Abre('precioconf')},true);

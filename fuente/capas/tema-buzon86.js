@@ -2094,3 +2094,16 @@ render = function () {
   try { if (!AN86 && S.an && typeof TODAY !== 'undefined') { AN86 = 1; var h = iso(TODAY); if (!S.an.dia || S.an.dia < addD118(h, -7)) S.an.dia = addD118(h, -1); S.an.mes = h.slice(0, 7); S.an.anio = h.slice(0, 4); } } catch (e) {}
   return _rdAn86.apply(this, arguments);
 };
+
+/* 92) (2024 #2) Un precio escrito a medias ya se cobraba: el dueño escribió $280, tocó "Usar estos precios hoy", salió la ventana de
+       mayoreo y la cerró con ×. El precio no quedó confirmado pero ya valía $280 para el chofer. Ahora, si se cierra esa ventana sin
+       guardar, el precio regresa al último confirmado y se avisa que no quedó fijo. */
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="may71x"]'); if (!b || S.role !== 'admin') return;
+  try {
+    var x = S.may71; if (!x || x.sig !== 'precioconf' || !S.precio || S.precio.conf === iso(TODAY)) return;
+    var H = (S.precio.hist || []).filter(function (h) { return h && h.f < iso(TODAY); }), u = H[H.length - 1];
+    if (u && (num(u.R) !== num(S.precio.R) || num(u.M) !== num(S.precio.M))) { S.precio.R = num(u.R); S.precio.M = num(u.M); }
+    setTimeout(function () { try { alert('El precio de hoy NO quedó fijo: se siguen cobrando ' + money(num(S.precio.R)) + ' la caja y ' + money(num(S.precio.M)) + ' el kilo (el último confirmado).\n\nPara cambiarlo, escribe el precio y toca "Usar estos precios hoy" y guarda el mayoreo.'); } catch (er) {} }, 30);
+  } catch (er) {}
+}, true);

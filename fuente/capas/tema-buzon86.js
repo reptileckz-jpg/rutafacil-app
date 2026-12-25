@@ -3058,3 +3058,14 @@ render = function () {
   } catch (e) {}
   return r;
 };
+
+/* 146) (1112 #2) Con el teclado abierto, la barra de "Siguiente" tapaba botones como "Foto de la fruta mala". Mientras el teclado está
+         abierto esa barra y el menú de abajo se esconden; al cerrar el teclado regresan. */
+(function () {
+  try {
+    var st = document.createElement('style'); st.textContent = 'body.kb86 .entbar,body.kb86 nav.floating-nav{display:none!important}'; document.head.appendChild(st);
+    var vv = window.visualViewport; if (!vv) return;
+    var f = function () { try { var kb = (window.innerHeight - vv.height) > 140 && document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName); document.body.classList.toggle('kb86', !!kb); } catch (e) {} };
+    vv.addEventListener('resize', f); document.addEventListener('focusout', function () { setTimeout(f, 250); });
+  } catch (e) {}
+})();

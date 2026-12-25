@@ -227,3 +227,6 @@
 - ✅ Recibir con dinero y kilos de menos: avisa y se le puede cobrar al chofer, 1.0.130 (1401)
 - ✅ Cobrar la deuda de una transferencia que no llegó (1401)
 - ⚠️ El chofer guarda una venta con dinero de menos y queda como pagada completa (1401)
+- ⚠️ Pago semanal: cuenta como falta el día de un viaje de carga (1423)
+- ✅ Anular un gasto inventado del chofer y cobrárselo, 1.0.130 (1423)
+- ⚠️ Gasto del chofer con foto negra: sin aviso al dueño (1423)

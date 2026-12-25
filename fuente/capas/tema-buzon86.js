@@ -1123,8 +1123,8 @@ guardarYa = function () {
   if (window._noGuardar77) return;
   if (typeof PN_GUARDA === 'undefined' || !PN_GUARDA || !_cargado) return _gY86.apply(this, arguments);
   try {
-    var t = estadoTxt(), c = nbcTxt86(); _gUlt = t; if (c != null) NBC86.ult = c;
-    idbAbrir(function (db) { if (!db) return; try { var tx = db.transaction('kv', 'readwrite'), st = tx.objectStore('kv'); st.put(t, 'S'); if (c != null) st.put(c, NBC86.k); } catch (e) { console.error('guardar', e); } });
+    var t0 = Date.now(), t = estadoTxt(), c = nbcTxt86(); _gUlt = t; if (c != null) NBC86.ult = c;
+    idbAbrir(function (db) { if (!db) return; try { var tx = db.transaction('kv', 'readwrite'), st = tx.objectStore('kv'); st.put(t, 'S'); if (c != null) st.put(c, NBC86.k); tx.oncomplete = function () { try { localStorage.setItem('g86t', String(t0)); } catch (e) {} }; } catch (e) { console.error('guardar', e); } });
   } catch (e) { console.error('guardar', e); }
 };
 guardarLuego = function () { if (typeof PN_GUARDA === 'undefined' || !PN_GUARDA || !_cargado) return; clearTimeout(_gT); _gT = setTimeout(function () { guardarYa(); }, 250); };
@@ -1140,8 +1140,8 @@ function save86(cb) {
   var hecho = false, fin = function () { if (!hecho) { hecho = true; cb(); } };
   try {
     if (typeof PN_GUARDA === 'undefined' || !PN_GUARDA || !_cargado || window._noGuardar77) return fin();
-    var t = estadoTxt(), c = nbcTxt86(); _gUlt = t;
-    idbAbrir(function (db) { if (!db) return fin(); try { var tx = db.transaction('kv', 'readwrite'), st = tx.objectStore('kv'); st.put(t, 'S'); if (c != null) st.put(c, NBC86.k); tx.oncomplete = fin; tx.onerror = fin; tx.onabort = fin; } catch (e) { fin(); } });
+    var t0 = Date.now(), t = estadoTxt(), c = nbcTxt86(); _gUlt = t;
+    idbAbrir(function (db) { if (!db) return fin(); try { var tx = db.transaction('kv', 'readwrite'), st = tx.objectStore('kv'); st.put(t, 'S'); if (c != null) st.put(c, NBC86.k); tx.oncomplete = function () { try { localStorage.setItem('g86t', String(t0)); } catch (e) {} fin(); }; tx.onerror = fin; tx.onabort = fin; } catch (e) { fin(); } });
     setTimeout(fin, 1500);
   } catch (e) { fin(); }
 }
@@ -1526,5 +1526,45 @@ render = function () {
       var x = mb.cloneNode(false); x.dataset.m = 'vendio86'; x.textContent = 'Se vendieron y la app no las guardó (el dinero sí llegó)'; mb.parentNode.insertBefore(x, mb.nextSibling);
     }
   } catch (e) {}
+  return r;
+};
+
+/* 70) (1025 #1, 0914 #1) Sin señal, cerrar la app a 0.5 s de guardar perdía la venta: guardar todo (2 MB) tarda de 0.1 a 0.4 s más la
+       espera, y la nube no la tenía. Ahora, en el celular del chofer, cada venta deja al instante una nota chica en localStorage ('j86':
+       la lista de ventas de hoy, las paradas, lo que trae en el camión y los datos de esos clientes). Al abrir, si esa nota es más nueva
+       que lo último guardado completo y trae ventas que no están (las de antes sí están), se recuperan y se vuelven a subir. */
+var J86 = { sig: '', ya: false };
+function j86Sig() { var L = S.log || []; return L.length + '|' + (L.length ? (L[L.length - 1].id || '') + '|' + num(L[L.length - 1].total) + '|' + num(L[L.length - 1].abono) : '') + '|' + (S.stops || []).filter(function (x) { return x && x.done; }).length; }
+function j86Escribe() {
+  try {
+    if (S.role !== 'rep' || S.chofHoy == null || S.atr93) return;
+    var sg = j86Sig(); if (sg === J86.sig) return; J86.sig = sg;
+    var ids = {}; (S.log || []).forEach(function (l) { if (l && l.c != null) ids[+l.c] = 1; }); (S.stops || []).forEach(function (x) { if (x && x.done) ids[+x.c] = 1; });
+    var cli = {}; Object.keys(ids).forEach(function (id) { var c = cl(+id); if (!c) return; var o = {}; CLIK.forEach(function (k) { if (c[k] !== undefined) o[k] = c[k]; }); cli[id] = o; });
+    localStorage.setItem('j86', JSON.stringify({ t: Date.now(), dia: iso(TODAY), rd: S.rutaDia80 || null, ch: +S.chofHoy, log: S.log || [], stops: S.stops || [], cur: S.cur, inv: { reparto: S.inv.reparto, repartoKg: S.inv.repartoKg }, cli: cli }));
+  } catch (e) {}
+}
+function j86Lee() {
+  if (J86.ya) return false; J86.ya = true;
+  try {
+    var j = JSON.parse(localStorage.getItem('j86') || 'null'); if (!j || j.dia !== iso(TODAY) || S.role !== 'rep' || +j.ch !== +S.chofHoy) return false;
+    var g = +localStorage.getItem('g86t') || 0; if (!(j.t > g)) return false;
+    var L = S.log || [], JL = j.log || [], jid = {}; JL.forEach(function (l) { if (l && l.id) jid[l.id] = 1; });
+    if (JL.length <= L.length) return false;
+    if (!L.every(function (l) { return !l || !l.id || jid[l.id]; })) return false;
+    var nuevas = JL.length - L.length;
+    S.log = JL; if (Array.isArray(j.stops) && j.stops.length) S.stops = j.stops; if (j.cur != null) S.cur = j.cur;
+    if (j.inv) { S.inv.reparto = j.inv.reparto; S.inv.repartoKg = j.inv.repartoKg; }
+    Object.keys(j.cli || {}).forEach(function (id) { var c = cl(+id); if (!c) return; var o = j.cli[id]; Object.keys(o).forEach(function (k) { c[k] = o[k]; }); });
+    S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: 'La app', x: (nuevas === 1 ? 'Se recuperó 1 venta que no alcanzó' : 'Se recuperaron ' + nuevas + ' ventas que no alcanzaron') + ' a guardarse antes de cerrar la app' });
+    try { d86({ e: 'j86', n: nuevas }); } catch (e) {}
+    return true;
+  } catch (e) { return false; }
+}
+var _rdJ86 = render;
+render = function () {
+  try { if (_cargado && !J86.ya && (typeof NB === 'undefined' || !NB.on || NB.listo || NB.fresco56 === 'sinRed' || NB.fresco56 === false)) { if (j86Lee()) { setTimeout(function () { try { guardarYa(); if (typeof nbEmpuja === 'function') nbEmpuja(); } catch (e) {} }, 0); } } } catch (e) {}
+  var r = _rdJ86.apply(this, arguments);
+  try { if (_cargado) j86Escribe(); } catch (e) {}
   return r;
 };

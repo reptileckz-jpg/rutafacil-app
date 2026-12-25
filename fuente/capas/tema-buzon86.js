@@ -2520,3 +2520,11 @@ simCompre = function () {
   } catch (e) {}
   return r;
 };
+
+/* 115) (0912 #17) Modo oscuro: "Ir ›", "cerrar ▲", los botones escogidos (Clientes, Todos, Hoy) y algunos rojos y cafés casi no se
+         leían (contraste de 1.9 a 2.6). En modo oscuro el texto sobre verde va oscuro y los rojos y cafés usan los colores claros. */
+(function () { try { var st = document.createElement('style'); st.textContent = '@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ir88,'
+  + ':root:not([data-theme="light"]) [aria-pressed="true"],:root:not([data-theme="light"]) [aria-pressed="true"] *{color:var(--accent-ink)!important}'
+  + ':root:not([data-theme="light"]) .hd92 .go,:root:not([data-theme="light"]) .go{color:var(--orange)!important}'
+  + ':root:not([data-theme="light"]) .pr92n,:root:not([data-theme="light"]) [style*="color:#991B1B"],:root:not([data-theme="light"]) [style*="color:#B91C1C"],:root:not([data-theme="light"]) [style*="color:#DC2626"]{color:var(--danger)!important}}';
+  document.head.appendChild(st); } catch (e) {} })();

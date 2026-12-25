@@ -330,3 +330,11 @@ render = function () {
   } catch (e) {}
   return r;
 };
+
+/* 21) Cierre atrasado abierto (1541 #1): salirse tocando el menú de abajo (Inicio, Bodega, Más…) hace lo mismo que "Salir sin recibirlo":
+       la bodega regresa a como estaba. Antes cada vez que se abría y se salía por el menú se perdían cajas. */
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="tab"],[data-act="menux"]'); if (!b || !S.atr93 || S.role !== 'admin') return;
+  if (b.dataset.act === 'tab' && (b.dataset.t || b.dataset.v) === 'cierreadm') return;
+  try { atrasSale93(false); } catch (er) {}
+}, true);

@@ -32,7 +32,7 @@
 - ✅ Combinado: pagos, deudas, banco y costo exactos (1424)
 - ⚠️ Camión, Nissan y Tornado: odómetro arreglado (1424); falta el consumo de la Tornado (1223)
 ## Bodega
-- ⚠️ Recibir lo que regresa el chofer: dinero y fruta bien; dice "Todo cuadra" antes de avisar que falta fruta (1945)
+- ⚠️ Recibir lo que regresa el chofer: dinero y fruta bien; dice "Todo cuadra" antes de avisar que falta fruta (1945); contando se descubre la venta cancelada (2012)
 - ⚠️ Segunda vuelta del chofer: dinero bien; cuenta doble la carga (1945)
 - ⚠️ Inventario y conteo: exacto; con sobrantes ofrece causas de faltante (1547)
 - ⚠️ Maduración: el clima y el método no cuentan (0912)
@@ -80,7 +80,7 @@
 - ⚠️ Extras (bonos): se suman bien, pero no se pueden quitar después (1826)
 - ⚠️ Resumen de los días de hace más de 60 días: sube la caja (abonos por transferencia y cierres atrasados) y revive gastos anulados (1909)
 ## Encargado y vacaciones
-- ⚠️ Encargado solo con recibir cierres: ve sueldos y puede quitar gastos fijos; anular y pagar ya bloqueados (1756)
+- ⚠️ Encargado solo con recibir cierres: no cambia precio, fijos ni pagos; sí registra merma, sube créditos y corrige gastos sin que llegue aviso (2012)
 - ⚠️ Los otros permisos se respetan (1424); Cuadre, Estadísticas y Personal cerrados (1756)
 - ⚠️ Dinero que se le deja y regreso (0812, 0841)
 ## Otros

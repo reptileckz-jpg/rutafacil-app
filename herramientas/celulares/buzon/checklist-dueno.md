@@ -117,3 +117,5 @@
 - ⚠️ Gasolina inventada: avisa bien, pero anularla no se la cobra al chofer (2037)
 - ✅ Fruta mala: al recibir se cuenta y se cobra si falta (2037)
 - ✅ Vender sin señal mientras el dueño mueve clientes (2037)
+- ⚠️ Cerrar la app a media ruta del dueño: pierde la ruta y las cajas; causa exacta en el reporte (2214)
+- ⚠️ La cuenta del chofer no explica un pago de $0 (2214)

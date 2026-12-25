@@ -338,3 +338,22 @@ window.addEventListener('click', function (e) {
   if (b.dataset.act === 'tab' && (b.dataset.t || b.dataset.v) === 'cierreadm') return;
   try { atrasSale93(false); } catch (er) {}
 }, true);
+
+/* 22) Pagar la mensualidad de un vehículo (1547 #1): pregunta si sale de la caja o del banco y avisa si no alcanza. */
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="credpag"]'); if (!b || S.role !== 'admin' || b.dataset.ok !== '1' || b.dataset.pay85) return;
+  var v = vehById(+b.dataset.id); if (!v || !v.cred) return; var m = num(v.cred.mens);
+  e.preventDefault(); e.stopImmediatePropagation();
+  S.pay85 = { act: 'credpag', id: b.dataset.id, m: m };
+  abrirModal('¿De dónde sale la mensualidad?', 'Mensualidad de ' + esc(v.n) + ': <b>' + money(m) + '</b>.<br>En la caja hay ' + money(cajaEsp()) + (cajaEsp() < m - 0.5 ? ' <b class="neg">(no alcanza)</b>' : '') + ' y en el banco ' + money(bancoSaldo()) + (bancoSaldo() < m - 0.5 ? ' <b class="neg">(no alcanza)</b>' : '') + '. Si te equivocaste, cierra esta ventana.', [['💵 De la caja', 'pay85c'], ['🏦 Del banco', 'pay85b']]);
+}, true);
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="pay85c"],[data-act="pay85b"]'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
+  var P = S.pay85; S.pay85 = null; S.modal = null; if (!P) { render(); return; } var ban = b.dataset.act === 'pay85b';
+  if (!ban && cajaEsp() < P.m - 0.5 && !confirm('En la caja solo hay ' + money(cajaEsp()) + '. La caja quedaría en negativo. ¿Lo registras de todos modos?')) { render(); return; }
+  if (ban && bancoSaldo() < P.m - 0.5 && !confirm('En el banco solo hay ' + money(bancoSaldo()) + '. ¿Lo registras de todos modos?')) { render(); return; }
+  var n0 = S.gastos.length, x = document.createElement('button'); x.dataset.act = P.act; x.dataset.id = P.id; x.dataset.ok = '1'; x.dataset.pay85 = '1'; x.style.display = 'none'; document.body.appendChild(x);
+  try { x.click(); } finally { x.remove(); }
+  try { var g = S.gastos.slice(n0)[0]; if (g && ban) { g.pago = 'Transferencia'; g.caja = false; g.bm84 = r2(num(g.m)); bm84Push(-num(g.m), 'Mensualidad por transferencia', g.n + ' · ' + quien()); } if (g) g.pago = g.pago || 'Efectivo de caja'; } catch (er) {}
+  render();
+}, true);

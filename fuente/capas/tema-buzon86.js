@@ -142,7 +142,7 @@ cambioDeDia = function () {
   var dia = null, n0 = (S.rutasHist || []).length;
   try { var o = (S.chSt || {})[ADM85] || S.arSt; dia = o && o.rutaDia80 || null; } catch (e) {}
   var r = _cdd86.apply(this, arguments);
-  try { if (dia) (S.rutasHist || []).slice(n0).forEach(function (e) { if (e && +e.ch === +ADM85 && e.f && dia < e.f && fechaOk118(dia)) { e.f86 = e.f; e.f = dia; } }); } catch (e) {}
+  try { if (dia) (S.rutasHist || []).slice(n0).forEach(function (e) { if (e && +e.ch === +ADM85 && e.f && dia !== e.f && fechaOk118(dia)) { e.f86 = e.f; e.f = dia; } }); } catch (e) {}
   return r;
 };
 
@@ -294,7 +294,7 @@ cambioDeDia = function () {
     cand.forEach(function (x) {
       if (x.f >= hoy) return;
       var vivo = (S.chSt || {})[x.id]; if (vivo && vivo.rutaDia80 === x.f && ((vivo.log || []).length || (vivo.cierre && vivo.cierre.sent))) return; /* sigue igual */
-      if (RH.some(function (e) { return e && +e.ch === x.id && e.f === x.f; })) return;
+      if (RH.some(function (e) { return e && +e.ch === x.id && (e.f === x.f || (firma86(e.log) && firma86(e.log) === firma86(x.o.log))); })) return;
       var o = x.o, env = !!(o.cierre && o.cierre.sent);
       RH.push({ f: x.f, ch: x.id, log: o.log || [], res: o.cierre && o.cierre.res || null, enviado: env, corte120: o.cierre && o.cierre.corte || null, fotos121: (typeof fotosRuta121 === 'function' ? fotosRuta121(o) : null), rescate86: 1 });
       S.hist.push({ t: fmtF(hoy) + ' ' + hhmm(), q: 'La app', x: 'Se guardó la ruta del ' + fmtF(x.f) + ' de ' + chofN(x.id) + ' que se iba a perder al cambiar de día' + (env ? ' (su cierre sale para recibir)' : '') });
@@ -605,3 +605,31 @@ window.addEventListener('click', function (e) {
     b.dataset.sr86 = '1';
   } catch (er) {}
 }, true);
+
+/* 29) URGENTE (2257): una ruta guardada dos veces (una con fecha equivocada y otra rescatada) contaba su dinero dos veces.
+       - el cambio de día corrige la fecha si es distinta (antes solo si era posterior);
+       - el rescate no guarda una ruta si ya hay otra con las mismas ventas;
+       - reparación: si ya quedó repetida, se deja una sola, con la fecha de la ruta, y la otra se guarda aparte (S.dup86). */
+function firma86(L) { try { var a = (L || []).filter(function (l) { return l && !l.anul; }).map(function (l) { return [l.c, r2(num(l.total)), num(l.R), r2(num(l.M)), l.h || ''].join('|'); }); return a.length ? a.join(';') : ''; } catch (e) { return ''; } }
+function dupRH86() {
+  try {
+    if (S.role !== 'admin' || S.atr93) return false;
+    var RH = S.rutasHist || [], quita = [], cam = false;
+    RH.forEach(function (r) {
+      if (!r || !r.rescate86 || quita.indexOf(r) >= 0) return; var fr = firma86(r.log); if (!fr) return;
+      var o = RH.filter(function (e) { return e && e !== r && +e.ch === +r.ch && quita.indexOf(e) < 0 && firma86(e.log) === fr; })[0]; if (!o) return;
+      if (o.f !== r.f) { o.f86 = o.f86 || o.f; o.f = r.f; }
+      if (!o.cierreReg82 && r.cierreReg82) { o.cierreReg82 = r.cierreReg82; if (r.recep82 && !o.recep82) o.recep82 = r.recep82; }
+      quita.push(r);
+    });
+    if (quita.length) {
+      S.dup86 = (S.dup86 || []).concat(quita.map(function (r) { return { rh86: r, quit86: iso(TODAY) }; }));
+      S.rutasHist = RH.filter(function (e) { return quita.indexOf(e) < 0; });
+      S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: 'La app', x: 'Se quitó una ruta guardada dos veces (' + quita.map(function (r) { return chofN(+r.ch) + ' del ' + fCorta91(r.f); }).join(', ') + '): su dinero ya no se cuenta doble' });
+      cam = true;
+    }
+    return cam;
+  } catch (e) { return false; }
+}
+var _rdD86 = render;
+render = function () { try { if (dupRH86() && typeof nbEmpuja === 'function') setTimeout(nbEmpuja, 0); } catch (e) {} return _rdD86.apply(this, arguments); };

@@ -112,3 +112,8 @@
 - ⚠️ El dueño sale a repartir: en la 1.0.115 su cierre sale y cuadra, falta repetirlo con el dueño como último repartidor (2024)
 - ✅ Dueño y chofer reparten el mismo día: caja, bodega y Cuadre exactos (2024)
 - ⚠️ Venta rápida: cobra bien, pero la caja vacía que no regresan se pierde (1815)
+- ⚠️ Resumen de los días de hace más de 60 días: sube la caja por cada cierre atrasado; causa exacta en el reporte (2037)
+- ⚠️ Desgaste por km: no usa los kilómetros recorridos (2037)
+- ⚠️ Gasolina inventada: avisa bien, pero anularla no se la cobra al chofer (2037)
+- ✅ Fruta mala: al recibir se cuenta y se cobra si falta (2037)
+- ✅ Vender sin señal mientras el dueño mueve clientes (2037)

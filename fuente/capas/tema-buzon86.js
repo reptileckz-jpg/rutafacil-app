@@ -577,3 +577,30 @@ window.addEventListener('click', function (e) {
     } catch (er) {}
   }, 10);
 }, true);
+
+/* 28) (2253 #2, 2247 #3, 2251 #3) Pagar la semana: si el chofer no tuvo ruta algún día de trabajo y no está marcado como falta ni vacaciones,
+       antes de pagar pregunta si faltó. Si sí, se marcan las faltas y el pago ya sale con ellas. */
+function sinRuta86(c, ini, fin) {
+  var L = []; try {
+    var RH = S.rutasHist || [], hoy = iso(TODAY);
+    for (var s = ini, i = 0; s <= fin && i < 40; s = addD118(s, 1), i++) {
+      if (s > hoy || !activo118(c, s) || dOf(s).getDay() === descDe118(c, s) || marca118(c, s)) continue;
+      var tuvo = RH.some(function (e) { return e && +e.ch === +c.id && e.f === s && ((e.log || []).length || e.enviado); });
+      if (!tuvo && s === hoy) { var sa = nbRGet(c.id, 'salida'); tuvo = !!(sa && sa.ok); }
+      if (!tuvo) L.push(s);
+    }
+  } catch (e) {} return L;
+}
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="pagarsz"]'); if (!b || S.role !== 'admin' || b.dataset.ok === '1' || b.dataset.sr86) return;
+  try {
+    var c = chById118(b.dataset.id); if (!c || c.puesto !== 'chofer' || !c.sz || !/^(semana|base)$/.test(c.sz.tipo)) return;
+    var P = periodo118(c), L = sinRuta86(c, P.ini, P.hasta); if (!L.length) return;
+    var txt = L.map(function (s) { return fCorta91(s); }).join(', ');
+    if (confirm(c.n + ' no tuvo ruta: ' + txt + '.\n\n¿Faltó esos días?\nAceptar = sí, se marcan como faltas (se descuentan)\nCancelar = no, se le pagan completos')) {
+      c.faltas118 = (c.faltas118 || []).concat(L.filter(function (s) { return (c.faltas118 || []).indexOf(s) < 0; }));
+      S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'Marcó faltas a ' + c.n + ': ' + txt });
+    } else S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'Le pagó completos a ' + c.n + ' los días sin ruta: ' + txt });
+    b.dataset.sr86 = '1';
+  } catch (er) {}
+}, true);

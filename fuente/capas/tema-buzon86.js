@@ -1009,3 +1009,78 @@ hist82 = function () {
   try { var R = S.resDia || {}, c = false; Object.keys(R).forEach(function (d) { if (R[d] && R[d].h && cap86Fila(d, R[d].h)) c = true; }); } catch (e) {}
   return _h82C86.apply(this, arguments);
 };
+
+/* 48) (0545 #1) Si la app se cerraba a media ruta del dueño, S.arOn se quedaba prendido con el rol de administrador; los arreglos que
+       recuperan su ruta no corrían y "Mi ruta de hoy" cargaba la copia vieja (sin cajas y con otro vehículo). Al abrir, se apaga. */
+var _rdAo86 = render, AO86 = { ya: false };
+render = function () {
+  try { if (!AO86.ya) { AO86.ya = true; if (S.role === 'admin' && S.arOn) { S.arOn = false; S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: 'La app', x: 'La app se cerró a media ruta del administrador: se recupera su ruta al tocar "Mi ruta de hoy"' }); } } } catch (e) {}
+  return _rdAo86.apply(this, arguments);
+};
+
+/* 49) (0601 #3, 0603 #1) Cuando el dueño baja el kilometraje de un vehículo en Vehículos (porque se anotó mal), la app ya no le sugiere al
+       chofer el número equivocado de las copias de la ruta: se toma como corrección. */
+var _rdOd86 = render;
+render = function () {
+  try {
+    if (S.role === 'admin' && !S.arOn) (S.veh || []).forEach(function (v) {
+      if (!v) return; var o = num(v.odo);
+      if (v._odoS86 != null && o > 0 && o < num(v._odoS86) - 0.5) {
+        var mal = Math.max(num(v._odoS86), num(_uo86(v.id)));
+        S.odoFix86 = S.odoFix86 || {}; S.odoFix86[v.id] = { v: o, mal: mal, f: iso(TODAY), q: quien() };
+        S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'Corrigió el kilometraje de ' + (v.n || 'un vehículo') + ': de ' + Math.round(mal).toLocaleString('es-MX') + ' a ' + Math.round(o).toLocaleString('es-MX') + ' km' });
+      }
+      v._odoS86 = o;
+    });
+  } catch (e) {}
+  return _rdOd86.apply(this, arguments);
+};
+
+/* 50) (0601 #4, 0603 #3) El aviso de pérdida ya no se contradice: si con esas cajas se pierde, "para no perder" pide al menos una más;
+       si ya no se pierde pero deja poco, dice cuántas hacen falta para ganar algo. */
+var _v160M86 = viaje160;
+viaje160 = function () {
+  var x = _v160M86.apply(this, arguments);
+  try { if (x && x.min != null) { if (x.gana < 0 && x.min <= x.cajas) x.min = x.cajas + 1; if (x.gana < GANA160 && x.minG <= x.cajas) x.minG = x.cajas + 1; if (x.minG < x.min) x.minG = x.min; } } catch (e) {}
+  return x;
+};
+var _pT86M = perdTxt86;
+perdTxt86 = function (v) {
+  if (!v || v.min == null || v.gana < 0) return _pT86M.apply(this, arguments);
+  var q = v.cajas + ' caja' + (v.cajas === 1 ? '' : 's') + (v.kg ? ' y ' + n65(v.kg) + ' kg' : '');
+  return 'Con ' + q + ' ya no pierdes, pero esta vuelta solo deja ~' + money(v.gana) + '. Para ganar algo hacen falta ' + v.minG + ' cajas.';
+};
+
+/* 51) (0601 #1-2, 1322) Límite de crédito: el recorte del buró ya no se guarda como si fuera el límite que puso el dueño, y "Perdonar"
+       se respeta mientras el cliente no deba más que cuando se le perdonó. Al guardar un límite se explica cuánto puede fiar hoy. */
+var _bS86 = buroSync;
+buroSync = function () {
+  var pend = [];
+  try { (S.cli || []).forEach(function (c) { if (c && c._limS != null && c.lim !== c._limS && c.lim !== '' && c.lim != null) pend.push([c, c.lim]); }); } catch (e) {}
+  var r = _bS86.apply(this, arguments);
+  try {
+    (S.cli || []).forEach(function (c) {
+      if (!c) return; var b = c.buro, P = b && b.perd86;
+      if (P) { if (num(c.cred) > num(P.cred) + 0.5 || !(num(c.cred) > 0.5)) delete b.perd86; else if (b.n > 0) { b.n = 0; b.ok = 0; b.porque = ''; c.lim = limEf(c); } }
+      c._limS = c.lim;
+    });
+    pend.forEach(function (x) { x[0].lim = x[1]; });
+  } catch (e) {}
+  return r;
+};
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="buroreset"]'); if (!b) return;
+  try { var c = (S.cli || []).filter(function (x) { return +x.id === +b.dataset.id; })[0]; if (c) { var bb = buroDe(c); bb.perd86 = { f: iso(TODAY), cred: num(c.cred) }; } } catch (er) {}
+}, true);
+var LIM86 = { c: null };
+window.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-act="crlimset"]'); LIM86.c = b ? +b.dataset.id : null; }, true);
+var _toast86L = toast;
+toast = function (m) {
+  try {
+    if (LIM86.c != null && /^Límite guardado: /.test(String(m))) {
+      var c = (S.cli || []).filter(function (x) { return +x.id === +LIM86.c; })[0]; LIM86.c = null;
+      if (c && buroDe(c).n > 0) m = 'Límite guardado: ' + money(limBase(c)) + '. Como está en ' + BURO[buroDe(c).n][1] + ', hoy puede fiar hasta ' + money(limEf(c)) + '.';
+    }
+  } catch (e) {}
+  var a = Array.prototype.slice.call(arguments); a[0] = m; return _toast86L.apply(this, a);
+};

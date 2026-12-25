@@ -1,0 +1,22 @@
+/* 86 · bloque 97: arOn al abrir, kilometraje corregido por el dueño, aviso de pérdida, límite de crédito y perdonar */
+const {chromium}=require('playwright');(async()=>{let nOK=0,nF=0;const ok=(c,m,x)=>{c?nOK++:nF++;console.log((c?'OK   ':'FAIL ')+m+(x!==undefined?' '+JSON.stringify(x).slice(0,300):''))};
+const b=await chromium.launch();const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());
+await p.addInitScript(()=>{window.__pnTest=1;try{var o=JSON.parse(localStorage.getItem('__t86v5')||'null')}catch(e){}});
+await p.goto('file:///mnt/user-data/outputs/prototipo-platanos.html');await p.waitForTimeout(700);
+let r=await p.evaluate(()=>{S.role='admin';var v=S.veh[0];render();var vid=v.id;S.chSt=S.chSt||{};var ch=S.choferes.filter(c=>c.puesto==='chofer')[0].id;
+ v.odo=100068;render();S.chSt[ch]=Object.assign(S.chSt[ch]||{}, {vehHoy:vid,cierre:{sent:true,odo:100068},salida:{ok:true}});
+ var antes=ultOdo89(vid);v.odo=91060;render();return {antes,despues:ultOdo89(vid),fix:!!(S.odoFix86||{})[vid]}});
+ok(r.antes===100068&&r.despues===91060&&r.fix,'el kilometraje que corrige el dueño en Vehículos ya no lo regresa la copia de la ruta',r);
+r=await p.evaluate(()=>{var x=viaje160;var o={gana:-3.72,min:4,minG:6,cajas:4,deja:50};
+ var y=perdTxt86({gana:30,min:3,minG:5,cajas:4});return {y}});
+ok(/ya no pierdes/.test(r.y)&&/5 cajas/.test(r.y),'con poca ganancia ya no dice "para no perder 4" con 4 cajas',r);
+r=await p.evaluate(()=>{var c=S.cli.filter(c=>!c.oculto)[0];c.cred=220;var bb=buroDe(c);bb.n=3;c.limMan=600;buroSync();limSync();var l1=c.limMan;buroSync();limSync();buroSync();limSync();
+ return {l1,l2:c.limMan,ef:limEf(c)}});
+ok(r.l1===600&&r.l2===600,'el recorte del buró ya no se guarda como límite del dueño',r);
+r=await p.evaluate(()=>{var c=S.cli.filter(c=>!c.oculto)[0];S.tab.admin='clientes';var bb=buroDe(c);bb.perd86={f:iso(TODAY),cred:num(c.cred)};bb.n=0;c._edad=0;c._credAnt=c.cred;
+ var t=credAge;window.credAge=function(){return 49};buroSync();var n1=buroDe(c).n;c.cred=num(c.cred)+300;buroSync();var n2=buroDe(c).n;window.credAge=t;return {n1,n2}});
+ok(r.n1===0,'"Perdonar" se respeta mientras no deba más',r);
+r=await p.evaluate(()=>{var c=S.cli.filter(c=>!c.oculto)[0];var bb=buroDe(c);bb.n=3;var got='';var t0=_toast86L;window._toast86L=function(m){got=m};LIM86.c=c.id;toast('Límite guardado: $0');window._toast86L=t0;return {got}});
+ok(/hoy puede fiar hasta/.test(r.got),'al guardar el límite explica cuánto puede fiar hoy',r);
+r=await p.evaluate(()=>{return {ar:S.arOn}});
+ok(!errs.length,'sin errores',errs);console.log(nOK+' OK · '+nF+' FAIL');await b.close()})();

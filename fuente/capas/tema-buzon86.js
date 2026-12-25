@@ -1305,3 +1305,46 @@ pendDe81 = function (r) {
   pendStops86(r).concat(Array.isArray(r.pendManana) ? r.pendManana : []).forEach(function (x) { var c = cl(+x); if (!c || c.oculto || hechos[+x]) return; if (L.indexOf(x) < 0 && L.indexOf(+x) < 0) L.push(x); });
   return L;
 };
+
+/* 60) (0740 #3) "Pagos de hoy" en la cuenta del cliente mostraba pagos de otros días (filtraba solo por cliente). Ahora solo los de hoy. */
+var _fiC86 = fiCli;
+fiCli = function () {
+  var C = S.cobros, hoy = iso(TODAY);
+  try { S.cobros = (C || []).filter(function (x) { return x && (x.f || hoy) === hoy; }); return _fiC86.apply(this, arguments); } finally { S.cobros = C; }
+};
+
+/* 61) (0716 #3, 0729) Si el dueño paga la semana el sábado temprano y el chofer vende después ese mismo sábado, esa comisión se perdía
+       (la semana ya quedó pagada hasta ese día). Ahora al pagar se guarda qué ventas ya se le pagaron; las que lleguen después de esos
+       días se suman a la semana siguiente con su renglón "comisión que faltó de la semana pasada". */
+function comFalta86(c) {
+  var P = c && c.comPag86; if (!P || !P.ini || !P.hasta || !c.sz || c.sz.tipo !== 'base') return { L: [], m: 0 };
+  var ya = {}; (P.ids || []).forEach(function (i) { ya[i] = 1; });
+  var L = []; try { L = logsPer118(c, P.ini, P.hasta).filter(function (l) { return l && !l.anul && !ya[l.id]; }); } catch (e) {}
+  return { L: L, m: r2(sum(L, function (l) { return num(comDeLog(c, l)); })) };
+}
+var _szC86 = szCalc;
+szCalc = function (c) {
+  var k = _szC86.apply(this, arguments);
+  try {
+    var x = comFalta86(c); if (k && x.m > 0 && !(k.ini <= c.comPag86.hasta)) {
+      k.comAnt86 = x.m; k.com = r2(num(k.com) + x.m); k.br = r2(num(k.br) + x.m);
+      k.pagar = Math.max(0, r2(k.br - num(k.ad) - num(k.fa))); k.resto = Math.max(0, r2(num(k.ad) + num(k.fa) - k.br));
+    }
+  } catch (e) {}
+  return k;
+};
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="pagarsz"]'); if (!b) return;
+  try {
+    var c = (S.choferes || []).filter(function (x) { return x.id === +b.dataset.id; })[0]; if (!c) return;
+    var P = periodo118(c), ids = []; try { ids = logsPer118(c, P.ini, P.hasta).map(function (l) { return l && l.id; }).filter(Boolean); } catch (er) {}
+    var nuevo = { ini: P.ini, hasta: P.hasta, ids: ids };
+    setTimeout(function () { if (fechaOk118(c.pagoHasta118) && c.pagoHasta118 >= P.ini) { c.comPag86 = nuevo; } }, 0);
+  } catch (er) {}
+}, true);
+var _szD86 = szDesg;
+szDesg = function (c) {
+  var h = _szD86.apply(this, arguments);
+  try { var k = szCalc(c); if (k && k.comAnt86 > 0) h = String(h).replace(/<\/div>\s*$/, rw('Comisión que faltó de la semana pasada', money(k.comAnt86)) + '</div>'); } catch (e) {}
+  return h;
+};

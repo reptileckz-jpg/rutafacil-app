@@ -1280,7 +1280,7 @@ window.addEventListener('click', function (e) {
       var x = S.extras[S.extras.length - 1]; if (x.perd86) return;
       var v = perdV2_86(); if (!v || !v.malo) return; x.perd86 = 1;
       /* 72) (1053 #1, 1053 b1) ahora deja arrepentirse: Cancelar = cargar más (la carga ya guardada se queda y se suma lo nuevo) */
-      if (!confirm('⚠️ ' + perdTit86(v) + ' (con lo que cargaste).\n\n' + perdTxt86(v) + '\n\nAceptar = salgo así (le llega aviso al administrador)\nCancelar = cargo más cajas')) { x.perd86c = 1; (S.avPrecio = S.avPrecio || []).push(chofN(S.chofHoy) + ': su carga de otra vuelta salía con pérdida y dijo que va a cargar más (' + hhmm() + ').'); toast('Toca "Cargar más" y agrega las cajas que faltan'); render(); return; }
+      if (!confirm('⚠️ ' + perdTit86(v) + ' (con lo que cargaste).\n\n' + perdTxt86(v) + '\n\nAceptar = salgo así (le llega aviso al administrador)\nCancelar = cargo más cajas')) { x.perd86c = 1; (S.avPrecio = S.avPrecio || []).push(chofN(S.chofHoy) + ': su carga de otra vuelta salía con pérdida y dijo que va a cargar más (' + hhmm() + ').'); x.perdN86 = (S.log || []).length; x.perdE86 = (S.extras || []).length; S.cx = { R: '', M: '', foto: null, k: 'carga' }; toast('Escribe cuántas cajas más cargas'); render(); return; }
       avUno86('URGENTE: ' + chofN(S.chofHoy) + ' cargó más y salió (' + fCorta91(iso(TODAY)) + ' ' + hhmm() + ') con ' + v.cajas + ' caja' + (v.cajas === 1 ? '' : 's') + (v.kg ? ' y ' + n65(v.kg) + ' kg' : '') + ': ' + (v.gana < 0 ? 'sale con pérdida (' + money(v.gana) + ').' : 'casi no deja ganancia (~' + money(v.gana) + ').'));
       render();
     } catch (er) {}
@@ -1744,3 +1744,51 @@ window.addEventListener('click', function (e) {
     }, 0);
   } catch (er) {}
 }, true);
+
+/* 79) (1302 #1-2 #4, 1308 a1-a2 e3-e4) Aviso de pérdida de otra vuelta:
+       - Con todos los clientes entregados (vender en la calle) no salía: el cálculo necesita paradas. Ahora usa la última parada como
+         destino aproximado.
+       - Contaba otra vez el sueldo del día: las ventas de la vuelta anterior (parte "viva" porque el cierre se reabrió) ya lo cubrían. Ahora
+         se resta lo que ya dejaron.
+       - Cancelar mandaba a "Cargar más", que no existía en esa pantalla: ahora se abre directo "¿Cuánto cargaste?".
+       - Cancelar y vender la misma caja: si el chofer vende sin haber cargado más, al dueño le llega el URGENTE. */
+var _pV2_86 = perdV2_86;
+perdV2_86 = function () {
+  var St = S.stops, L = S.log, cam = false;
+  try {
+    var pend = (St || []).filter(function (s) { return s && !s.done; }).length + (S.sv || []).length;
+    var ult = (L || []).filter(function (l) { return l && !l.anul && l.c != null; }).pop();
+    if (!pend && ult) { S.stops = (St || []).concat([{ c: ult.c, f86: 1 }]); cam = true; }
+  } catch (e) {}
+  var v;
+  try { v = _pV2_86.apply(this, arguments); } finally { if (cam) S.stops = St; }
+  try {
+    if (v && v.fijo > 0) {
+      var T = cuadreDia121(iso(TODAY)), o = (T.ch || []).filter(function (x) { return +x.ch === +S.chofHoy; })[0];
+      var viva = o ? sum((o.partes || []).filter(function (p) { return p.vivo; }), function (p) { return Math.max(0, num(p.var)); }) : 0;
+      if (viva > 0) {
+        v.fijo = r2(Math.max(0, v.fijo - viva));
+        if (v.deja > 0) { v.min = Math.ceil((v.vuelta + v.fijo) / v.deja); v.minG = Math.ceil((v.vuelta + v.fijo + GANA160) / v.deja); v.malo = v.cajas < v.minG; }
+        v.gana = r2(v.cajas * v.deja - v.vuelta - v.fijo);
+      }
+    }
+  } catch (e) {}
+  return v;
+};
+var _rdPc86 = render;
+render = function () {
+  try {
+    if (S.role === 'rep' && S.chofHoy != null) {
+      (S.extras || []).forEach(function (x, i) {
+        if (!x || !x.perd86c || x.perd86u) return;
+        if (x.perdN86 == null) { x.perdN86 = (S.log || []).length; x.perdE86 = (S.extras || []).length; return; }
+        if ((S.extras || []).length > x.perdE86) { x.perd86u = 'cargo'; return; }
+        if ((S.log || []).length > x.perdN86) {
+          x.perd86u = 1;
+          avUno86('URGENTE: ' + chofN(S.chofHoy) + ' dijo que iba a cargar más porque su otra vuelta salía con pérdida, pero salió así y ya vendió (' + fCorta91(iso(TODAY)) + ' ' + hhmm() + ').');
+        }
+      });
+    }
+  } catch (e) {}
+  return _rdPc86.apply(this, arguments);
+};

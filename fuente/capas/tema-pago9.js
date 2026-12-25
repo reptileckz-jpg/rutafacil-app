@@ -35,7 +35,7 @@ hoyTareas = function () {
   try { if (S.role === 'admin' && !S.encOn) sz9Lista().forEach(function (x) { L.push({ k: 'sz9' + x.c.id + '|' + x.k.fin, t: sz9Txt(x), go: 'sz9:' + x.c.id, ok: false }); }); } catch (e) {}
   return L;
 };
-function sz9Abre(id) { S.modal = null; S.tab.admin = 'personal'; ['openCli', 'vehOpen', 'openProv', 'openCarga'].forEach(function (k) { S[k] = null; }); S.openCh = +id; S.fiTab = S.fiTab || {}; S.fiTab['emp:' + id] = 'sue'; render(); window.scrollTo(0, 0); }
+function sz9Abre(id) { S.modal = null; S.tab.admin = 'personal'; ['openCli', 'vehOpen', 'openProv', 'openCarga'].forEach(function (k) { S[k] = null; }); S.openCh = +id; S.fiTab = S.fiTab || {}; S.fiTab['emp:' + id] = 'sue'; render(); window.scrollTo(0, 0); /* 86 (1214 #6): lleva directo al botón de pagar */ setTimeout(function () { try { var bt = document.querySelector('[data-act="pagarsz"][data-id="' + id + '"]') || document.querySelector('[data-act="pagarsz"]'); if (bt) { bt.scrollIntoView({ block: 'center' }); bt.classList.add('pulse'); } } catch (e) {} }, 80); }
 window.addEventListener('click', function (e) {
   var b = e.target.closest && e.target.closest('[data-act="popgo"][data-t^="sz9:"],[data-act="sz9go"]'); if (!b) return;
   e.preventDefault(); e.stopImmediatePropagation();

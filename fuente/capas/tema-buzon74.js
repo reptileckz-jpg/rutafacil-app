@@ -15,7 +15,12 @@ salirItems = function (dias) {
       var z = c.sz || {};
       if (!visto[c.id]) {
         visto[c.id] = 1;
-        try { var k = szCalc(c), m = k && k.pagar != null ? num(k.pagar) : num(k && k.br); if (k && !k.vacio && m > 0) { x.m = r2(m); x.t = 'Sueldo de ' + c.n + ' (esta semana, como en Sueldos)'; } } catch (e) {}
+        try { var k = szCalc(c), m = k && k.pagar != null ? num(k.pagar) : num(k && k.br); if (k && !k.vacio && m > 0) {
+          /* 86 (1841 #1): si lo que dice Sueldos es una semana que ya pasó, ya se debe (hoy) y aparte va la de esta semana */
+          var pr = null; try { pr = periodo118(c); } catch (er) {}
+          if (pr && pr.fin < iso(TODAY)) { L.push({ d: new Date(TODAY.getTime()), t: 'Sueldo de ' + c.n + ' (atrasado: semana al ' + fCorta91(pr.fin) + ', ya se debe)', m: r2(m), g: 'Sueldos', atr86: 1 }); }
+          else { x.m = r2(m); x.t = 'Sueldo de ' + c.n + ' (esta semana, como en Sueldos)'; }
+        } } catch (e) {}
       }
       if (!(num(x.m) > 0) && z.tipo !== 'ninguno') { x.t = 'Sueldo de ' + c.n + ': falta ponerle su sueldo en Personal'; x.falta74 = 1; }
     });

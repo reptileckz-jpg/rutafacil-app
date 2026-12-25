@@ -145,3 +145,32 @@ cambioDeDia = function () {
   try { if (dia) (S.rutasHist || []).slice(n0).forEach(function (e) { if (e && +e.ch === +ADM85 && e.f && dia < e.f && fechaOk118(dia)) { e.f86 = e.f; e.f = dia; } }); } catch (e) {}
   return r;
 };
+
+/* 11) Adelantos (1823 #1, #2; 1839 #2):
+       - el adelanto y su gasto quedan ligados; si se anula el gasto, el adelanto ya no se le descuenta al empleado;
+       - si la caja no alcanza, pregunta si fue por transferencia (o no se da). */
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="adelanto"]'); if (!b || S.role !== 'admin' || b.dataset.ok !== '1') return;
+  var ae = document.getElementById('adl_' + b.dataset.id), m = num(ae && ae.value); if (!(m > 0)) return;
+  var ban = false;
+  if (cajaEsp() < m - 0.5) {
+    ban = confirm('En la caja solo hay ' + money(cajaEsp()) + ' y el adelanto es de ' + money(m) + '.\n\nAceptar = se lo das por transferencia (sale del banco, hay ' + money(bancoSaldo()) + ')\nCancelar = no darlo ahorita');
+    if (!ban) { e.preventDefault(); e.stopImmediatePropagation(); toast('No se dio el adelanto'); return; }
+  }
+  var nA = (S.adelantos || []).length, nG = (S.gastos || []).length;
+  setTimeout(function () { try { var a = (S.adelantos || [])[nA], g = (S.gastos || []).slice(nG).filter(function (x) { return x && /^Adelanto a /.test(x.n || ''); })[0];
+    if (a && g) { var k = 'ad86_' + Date.now(); a.k86 = k; g.ad86 = k; g.f = g.f || iso(TODAY); if (ban) { g.pago = 'Transferencia'; g.caja = false; g.bm84 = r2(num(g.m)); bm84Push(-num(g.m), 'Adelanto por transferencia', g.n + ' · ' + quien()); } render(); } } catch (er) {} }, 0);
+}, true);
+var _aH86b = anularHaz;
+anularHaz = function () {
+  var f = S.anF, it = f && f.tipo === 'g' ? S.gastos[f.i] : null;
+  var r = _aH86b.apply(this, arguments);
+  try {
+    if (r !== false && it && S.gastos.indexOf(it) < 0 && /^Adelanto a /.test(it.n || '')) {
+      var A = S.adelantos || [], a = it.ad86 ? A.filter(function (x) { return x && x.k86 === it.ad86; })[0] : null;
+      if (!a) { var nom = (it.n || '').replace(/^Adelanto a /, ''), c = (S.choferes || []).filter(function (x) { return x && x.n === nom; })[0]; a = c ? A.filter(function (x) { return x && +x.ch === +c.id && x.pend && Math.abs(num(x.m) - num(it.m)) < 0.01 && !x.anul86; }).slice(-1)[0] : null; }
+      if (a && a.pend) { a.pend = false; a.anul86 = iso(TODAY); toast('Se anuló el adelanto: ya no se le descuenta'); render(); }
+    }
+  } catch (e) {}
+  return r;
+};

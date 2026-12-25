@@ -3040,3 +3040,21 @@ window.addEventListener('click', function (e) {
 (function () { try { var st = document.createElement('style'); st.textContent = '@media (orientation:landscape) and (max-height:520px){header.top{position:static!important}'
   + '.entbar{padding-top:4px!important;padding-bottom:4px!important}.entbar .mid,.entbar b{font-size:20px}'
   + 'nav.floating-nav{transform:scale(.78);transform-origin:bottom center}main{padding-bottom:110px!important}.toast{max-width:60vw}}'; document.head.appendChild(st); } catch (e) {} })();
+
+/* 145) (1159 #2) Al registrar la carga, la pantalla del precio decía "Ganas por caja $250 (125%)" y el resumen otra ganancia: una no
+         restaba lo que cuesta repartirla. Ahora esa pantalla dice "Ganas por caja (antes de repartirla)" y abajo cuánto queda ya
+         con el reparto, igual que el resumen. */
+var _rdGr86 = render;
+render = function () {
+  var r = _rdGr86.apply(this, arguments);
+  try {
+    if (S.role !== 'admin' || !S.cm) return r;
+    var rp = rep68(30);
+    [['cmgR', rp.caja, ' por caja'], ['cmgM', rp.kgc, ' por kilo']].forEach(function (x) {
+      var el = document.getElementById(x[0]); if (!el || el.dataset.g86) return; el.dataset.g86 = 1;
+      var lab = el.previousElementSibling; if (lab && /Ganas por/.test(lab.textContent)) lab.textContent = lab.textContent.replace(/Ganas por (caja|kilo)/, 'Ganas por $1 (antes de repartirla)');
+      if (num(x[1]) > 0) { var n = document.createElement('div'); n.className = 'lbl'; n.textContent = 'Repartirla cuesta ~' + f2(x[1]) + x[2] + ': eso se resta en el resumen.'; (el.closest('.row') || el).after(n); }
+    });
+  } catch (e) {}
+  return r;
+};

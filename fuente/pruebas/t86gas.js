@@ -6,4 +6,6 @@ let r=await p.evaluate(()=>{S.role='admin';S.encOn=false;var c=S.choferes.filter
 ok(r.n===1&&r.m===1057.5&&r.ch===r.want,'se le anota el faltante al chofer',r);ok(r.dc===0,'la caja no cambia',r);
 r=await p.evaluate(()=>{var c=S.choferes.filter(c=>c.puesto==='chofer')[0];var n0=S.faltantes.length;var ci=nbRGet(c.id,'cierre')||{};ci.sent=true;nbRSet(c.id,'cierre',ci);S.gastos.push({t:'Combustible de reparto',m:300,n:c.n+' · Gasolina',caja:false,tmp:1,f:iso(TODAY)});anularPide('g',S.gastos.length-1,'x');S.anF.mot='No se hizo';anularHaz();return S.faltantes.length-n0});
 ok(r===1,'gasolina de la ruta de hoy con cierre mandado: también se le anota',r);
+r=await p.evaluate(()=>{var c=S.choferes.filter(c=>c.puesto==='chofer')[0];var n0=S.faltantes.length;var ci=nbRGet(c.id,'cierre')||{};ci.sent=false;nbRSet(c.id,'cierre',ci);S.gastos.push({t:'Combustible de reparto',m:200,n:c.n+' · Gasolina',caja:false,tmp:1,f:addD121(iso(TODAY),-1)});anularPide('g',S.gastos.length-1,'x');S.anF.mot='No se hizo';anularHaz();return S.faltantes.length-n0});
+ok(r===1,'gasolina de ayer anulada hoy: también se le anota',r);
 ok(!errs.length,'sin errores',errs);console.log(nOK+' OK · '+nF+' FAIL');await b.close()})();

@@ -547,7 +547,8 @@ function pagoCard86() {
     if (S.role !== 'rep' || S.chofHoy == null) return '';
     var ch = +S.chofHoy, hoy = iso(TODAY), lim = addD121(hoy, -7);
     var P = (S.pagosSueldo || []).filter(function (x) { return x && +x.ch === ch && x.f >= lim; }); if (!P.length) return '';
-    var x = P[P.length - 1], c = (S.choferes || []).filter(function (z) { return +z.id === ch; })[0] || {};
+    var x = P[P.length - 1]; if (S.pagoVisto86 && S.pagoVisto86 === (x.f + '|' + x.m)) return '';
+    var c = (S.choferes || []).filter(function (z) { return +z.id === ch; })[0] || {};
     var ini = addD121(x.f, -6), fa = (c.faltas118 || []).filter(function (s) { return s >= ini && s <= x.f; });
     var ant = (S.pagosSueldo || []).filter(function (z) { return z && z !== x && +z.ch === ch && z.f < x.f; }).map(function (z) { return z.f; }).sort().pop();
     var desde = ant ? addD121(ant, 1) : addD121(x.f, -14); /* 33 (2350): solo lo que se descontó en este pago */
@@ -555,7 +556,7 @@ function pagoCard86() {
     var h = '<div class="card" data-x="pago86" style="border-left:4px solid #16a34a"><b>💵 Te pagaron ' + money(num(x.m)) + '</b><div class="lbl">' + esc(fmtF(x.f)) + ' · ' + esc(x.n || 'Sueldo') + '</div>';
     if (fa.length) h += '<div style="margin-top:6px">Faltas marcadas: <b>' + fa.length + '</b> (' + fa.map(function (s) { return fCorta91(s); }).join(', ') + ')</div>';
     if (ds.length) h += '<div style="margin-top:4px">Se te descontó: ' + ds.map(function (f) { return money(num(f.m)) + ' · ' + esc(f.txt || f.mot || 'faltante') + ' (' + fCorta91(f.fecha) + ')'; }).join('<br>') + '</div>';
-    h += '<div class="lbl" style="margin-top:6px">¿Algo no está bien? Díselo al administrador.</div></div>';
+    h += '<div class="lbl" style="margin-top:6px">¿Algo no está bien? Díselo al administrador.</div><button class="btn sec" style="margin-top:6px" data-act="pago86ok" data-k="' + esc(x.f + '|' + x.m) + '">Ya lo vi</button></div>';
     return h;
   } catch (e) { return ''; }
 }
@@ -563,7 +564,7 @@ var _rdPg86 = render;
 render = function () {
   var r = _rdPg86.apply(this, arguments);
   try {
-    if (S.role !== 'rep' || document.querySelector('[data-x="pago86"]')) return r;
+    if (S.role !== 'rep' || document.querySelector('[data-x="pago86"]') || !S.tab || S.tab.rep !== 'ruta') return r; /* 37 (0014 #6): solo en Ruta */
     var h = pagoCard86(); if (!h) return r; var m = document.querySelector('main'); if (!m) return r;
     var w = document.createElement('div'); w.innerHTML = h; var first = m.querySelector('.card'); if (first) first.after(w.firstElementChild); else m.prepend(w.firstElementChild);
   } catch (e) {}
@@ -727,3 +728,5 @@ document.addEventListener('change', function (e) {
   }, 30);
 }, true);
 try { ['odoFix86'].forEach(function (k) { if (NB_SH.indexOf(k) < 0) NB_SH.push(k); }); } catch (e) {}
+
+document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-act="pago86ok"]'); if (!b) return; e.stopImmediatePropagation(); S.pagoVisto86 = b.dataset.k; render(); }, true);

@@ -1614,3 +1614,23 @@ pagoCard86 = function () {
     return h.replace(/(<div class="lbl">[^<]*<\/div>)/, '$1' + t);
   } catch (e) { return h; }
 };
+
+/* 73) (1111 #2, 1112 a1) Venta rápida sin regresar la vacía: la app decía "Seguiría debiendo 1 caja", pero el cliente rápido no guarda
+       deuda de cajas y nadie la pedía. Ahora queda anotada (S.vacRap86) y al dueño le llega aviso con cuántas vacías no regresaron,
+       para que al recibir el cierre sepa que el chofer las debe traer o explicar. */
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="guardar"]'); if (!b || S.role !== 'rep' || !S.d) return;
+  try {
+    var k = entregaCalc(), c = k && k.c; if (!c || !c.rapida) return;
+    var fal = Math.round(num(S.d.R)) - Math.round(num(k.vacias)); if (!(fal > 0)) return;
+    var n0 = (S.log || []).length, ch = +S.chofHoy, R = Math.round(num(S.d.R));
+    setTimeout(function () {
+      try {
+        if ((S.log || []).length <= n0) return;
+        S.vacRap86 = (S.vacRap86 || []).concat([{ ch: ch, f: iso(TODAY), n: fal, t: Date.now() }]);
+        (S.avPrecio = S.avPrecio || []).push(chofN(ch) + ': venta rápida de ' + R + ' caja' + (R === 1 ? '' : 's') + ' sin regresar ' + fal + ' vacía' + (fal === 1 ? '' : 's') + ' (' + hhmm() + '). Pídesela al recibir su cierre.');
+        render();
+      } catch (er) {}
+    }, 0);
+  } catch (er) {}
+}, true);

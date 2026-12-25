@@ -1485,3 +1485,15 @@ function canAj86() {
 }
 var _rdCa86 = render;
 render = function () { try { canAj86(); } catch (e) {} return _rdCa86.apply(this, arguments); };
+
+/* 68) (0914 #2) Se podía pedir permiso de mayoreo con un precio debajo del mínimo permitido ($400 con mínimo $420). Ahora no deja
+       pedirlo: dice cuál es el mínimo. */
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="maypide"]'); if (!b || S.role !== 'rep') return;
+  try {
+    var d = S.d || {}, mn = S.mayMin || {}, mR = num(mn.R), mM = num(mn.M);
+    if (!d.may) return;
+    var bajoR = num(d.R) > 0 && mR > 0 && num(d.pRm) > 0 && num(d.pRm) < mR, bajoM = num(d.M) > 0 && mM > 0 && num(d.pMm) > 0 && num(d.pMm) < mM;
+    if (bajoR || bajoM) { e.preventDefault(); e.stopImmediatePropagation(); toast(bajoR ? 'El mínimo por caja es ' + money(mR) + ': no se puede pedir menos' : 'El mínimo por kilo es ' + money(mM) + ': no se puede pedir menos'); window._faltaSel = bajoR ? '#pRm' : '#pMm'; render(); }
+  } catch (er) {}
+}, true);

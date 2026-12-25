@@ -2611,3 +2611,22 @@ credBloq = function (c) {
   } catch (e) {}
   return r;
 };
+
+/* 120) (1159 #1) El resumen de una carga nueva tomaba el precio de venta de la carga anterior ($280) en vez del precio de hoy ($450),
+         y así decía "ganas $25 por caja". Ahora una carga nueva toma el precio de hoy. */
+var _cmO86 = cmObj;
+cmObj = function () {
+  var o = _cmO86.apply(this, arguments);
+  try { if (o && S.precio) { if (num(S.precio.R) > 0 && num(o.cajas) > 0) o.vCaja = num(S.precio.R); if (num(S.precio.M) > 0 && num(o.kgM) > 0) o.vKgM = num(S.precio.M); } } catch (e) {}
+  return o;
+};
+
+/* 121) (1159 #5) Si la carga la trajo el proveedor o un flete, ya no pide "Falta: combustible del viaje": no hubo viaje propio. */
+var _cmO86q = cmObj;
+cmObj = function () {
+  var o = _cmO86q.apply(this, arguments);
+  try { var q = S.cm && S.cm.quien; if (o && (q === 'prov' || q === 'flete')) { o.quien86 = q; o.cv = o.cv || {}; o.cv.ok = true; o.cv.sin86 = 1; } } catch (e) {}
+  return o;
+};
+var _cvL86 = cvListo;
+cvListo = function (c) { try { if (c && (c.quien86 === 'prov' || c.quien86 === 'flete') && !faltaPk(c)) return true; } catch (e) {} return _cvL86.apply(this, arguments); };

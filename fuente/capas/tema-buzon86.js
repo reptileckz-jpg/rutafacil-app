@@ -1348,3 +1348,20 @@ szDesg = function (c) {
   try { var k = szCalc(c); if (k && k.comAnt86 > 0) h = String(h).replace(/<\/div>\s*$/, rw('Comisión que faltó de la semana pasada', money(k.comAnt86)) + '</div>'); } catch (e) {}
   return h;
 };
+
+/* 62) (0813 confusas 2 y 4) Un gasto "Otro" del chofer se guardaba sin decir qué fue: ahora pide escribir qué fue. Y "Quedaron 1 cliente
+       sin visitar" ya dice "Quedó 1 cliente sin visitar". */
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="gxsave"]'); if (!b || S.role !== 'rep' || !S.gx || S.gx.tipo !== 'Otro') return;
+  var n = document.getElementById('gxn'), t = String((n && n.value) || S.gx.nota || '').trim();
+  if (num(S.gx.monto) > 0 && t.length < 3) { e.preventDefault(); e.stopImmediatePropagation(); toast('Escribe qué fue el gasto "Otro"'); try { if (n) { n.placeholder = '¿Qué fue? (obligatorio)'; n.focus(); } } catch (er) {} }
+}, true);
+var _rdQ86 = render;
+render = function () {
+  var r = _rdQ86.apply(this, arguments);
+  try {
+    Array.prototype.forEach.call(document.querySelectorAll('b'), function (x) { if (/^Quedaron 1 cliente sin visitar$/.test(x.textContent)) x.textContent = 'Quedó 1 cliente sin visitar'; });
+    if (S.role === 'rep' && S.gx && S.gx.tipo === 'Otro') { var n = document.getElementById('gxn'); if (n) n.placeholder = '¿Qué fue? (obligatorio)'; }
+  } catch (e) {}
+  return r;
+};

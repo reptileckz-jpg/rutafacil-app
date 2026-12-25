@@ -54,7 +54,7 @@ function poda122(){var hoy=iso(TODAY),cut=corte122(),cutV=corte122(RETV122),R=re
   /* gastos (los del vehículo se quedan 400 días) */
   var G=S.gastos||[],qg=G.filter(function(g){return g&&!g.arr122&&fGasto122(g)===d&&(!esVeh122(g)||d<cutV)});if(qg.length){var mg=r2(sum(qg.filter(function(g){return g.caja!==false}),function(g){return num(g.m)}));S.gastos=G.filter(function(g){return qg.indexOf(g)<0});n+=qg.length;if(mg)arr122(S.gastos,'arr122g_'+d,{t:'Saldo de gastos anteriores',m:mg,caja:true,f:'arr',n:'Gastos del '+d+' (resumidos)',fa:d})}
   /* abonos cobrados en bodega */
-  var C=S.cobros||[],qc=C.filter(function(x){return x&&!x.arr122&&x.f===d});if(qc.length){var mc=r2(sum(qc,function(x){return num(x.m)}));S.cobros=C.filter(function(x){return qc.indexOf(x)<0});n+=qc.length;if(mc)arr122(S.cobros,'arr122b_'+d,{c:-1,m:mc,f:'arr',n:'Abonos del '+d+' (resumidos)',fa:d})}
+  var C=S.cobros||[],qc=C.filter(function(x){return x&&!x.arr122&&x.f===d});if(qc.length){var mc=r2(sum(qc.filter(function(x){return !x.ban85&&!x.trans&&!x.tarj}),function(x){return num(x.m)}));/* 86 · los de transferencia o tarjeta no son efectivo (1843 #1) */S.cobros=C.filter(function(x){return qc.indexOf(x)<0});n+=qc.length;if(mc)arr122(S.cobros,'arr122b_'+d,{c:-1,m:mc,f:'arr',n:'Abonos del '+d+' (resumidos)',fa:d})}
   /* venta en bodega y mermas: no mueven la caja (la venta entra con su corte en los abonos) */
   var nv=(S.vlVentas||[]).length;S.vlVentas=(S.vlVentas||[]).filter(function(v){return !(v&&v.f82===d)});n+=nv-S.vlVentas.length;
   var nm=(S.mermas||[]).length;S.mermas=(S.mermas||[]).filter(function(m){return !(m&&m.fecha===d)});n+=nm-S.mermas.length});
@@ -87,3 +87,7 @@ var ARREG122=/Missing or insufficient permissions|Map container is already initi
 function probs122(){try{if(S.role!=='admin'||S._probs122)return;if(typeof NB!=='undefined'&&NB.on&&!NB.listo)return;S._probs122=iso(TODAY);var h=iso(TODAY);
  (S.probs||[]).forEach(function(p){if(p&&p.auto&&!p.res&&p.f<=h&&ARREG122.test(String(p.txt||'')+' '+String(p.k||''))){p.res=h;p.resNota='Arreglado en la versión 9.9'}})}catch(e){}}
 var _r122p=render;render=function(){probs122();return _r122p.apply(this,arguments)};
+/* 86 · el resumen de los días viejos ya no puede cambiar la caja ni el banco (1843, 1909): se compara antes y después; si cambian,
+   se deja todo como estaba, no se quita nada y se anota en la bitácora. */
+var _pd86=poda122;poda122=function(){var K=['rutasHist','cierresPrev','gastos','cobros','vlVentas','mermas','hist','resDia','aportes'],bk={},c0=0,b0=0;try{K.forEach(function(k){bk[k]=JSON.stringify(S[k]===undefined?null:S[k])});c0=cajaEsp();b0=typeof bancoSaldo==='function'?bancoSaldo():0}catch(e){return 0}
+ var n=_pd86.apply(this,arguments);try{var c1=cajaEsp(),b1=typeof bancoSaldo==='function'?bancoSaldo():0;if(Math.abs(c1-c0)>0.5||Math.abs(b1-b0)>0.5){K.forEach(function(k){S[k]=JSON.parse(bk[k])});S.hist=S.hist||[];S.hist.push({t:fmtF(iso(TODAY))+' '+hhmm(),q:'La app',x:'No se resumieron los días viejos: la caja habría cambiado de '+money(c0)+' a '+money(c1)+'. Se dejó todo como estaba.'});return 0}}catch(e){}return n};

@@ -72,6 +72,7 @@ anularHaz = function () {
         var v = it.vid86 != null ? vehById(+it.vid86) : (S.veh || []).filter(function (x) { return x && x.n === it.n && x.cred; })[0];
         if (v && v.cred && num(v.cred.pagados) > 0 && !it.anul86) { it.anul86 = 1; v.cred.pagados = num(v.cred.pagados) - 1; toast('Se anuló: ' + v.n + ' vuelve a deber esa mensualidad'); }
       }
+      try { var dd = it.f || it.f82; if (dd && S.resDia && S.resDia[dd] && dd !== iso(TODAY) && typeof corte122 === 'function' && dd >= corte122()) delete S.resDia[dd]; } catch (er) {} /* el resumen de ese día se vuelve a calcular (1909 #2) */
       if (fx && fx.pag && (!it.f || fx.pag === it.f)) { fx.pag = it.fijoAnt86 || null; toast('Se anuló: ' + fx.n + ' vuelve a estar por pagar'); }
       render();
     }

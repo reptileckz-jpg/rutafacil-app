@@ -30,7 +30,7 @@ document.addEventListener('change',function(e){var t=e.target;if(!t||!t.dataset|
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-act="efdest"]');if(!b||!S.cierre)return;e.stopImmediatePropagation();S.cierre.dest=b.dataset.v;render()},true);
 /* no pasa al último paso si no cuadra y no dice por qué */
 window.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-act="cipaso"]');if(!b||!S.cierre||(S.cierreP||0)!==4||+b.dataset.v<5)return;var c=S.cierre,dif=r2(efEntrega(c)-num(cierreRes().efectivo));
- if(Math.abs(dif)>=0.5&&!String(c.efMot||'').trim()){e.stopImmediatePropagation();toast('Escribe por qué no cuadra');var i=document.getElementById('efmot');if(i)i.focus();return}},true);
+ if(Math.abs(dif)>=0.5&&String(c.efMot||'').replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ]/g,'').length<5){e.stopImmediatePropagation();/* 86 (1401 #2): 'x' ya no sirve y se dice qué falta */alert('Falta explicar por qué no cuadra el efectivo ('+(dif<0?'faltan ':'sobran ')+money(Math.abs(dif))+').\n\nEscríbelo en "¿Por qué no cuadra?" con unas palabras, por ejemplo: "me faltó cobrar a Lupita".');var i=document.getElementById('efmot');if(i){i.scrollIntoView({block:'center'});i.focus()}return}},true);
 /* resumen del último paso: lo que entrega */
 /* cierrePasos: pasó a tema-cierre.js */
 /* ---------- corte: datos, imagen con QR y código, impreso y por WhatsApp al negocio ---------- */

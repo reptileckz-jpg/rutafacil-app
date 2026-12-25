@@ -266,7 +266,7 @@ export default [
 [
 "R",
 "<b>El administrador cambió tu ruta</b>'+av.map(function(x){return '<div style=\"font-size:14px;margin-top:4px\">'+esc(x)+'</div>'}).join('')",
-"<b>'+rutaAvTit(av)+'</b>'+av.map(function(x){return '<div style=\"font-size:15px;margin-top:4px\">'+esc(avPedTxt(x))+'</div>'}).join('')",
+"<b>'+rutaAvTit(av)+'</b>'+(av.length>1?'<div class=\"lbl\">Lo más nuevo va primero.</div>':'')+av.slice().reverse().slice(0,8).map(function(x){return '<div style=\"font-size:15px;margin-top:4px\">'+esc(avPedTxt(x))+'</div>'}).join('')+(av.length>8?'<div class=\"lbl\" style=\"margin-top:4px\">y '+(av.length-8)+' avisos más viejos</div>':'')",
 1
 ],
 [

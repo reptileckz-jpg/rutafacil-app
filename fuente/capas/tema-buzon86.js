@@ -2021,3 +2021,22 @@ document.addEventListener('click', function (e) {
   S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'Quitó el extra de ' + money(num(x.m)) + ' a ' + chofN(x.ch) + (x.mot ? ' (' + x.mot + ')' : '') });
   toast('Extra quitado'); render();
 }, true);
+
+/* 88) (1401 #1) El chofer escribía "con cuánto te pagó" $400 de una venta de $450: la app decía "Le faltan $50" pero dejaba guardar y
+       anotaba "Pagó $450". Ahora, al confirmar la entrega, si lo que le dio es menos que lo que se cobra en efectivo, pregunta:
+       "¿Los $50 quedan fiados?". Sí = la venta queda pagada con lo que le dio y lo demás fiado; No = regresa para corregir. */
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="entconf"]'); if (!b || !S.d || (S.role !== 'rep' && !S.arOn)) return;
+  try {
+    var k = entregaCalc(); if (!k || !k.c || !(k.efectivo > 0)) return;
+    var con = num(S.d.con); if (!(con > 0) || con >= k.efectivo - 0.005) return;
+    var fal = r2(k.efectivo - con);
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (confirm('Te pagó ' + money(con) + ' y en efectivo son ' + money(k.efectivo) + '.\n\n¿Los ' + money(fal) + ' que faltan quedan fiados a ' + k.c.n + '?\n\nAceptar = sí, quedan fiados\nCancelar = no, voy a corregir')) {
+      if (credBloq(k.c) || (k.c.rapida && !S.d.reg)) { alert(k.c.n + ' es solo de contado: no se le puede fiar. Cobra los ' + money(fal) + ' que faltan o cambia lo que le dejas.'); render(); return; }
+      S.d.mode = 'parte'; S.d.pago = String(r2(Math.max(0, k.pago - fal))); S.d.con = '';
+      toast(money(fal) + ' quedan fiados a ' + k.c.n); render();
+      setTimeout(function () { var bt = document.querySelector('[data-act="entconf"]'); if (bt) bt.click(); }, 40);
+    } else { render(); }
+  } catch (er) { console.error('88', er); }
+}, true);

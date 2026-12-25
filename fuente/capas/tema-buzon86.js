@@ -377,7 +377,7 @@ render = function () {
     if (S.role !== 'rep' || !S.salida || S.salida.ok || typeof salPaso124 !== 'function' || salPaso124() !== SAL_K124.fin) return r;
     var v = perd86(); if (!v || document.getElementById('perd86')) return r;
     var c = document.querySelector('main .card.good'); if (!c) return r;
-    var d = document.createElement('div'); d.id = 'perd86'; d.className = 'card alert'; d.style.margin = '8px 0'; d.innerHTML = '<b>⚠️ Esta salida deja pérdida</b><div style="margin-top:4px">' + esc(perdTxt86(v)) + ' Si sales así, al administrador le llega un aviso.</div>';
+    var d = document.createElement('div'); d.id = 'perd86'; d.className = 'card alert'; d.style.margin = '8px 0'; d.innerHTML = '<b>⚠️ ' + perdTit86(v) + '</b><div style="margin-top:4px">' + esc(perdTxt86(v)) + ' Si sales así, al administrador le llega un aviso.</div>';
     c.after(d);
   } catch (e) {}
   return r;
@@ -385,11 +385,11 @@ render = function () {
 window.addEventListener('click', function (e) {
   var b = e.target.closest && e.target.closest('[data-act="iniciar"]'); if (!b || S.role !== 'rep' || !S.salida || S.salida.ok) return;
   var v = perd86();
-  if (v && !b.dataset.perd86) { if (!confirm('⚠️ Esta salida deja pérdida.\n\n' + perdTxt86(v) + '\n\nAceptar = salgo así (le llega aviso al administrador)\nCancelar = cargo más')) { e.preventDefault(); e.stopImmediatePropagation(); return; } }
+  if (v && !b.dataset.perd86) { if (!confirm('⚠️ ' + perdTit86(v) + '.\n\n' + perdTxt86(v) + '\n\nAceptar = salgo así (le llega aviso al administrador)\nCancelar = cargo más')) { e.preventDefault(); e.stopImmediatePropagation(); return; } }
   setTimeout(function () {
     try {
       if (!S.salida.ok || !v || S.salida.perd86) return; S.salida.perd86 = 1;
-      S.avPrecio.push('URGENTE: ' + chofN(S.chofHoy) + ' salió (' + fCorta91(iso(TODAY)) + ') con ' + v.cajas + ' caja' + (v.cajas === 1 ? '' : 's') + ': la vuelta sale con pérdida (' + money(v.gana) + '). ' + (v.min == null ? 'El precio de hoy (' + money(v.pv) + ') no cubre lo que cuesta la caja (' + money(v.cc) + ').' : 'Para no perder hacían falta ' + v.min + ' cajas.'));
+      S.avPrecio.push('URGENTE: ' + chofN(S.chofHoy) + ' salió (' + fCorta91(iso(TODAY)) + ') con ' + v.cajas + ' caja' + (v.cajas === 1 ? '' : 's') + (v.kg ? ' y ' + n65(v.kg) + ' kg' : '') + ': ' + (v.gana < 0 ? 'la vuelta sale con pérdida (' + money(v.gana) + '). ' : 'la vuelta casi no deja ganancia (solo ' + money(v.gana) + '). ') + (v.min == null ? 'El precio de hoy (' + money(v.pv) + ') no cubre lo que cuesta la caja (' + money(v.cc) + ').' : (v.gana < 0 ? 'Para no perder hacían falta ' + v.min + ' cajas.' : 'Para ganar algo hacían falta ' + v.minG + ' cajas.')));
       render();
     } catch (er) {}
   }, 30);
@@ -746,7 +746,7 @@ function encLimpia86() {
     if (!quita.length) return;
     var n0 = (S.avPrecio || []).length;
     S.avPrecio = (S.avPrecio || []).filter(function (a) { return !(typeof a === 'string' && /^URGENTE: .* \(encargado\) (registró un gasto|anotó merma):/.test(a) && quita.some(function (g) { return a.indexOf(money(num(g.m != null ? g.m : g.valor))) > -1; })); });
-    S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: 'La app', x: 'Se quitaron ' + (n0 - S.avPrecio.length) + ' avisos falsos del encargado (eran de registros que no hizo él)' });
+    S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: 'La app', x: 'Se quitó la marca de encargado a ' + quita.length + ' registro' + (quita.length === 1 ? '' : 's') + ' que no hizo él, con sus avisos falsos' });
   } catch (e) {}
 }
 function encPagHoy86() { var t = 0, hoy = iso(TODAY); try { (S.cargas || []).forEach(function (c) { (c && c.pagos || []).forEach(function (p) { if (p && p.f === hoy && /\(encargado\)/.test(p.q || '') && num(p.m) > 0) t += num(p.m); }); }); (S.gastos || []).forEach(function (g) { if (g && g.enc86 && (g.f || hoy) === hoy) t += num(g.m); }); } catch (e) {} return r2(t); }
@@ -843,7 +843,7 @@ function rep86c() {
       try { var M = rec54(); if (M[(+h.ch) + '|' + h.f]) { delete M[(+h.ch) + '|' + h.f]; rec54Guarda(); } } catch (er) {}
       cam.push(chofN(+h.ch) + ' del ' + fCorta91(h.f) + ' (' + money(num(e.ef)) + ')');
     });
-    if (cam.length) { S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: 'La app', x: 'Se regresó a pendientes la segunda vuelta que se había dado por recibida sola: ' + cam.join(', ') + '. Recíbela en Inicio.' }); S.avPrecio.push('URGENTE: falta recibir la segunda vuelta de ' + cam.join(', ') + ' (la app la había dado por recibida sola).'); }
+    if (cam.length) { S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: 'La app', x: 'Se regresó a pendientes la segunda vuelta que se había dado por recibida sola: ' + cam.join(', ') + '. Recíbela en Inicio.' }); avUno86('URGENTE: falta recibir la segunda vuelta de ' + cam.join(', ') + ' (la app la había dado por recibida sola).'); }
     return !!cam.length;
   } catch (e) { return false; }
 }
@@ -889,10 +889,10 @@ function rep86e() {
     Object.keys(A).forEach(function (k) {
       var e = A[k]; if (!e || !e.hecho || !e.rec || e.rec.q) return;
       var m = M[k]; if (!m || (!m.dia56 && m.fr == null && m.cp)) return;
-      if (!recEsOtro86(k, e, m)) return;
+      if (!recEsOtro86(k, e, m) || !reabrible86(e)) return;
       e.hecho = 0; e.mal86 = e.rec; delete e.rec; cam.push(chofN(+e.id) + ' del ' + fCorta91(e.f) + ' (' + money(num(e.ef)) + ')');
     });
-    if (cam.length) { S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: 'La app', x: 'Volvió a pendientes un cierre que la app había marcado como recibido sin que nadie lo recibiera: ' + cam.join(', ') + '. Recíbelo en Inicio.' }); S.avPrecio.push('URGENTE: falta recibir el cierre de ' + cam.join(', ') + ' (la app lo había marcado como recibido sola).'); }
+    if (cam.length) { S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: 'La app', x: 'Volvió a pendientes un cierre que la app había marcado como recibido sin que nadie lo recibiera: ' + cam.join(', ') + '. Recíbelo en Inicio.' }); avUno86('URGENTE: falta recibir el cierre de ' + cam.join(', ') + ' (la app lo había marcado como recibido sola).'); }
     return !!cam.length;
   } catch (er) { return false; }
 }
@@ -914,3 +914,98 @@ log82Hoy = function () {
        Ahora los dos lo dejan fuera (es pago de deuda, no gasto). */
 var _gC86 = gCat82;
 gCat82 = function (g) { try { if (/abono a capital/i.test(String(g && g.t || '') + ' ' + String(g && g.n || ''))) return null; } catch (e) {} return _gC86.apply(this, arguments); };
+
+/* 44) (0451 chofer #1, 0455 #3) El aviso de "salir a perder" no contaba los kilos de macho y decía "pérdida" aunque la vuelta sí ganaba
+       poquito. Ahora suma lo que dejan los kilos y separa "sale con pérdida" (menos de $0) de "casi no deja ganancia" ($0 a $100). */
+var _v160K86 = viaje160;
+viaje160 = function (id) {
+  var x = _v160K86.apply(this, arguments); if (!x) return x;
+  try {
+    var kg = 0;
+    if (+id === +S.chofHoy && S.role === 'rep') kg = num(S.inv && S.inv.repartoKg);
+    else { var r = (S.chSt || {})[id]; if (+id === +S.chofHoy) { try { r = arPack(); } catch (e) {} } kg = num(r && r.invM); }
+    if (!(kg > 0)) return x;
+    var c = (S.choferes || []).filter(function (z) { return +z.id === +id; })[0], pm = num(S.precio && S.precio.M), com = 0;
+    try { if (c && c.sz && c.sz.tipo === 'base') com = num(comDeLog(c, { R: 0, M: 1, total: pm, pago: pm, abono: 0, pm: pm })); } catch (e) {}
+    var dk = r2(pm - costoKgMAct() - com); x.kg = kg; x.dejaKg = dk;
+    x.gana = r2(x.gana + kg * dk);
+    if (x.deja > 0) { var base = x.vuelta + x.fijo - kg * dk; x.min = Math.max(0, Math.ceil(base / x.deja)); x.minG = Math.max(0, Math.ceil((base + GANA160) / x.deja)); }
+    x.malo = x.gana < GANA160;
+  } catch (e) {}
+  return x;
+};
+var _pd86K = perd86;
+perd86 = function (R) {
+  var k0 = S.inv ? S.inv.repartoKg : 0, cambia = S.role === 'rep' && S.salida && !S.salida.ok;
+  try { if (cambia) S.inv.repartoKg = num(k0) + num(S.salida.M); } catch (e) {}
+  try { return _pd86K.apply(this, arguments); } finally { if (cambia) S.inv.repartoKg = k0; }
+};
+function perdTit86(v) { return v && v.gana < 0 ? 'Esta salida deja pérdida' : 'Esta salida casi no deja ganancia'; }
+var _pT86K = perdTxt86;
+perdTxt86 = function (v) {
+  if (!v || v.min == null) return _pT86K.apply(this, arguments);
+  var q = v.cajas + ' caja' + (v.cajas === 1 ? '' : 's') + (v.kg ? ' y ' + n65(v.kg) + ' kg' : '');
+  return 'Con ' + q + ' esta vuelta ' + (v.gana < 0 ? 'pierde ~' + money(-v.gana) : 'solo deja ~' + money(v.gana)) + ' (para no perder hacen falta ' + v.min + ' cajas; para ganar algo, ' + v.minG + ').';
+};
+
+/* 45) URGENTE (0457): la reparación rep86e regresó a pendientes un cierre viejo que sí se había recibido (día ya resumido, sin ventas
+       guardadas). Ahora solo reabre si en el historial está esa misma ruta (mismas ventas) sin recibir y el día no está resumido. Los que
+       reabrió así vuelven a recibidos (si todavía no se recibieron otra vez); si ya se recibieron dos veces, aviso URGENTE para revisar. */
+function diaResumido86(f) { try { var h = typeof hasta122 === 'function' ? hasta122() : null; if (h && f <= h && S.resDia && S.resDia[f]) return true; } catch (e) {} return (S.rutasHist || []).some(function (x) { return x && x.f === f && x.arr122; }); }
+function reabrible86(e) {
+  if (!e || diaResumido86(e.f)) return false; var fe = e.pack ? firma86(e.pack.log) : ''; if (!fe) return false;
+  return (S.rutasHist || []).some(function (h) { return h && +h.ch === +e.id && h.f === e.f && !h.cierreReg82 && !h.recibido94 && firma86(h.log) === fe; });
+}
+function avUno86(t) { S.avPrecio = S.avPrecio || []; if (S.avPrecio.indexOf(t) < 0) S.avPrecio.push(t); }
+function rep86f() {
+  try {
+    if (S.role !== 'admin' || S.atr93 || S.rep86f || !listo86()) return false; S.rep86f = iso(TODAY);
+    var A = S.atras93 || {}, back = [], dos = [];
+    Object.keys(A).forEach(function (k) {
+      var e = A[k]; if (!e || !e.mal86 || reabrible86(e)) return;
+      if (!e.hecho) { e.hecho = 1; e.rec = e.mal86; back.push(chofN(+e.id) + ' del ' + fCorta91(e.f)); }
+      else if (e.rec && e.rec.q && diaResumido86(e.f)) dos.push(chofN(+e.id) + ' del ' + fCorta91(e.f) + ' (' + money(num(e.ef)) + ')');
+    });
+    if (back.length) { S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: 'La app', x: 'Se regresó a recibido el cierre de ' + back.join(', ') + ': ya estaba recibido y la app lo había reabierto por error.' }); S.avPrecio = (S.avPrecio || []).filter(function (a) { return !(typeof a === 'string' && /^URGENTE: falta recibir el cierre de /.test(a) && back.some(function (b) { return a.indexOf(b) > -1; })); }); }
+    if (dos.length) avUno86('URGENTE: revisa la caja: el cierre de ' + dos.join(', ') + ' pudo recibirse dos veces (la app lo reabrió por error). Si lo recibiste otra vez, anota un retiro por ese monto.');
+    return !!(back.length || dos.length);
+  } catch (er) { return false; }
+}
+var _rdRf86 = render;
+render = function () { try { if (rep86f() && typeof nbEmpuja === 'function') setTimeout(nbEmpuja, 0); } catch (e) {} return _rdRf86.apply(this, arguments); };
+
+/* 46) (0422 chofer #1, 0422 dueño #2) HUECO · el encargado descontaba fruta con "Ya no está → No sé" sin permiso ni foto.
+       Ahora, si no es el administrador, se manda a aprobar como la merma ("Se tiró"). */
+var _lt53A86 = lt53Aplica;
+lt53Aplica = function () {
+  var t = S.lt53, adm = S.role === 'admin' && !S.encOn;
+  if (!adm && t && t.op === 'noesta' && t.sub === 'nose') {
+    try {
+      var x = lt53Lote(), R = x.p === 'R', q = num(t.q), costo = R ? q * costoCajaAct() : q * costoKgMAct(), nom = R ? q + ' cajas de roatán' : q + ' kg de macho';
+      S.tiradas.push({ R: R ? q : 0, M: R ? 0 : q, mot: 'Lote pasado de tiempo: ya no está (no se sabe qué pasó)', foto: null, quien: quien(), valor: costo, est: 'pend' });
+      S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'Mandó a aprobar: ya no están ' + nom + ' de un lote pasado de tiempo' });
+      avUno86('URGENTE: ' + quien() + ' dice que ya no están ' + nom + ' de un lote pasado de tiempo (no sabe qué pasó). Apruébalo o recházalo en Bodega.');
+    } catch (e) {}
+    return 'Enviado al administrador para aprobar';
+  }
+  return _lt53A86.apply(this, arguments);
+};
+var _ovW70b86 = ovW70;
+ovW70 = function (id, tit, h) {
+  try { if (id === 'lt53ov' && !(S.role === 'admin' && !S.encOn) && typeof h === 'string') h = h.replace('. Se descuentan del inventario y queda en el historial.', '. Se manda al administrador para aprobar.'); } catch (e) {}
+  var a = Array.prototype.slice.call(arguments); a[2] = h; return _ovW70b86.apply(this, a);
+};
+
+/* 47) (0511 dueño #1) Estadísticas: los días ya resumidos guardaban su fila con el abono a capital como gasto. Se corrige la fila con los
+       gastos de ese día (una vez por fila). */
+function cap86Fila(d, h) {
+  if (!h || h.cap86) return false; var t = 0;
+  (S.gastos || []).forEach(function (g) { if (g && !g.anul && fGasto122(g) === d && /abono a capital/i.test(String(g.t || '') + ' ' + String(g.n || ''))) t += num(g.m); });
+  h.cap86 = 1; t = Math.round(t); if (!(t > 0)) return true;
+  var q = Math.min(t, num(h.gm)); h.gm = Math.round(num(h.gm) - q); h.gt = Math.round(num(h.gt) - q); return true;
+}
+var _h82C86 = hist82;
+hist82 = function () {
+  try { var R = S.resDia || {}, c = false; Object.keys(R).forEach(function (d) { if (R[d] && R[d].h && cap86Fila(d, R[d].h)) c = true; }); } catch (e) {}
+  return _h82C86.apply(this, arguments);
+};

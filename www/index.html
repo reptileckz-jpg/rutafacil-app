@@ -12600,7 +12600,7 @@ var _cAdm14=cierreAdm;cierreAdm=function(){var h=_cAdm14.apply(this,arguments);i
 /* cierre · de l14 */
 var _cier14=cierre;cierre=function(){var h=_cier14.apply(this,arguments),x=cancelsHTML(false);if(!x||S.cierre.sent)return h;
  /* va en el paso "Cajas": dentro de la tarjeta de cajas */
- return h.replace(/(<div class="card" style="padding:4px 14px"><div class="row"><span>Cajas que salieron)/,x.replace('<div class="card" data-key="cancels">','<div class="card" data-key="cancels"><span class="lbl" style="display:none">sin visitar</span>')+'$1')};
+ var xx=x.replace('<div class="card" data-key="cancels">','<div class="card" data-key="cancels"><span class="lbl" style="display:none">sin visitar</span>');return h.replace(/(<div class="card" style="padding:4px 14px"><div class="row"><span>Cajas que salieron)/,function(m,g){return xx+g})};/* 86 (0355): con función, porque "$1,060" se tomaba como "$1" */
 
 /* cierreAdm · de l21 */
 var _cA21=cierreAdm;cierreAdm=function(){return rutaSelHTML()+_cA21.apply(this,arguments)};

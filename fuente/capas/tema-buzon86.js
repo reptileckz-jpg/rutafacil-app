@@ -1302,7 +1302,8 @@ pendDe81 = function (r) {
   var trab = r.salida && r.salida.ok || (r.log || []).length; if (!trab) return a;
   var hechos = {}; (r.log || []).forEach(function (l) { if (l && !l.anul && l.c != null) hechos[+l.c] = 1; });
   var L = a.filter(function (x) { return !hechos[+x]; });
-  pendStops86(r).concat(Array.isArray(r.pendManana) ? r.pendManana : []).forEach(function (x) { var c = cl(+x); if (!c || c.oculto || hechos[+x]) return; if (L.indexOf(x) < 0 && L.indexOf(+x) < 0) L.push(x); });
+  var man = {}; (r.stops || []).forEach(function (x) { if (x && x.done && x.nov && x.man) man[x.c] = 1; });
+  pendStops86(r).filter(function (x) { return man[x]; }).forEach(function (x) { var c = cl(+x); if (!c || c.oculto || hechos[+x]) return; if (L.indexOf(x) < 0 && L.indexOf(+x) < 0) L.push(x); });
   return L;
 };
 

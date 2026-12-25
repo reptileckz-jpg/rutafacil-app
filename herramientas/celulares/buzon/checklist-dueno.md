@@ -132,3 +132,5 @@
 - ✅ Encargado: no puede recibir su efectivo, pagarse ni quitarse faltantes (2319)
 - ⚠️ Pagos a proveedores: no se pueden anular ni se ve quién los hizo (2319)
 - ✅ Resumen de 60 días y comisión de abonos en días cerrados (2319)
+- ✅ Cierre de la ruta del dueño: ya no se borra ni se esconde al cambiar de chofer (2331)
+- ⚠️ Cerrar la app a media ruta: conserva ventas, pero deja 0 cajas y cambia el vehículo (2331)

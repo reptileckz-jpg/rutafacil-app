@@ -76,7 +76,7 @@
 - ⚠️ Cierre de caja: no ajusta el faltante (0912)
 - ⚠️ Cerrar el mes: avisa bien si el cierre atrasado ya salió; si está escondido, dice que no falta nada (1854)
 - ⚠️ Descuento de taras al sueldo: avisa que lo hizo, pero no lo descuenta (1806)
-- ⚠️ Adelantos: anular o corregir no cambia el descuento, y deja la caja en negativo sin avisar (1823, 1945)
+- ⚠️ Adelantos: anular ya quita el descuento; por transferencia deja el banco en negativo (1954)
 - ⚠️ Extras (bonos): se suman bien, pero no se pueden quitar después (1826)
 - ⚠️ Resumen de los días de hace más de 60 días: sube la caja (abonos por transferencia y cierres atrasados) y revive gastos anulados (1909)
 ## Encargado y vacaciones
@@ -84,7 +84,7 @@
 - ⚠️ Los otros permisos se respetan (1424); Cuadre, Estadísticas y Personal cerrados (1756)
 - ⚠️ Dinero que se le deja y regreso (0812, 0841)
 ## Otros
-- ✅ Descuadres: lo resuelto ya sale aparte (1522)
+- ⚠️ Descuadres: lo resuelto sale aparte (1522); "Ya apareció" no quita el descuento (1954)
 - ✅ Dar de baja un vehículo, con confirmación (1522)
 ## Respaldo
 - ✅ Respaldar y restaurar, con nube; solo dice mal el día del respaldo (1448)

@@ -134,3 +134,4 @@
 - ✅ Resumen de 60 días y comisión de abonos en días cerrados (2319)
 - ✅ Cierre de la ruta del dueño: ya no se borra ni se esconde al cambiar de chofer (2331)
 - ⚠️ Cerrar la app a media ruta: conserva ventas, pero deja 0 cajas y cambia el vehículo (2331)
+- ⚠️ Reparación de rutas repetidas: la caja queda bien, pero cambia de fecha una venta real (2341)

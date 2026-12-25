@@ -2064,6 +2064,7 @@ function diasAn86() {
   var an = S.an || {}, hoy = iso(TODAY);
   try {
     if (an.tipo === 'dia') return 1;
+    if (an.tipo === 'semana') { var w = sem86(an.dia || hoy); return Math.max(0, Math.min(7, Math.round((dOf(hoy < w[1] ? hoy : w[1]) - dOf(w[0])) / 864e5) + 1)); }
     if (an.tipo === 'mes') { var y = +an.mes.slice(0, 4), m = +an.mes.slice(5, 7), dm = new Date(y, m, 0).getDate(); return an.mes === hoy.slice(0, 7) ? +hoy.slice(8, 10) : (an.mes > hoy.slice(0, 7) ? 0 : dm); }
     var yy = +an.anio; if (String(yy) === hoy.slice(0, 4)) { return Math.round((dOf(hoy) - new Date(yy, 0, 1)) / 864e5) + 1; } return (yy % 4 === 0 ? 366 : 365);
   } catch (e) { return 30; }
@@ -2528,3 +2529,43 @@ simCompre = function () {
   + ':root:not([data-theme="light"]) .hd92 .go,:root:not([data-theme="light"]) .go{color:var(--orange)!important}'
   + ':root:not([data-theme="light"]) .pr92n,:root:not([data-theme="light"]) [style*="color:#991B1B"],:root:not([data-theme="light"]) [style*="color:#B91C1C"],:root:not([data-theme="light"]) [style*="color:#DC2626"]{color:var(--danger)!important}}';
   document.head.appendChild(st); } catch (e) {} })();
+
+/* 116) (0859, checklist "Ganancias: semana") Estadísticas no tenía la semana (Cuadre sí). Ahora hay "Semana": de lunes a domingo, de la
+         fecha que escojas. */
+function sem86(d) { var x = dOf(d), w = (x.getDay() + 6) % 7, a = new Date(x.getTime() - w * 864e5); return [iso(a), iso(new Date(a.getTime() + 6 * 864e5))]; }
+var _fR86 = filtroRows;
+filtroRows = function () {
+  var an = S.an || {};
+  if (an.tipo === 'semana') { var w = sem86(an.dia || iso(TODAY)); return HIST.filter(function (r) { return r.d >= w[0] && r.d <= w[1]; }); }
+  return _fR86.apply(this, arguments);
+};
+var _fC86c = filtroCtl;
+filtroCtl = function () {
+  var an = S.an || {}, sem = an.tipo === 'semana';
+  if (sem) an.tipo = 'dia';
+  var h = _fC86c.apply(this, arguments);
+  if (sem) an.tipo = 'semana';
+  try {
+    h = h.replace('>Día</button>', '>Día</button><button data-act="antipo" data-p="semana" aria-pressed="' + sem + '">Semana</button>');
+    if (sem) { h = h.replace('data-act="antipo" data-p="dia" aria-pressed="true"', 'data-act="antipo" data-p="dia" aria-pressed="false"'); var w = sem86(an.dia || iso(TODAY)); h = h.replace('<label for="andia">Fecha</label>', '<label for="andia">Semana del ' + fCorta91(w[0]) + ' al ' + fCorta91(w[1]) + '</label>'); }
+  } catch (e) {}
+  return h;
+};
+var _rdSm86 = render;
+render = function () {
+  var r = _rdSm86.apply(this, arguments);
+  try {
+    if (S.role !== 'admin') return r;
+    Array.prototype.forEach.call(document.querySelectorAll('main [role="group"][aria-label="Filtro de fecha"]'), function (g) {
+      if (g.querySelector('[data-p="semana"]')) return;
+      var d = g.querySelector('[data-p="dia"]'); if (!d) return;
+      var sem = (S.an || {}).tipo === 'semana', bt = document.createElement('button'); bt.dataset.act = 'antipo'; bt.dataset.p = 'semana'; bt.setAttribute('aria-pressed', String(sem)); bt.textContent = 'Semana'; d.after(bt);
+      if (sem && !document.getElementById('andia')) {
+        var w = sem86(S.an.dia || iso(TODAY)), f = document.createElement('div'); f.className = 'field';
+        f.innerHTML = '<label for="andia">Semana del ' + fCorta91(w[0]) + ' al ' + fCorta91(w[1]) + '</label><input id="andia" type="date" data-bind="an.dia" value="' + esc(S.an.dia || iso(TODAY)) + '" style="width:160px">';
+        g.after(f);
+      }
+    });
+  } catch (e) {}
+  return r;
+};

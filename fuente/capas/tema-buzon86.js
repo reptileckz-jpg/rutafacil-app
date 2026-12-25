@@ -499,3 +499,23 @@ render = function () {
   } catch (e) {}
   return _rdPr86.apply(this, arguments);
 };
+
+/* 24) (2037 #3, 2036 #1, 2041 #4) Anular un gasto de ruta que el chofer pagó con lo que cobró: antes la caja no cambiaba y nadie debía la
+       diferencia (gasolina inventada). Ahora pregunta si se le cobra al chofer y, si sí, se le anota el faltante. */
+var _aH86c = anularHaz;
+anularHaz = function () {
+  var f = S.anF, it = f && f.tipo === 'g' ? S.gastos[f.i] : null;
+  var r = _aH86c.apply(this, arguments);
+  try {
+    if (r === false || !it || S.gastos.indexOf(it) >= 0) return r;
+    if (!/^(Gasto de ruta|Combustible de reparto)$/.test(it.t || '') || it.caja !== false || it.tmp || !(num(it.m) > 0)) return r;
+    var nom = String(it.n || '').split(' · ')[0], c = (S.choferes || []).filter(function (x) { return x && x.n === nom; })[0]; if (!c) return r;
+    if (confirm('Este gasto (' + money(num(it.m)) + ') ' + c.n + ' lo pagó con lo que cobró.\n\nSi no se hizo, ese dinero lo tiene él.\nAceptar = se le anota como faltante\nCancelar = no se le cobra')) {
+      S.faltantes = S.faltantes || []; S.faltantes.push({ ch: +c.id, m: r2(num(it.m)), fecha: iso(TODAY), desc: true, pend: true, txt: 'Gasto anulado: ' + (it.n || it.t), gAn86: 1 });
+      S.avPrecio.push('URGENTE · Se le anotó a ' + c.n + ' un faltante de ' + money(num(it.m)) + ' por un gasto que no se hizo.');
+      S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'Le anotó a ' + c.n + ' un faltante de ' + money(num(it.m)) + ' (gasto anulado: ' + (it.n || it.t) + ')' });
+      toast('Se le anotó a ' + c.n + ' el faltante de ' + money(num(it.m))); render();
+    }
+  } catch (e) {}
+  return r;
+};

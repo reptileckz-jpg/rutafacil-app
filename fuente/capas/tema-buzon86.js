@@ -2243,3 +2243,11 @@ function fmVivo86(t) {
 }
 var _av86fm = avisos;
 avisos = function () { var a = _av86fm.apply(this, arguments); try { a = a.filter(function (x) { return typeof x !== 'string' || fmVivo86(x); }); } catch (e) {} return a; };
+
+/* 101) (0422 encargado #3) El encargado tocaba "Borrar" en un gasto, escribía el motivo y hasta el final le decía que no puede.
+         Ahora le avisa al tocar el botón, antes de pedir el motivo. */
+var _aP86 = anularPide;
+anularPide = function (tipo) {
+  try { if (tipo === 'g' && S.role === 'admin' && typeof enc83 === 'function' && enc83()) { toast('El encargado no puede anular gastos. Pídeselo al dueño.'); return; } } catch (e) {}
+  return _aP86.apply(this, arguments);
+};

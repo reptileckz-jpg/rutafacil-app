@@ -1892,3 +1892,58 @@ render = function () {
 /* 81) Lo nuevo que tienen que ver los dos celulares se sube a la nube: las cuentas del viaje (las crea el chofer, las revisa el dueño),
        las vacías de la venta rápida y las ventas que la app no guardó. */
 try { ['vjCta86', 'vacRap86', 'ventaNoReg86'].forEach(function (k) { if (NB_SH.indexOf(k) < 0) NB_SH.push(k); }); } catch (e) {}
+
+/* 82) (1347 #1, 1348 a1) El permiso de mayoreo por 1 caja se brincaba con "Corregir": la tarjeta de la corrección no decía el límite del
+       permiso. Ahora, si la corrección sube las cajas o kilos arriba de lo autorizado a mayoreo, la tarjeta lo dice y "Aprobar" cobra las de
+       más a precio normal (o el dueño la rechaza). */
+function corrMay86(x) {
+  try {
+    var d = (x.f || iso(TODAY)), P = (S.mayPide || []).filter(function (p) { return p && +p.c === +x.c && p.est === 'ok' && p.f === d; });
+    var p = P[P.length - 1]; if (!p) return null;
+    var mR = Math.max(0, Math.round(num(x.nw.R)) - Math.round(num(p.R))), mM = Math.max(0, r2(num(x.nw.M) - num(p.M)));
+    if (!(mR > 0 || mM > 0.001)) return null;
+    return { p: p, mR: mR, mM: mM, extra: r2(mR * Math.max(0, num(S.precio.R) - num(p.pR)) + mM * Math.max(0, num(S.precio.M) - num(p.pM))) };
+  } catch (e) { return null; }
+}
+var _cAC86 = corrAdmCard;
+corrAdmCard = function () {
+  var h = _cAC86.apply(this, arguments);
+  try {
+    (S.corrs || []).forEach(function (x, i) {
+      if (!x || x.est !== 'pend') return; var m = corrMay86(x); if (!m) return;
+      var t = '<div class="neg" style="font-weight:700;margin-top:4px">Autorizaste mayoreo solo para ' + Math.round(num(m.p.R)) + ' caja' + (Math.round(num(m.p.R)) === 1 ? '' : 's') + (num(m.p.M) ? ' y ' + n65(num(m.p.M)) + ' kg' : '') + ' a ' + money(num(m.p.pR)) + '. Si apruebas, ' + (m.mR ? m.mR + ' caja' + (m.mR === 1 ? '' : 's') : '') + (m.mR && m.mM ? ' y ' : '') + (m.mM ? n65(m.mM) + ' kg' : '') + ' de más se cobran a precio normal (' + money(m.extra) + ' más).</div>';
+      h = h.replace('<div style="display:flex;gap:8px;margin-top:6px"><button class="btn sm" style="flex:1" data-act="corrok" data-i="' + i + '">', t + '<div style="display:flex;gap:8px;margin-top:6px"><button class="btn sm" style="flex:1" data-act="corrok" data-i="' + i + '">');
+    });
+  } catch (e) {}
+  return h;
+};
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="corrok"]'); if (!b || S.role !== 'admin') return;
+  try {
+    var x = (S.corrs || [])[+b.dataset.i]; if (!x || x.est !== 'pend') return; var m = corrMay86(x); if (!m || !(m.extra > 0)) return;
+    var n0 = (S.faltantes || []).length;
+    setTimeout(function () {
+      try {
+        if (x.est === 'pend') return;
+        if (x.est === 'ok' || x.est === 'aprob' || x.est === 'si') {
+          S.faltantes = S.faltantes || []; S.faltantes.push({ ch: (S.choferes.filter(function (z) { return z.n === x.ch; })[0] || {}).id, m: m.extra, fecha: iso(TODAY), desc: true, pend: true, txt: 'Corrección de ' + cl(x.c).n + ': cajas de más vendidas a mayoreo sin permiso (van a precio normal)' });
+          S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'Aprobó la corrección de ' + cl(x.c).n + ': lo de más sobre el permiso de mayoreo (' + money(m.extra) + ') se le anota a ' + x.ch });
+          render();
+        }
+      } catch (er) {}
+    }, 0);
+  } catch (er) {}
+}, true);
+
+/* 83) (1348 #2, 1347 #3) "Corregir" no dejaba volver a guardar una venta de mayoreo que sí tenía permiso: al guardarla, el cliente quedó
+       "en revisión" (mayoreo 2 veces en 10 días) y ese bloqueo también frenaba la misma venta. Ahora, si hoy hay un permiso del dueño que
+       cubre esas cajas, la venta se puede guardar aunque el cliente esté en revisión. */
+function mayCubre86(c) {
+  try { var p = _mPD86(c.id), d = S.d || {}; return !!(p && p.est === 'ok' && Math.round(num(d.R)) <= Math.round(num(p.R)) && r2(num(d.M)) <= r2(num(p.M)) + 0.001); } catch (e) { return false; }
+}
+var _eV86 = entValida;
+entValida = function () {
+  var c = null, q = false;
+  try { c = curCli(); if (c && c.mayNo && c.mayRev && S.d && S.d.may && mayCubre86(c)) { c.mayNo = false; q = true; } } catch (e) {}
+  try { return _eV86.apply(this, arguments); } finally { if (q) c.mayNo = true; }
+};

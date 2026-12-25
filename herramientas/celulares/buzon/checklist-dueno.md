@@ -206,3 +206,8 @@
 - ⚠️ Fruta verde de hace meses: no avisa y la cuenta en el pronóstico (1111)
 - ✅ Pedir mayoreo debajo del mínimo: no se puede, 1.0.128 (1128)
 - ⚠️ Permiso de mayoreo por 1 caja: deja vender 2 o más (1128)
+- ⚠️ Registrar carga nueva que trajo el proveedor, con pago parcial: caja, bodega y deuda bien; el resumen usa un precio viejo (1159)
+- ✅ Confirmar "Sí llegó" una transferencia: entra al banco hasta que confirmas (1159)
+- ⚠️ "No llegó" una transferencia: solo se le puede cargar al chofer (1159)
+- ✅ Pago mitad efectivo y mitad transferencia (1159)
+- ⚠️ Pantallas del chofer con el celular acostado: barras tapan la entrega (1159)

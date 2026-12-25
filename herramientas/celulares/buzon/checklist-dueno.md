@@ -221,3 +221,6 @@
 - ⚠️ Aviso de pérdida en otra vuelta: llegan los dos avisos, pero puede cancelar y vender igual (1302)
 - ✅ Tres vueltas en un día con un solo cierre final (1302)
 - ✅ Pedido sin entregar: sigue guardado al día siguiente (1302)
+- ⚠️ Viaje de carga con efectivo: el dueño no ve las cuentas y el chofer se queda con lo que sobra, 1.0.130 (1323)
+- ✅ Contar la carga que trajo un chofer: el faltante de cajas se le puede cobrar (1323)
+- ⚠️ Maduración: la temperatura ya cuenta; el clima y el método no (1323)

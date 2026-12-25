@@ -148,3 +148,7 @@
 - ⚠️ Descuadres, "Ya apareció": quita el descuento equivocado (0032)
 - ⚠️ Anular gasolina falsa: no se cobra al chofer (0032)
 - ⚠️ Respaldos automáticos: se borran a los 30 días (0032)
+- ✅ Pagar sueldo sin dinero en caja ni banco (0039)
+- ✅ "Dinero del dueño": arrepentirse, pagar y anular (0039)
+- ✅ Remate de más kilos que el lote (0039)
+- ✅ Finiquito con más de una semana debida (0039)

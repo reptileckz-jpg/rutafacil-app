@@ -325,3 +325,24 @@ function adMig86() {
 }
 var _rdM86 = render;
 render = function () { adMig86(); return _rdM86.apply(this, arguments); };
+
+/* 18) Cobrar y cancelar la entrega (1954 #2, 1958 #2, 2012 dueño #7): si ya había cobrado, al dueño le llega URGENTE, con el dinero que
+       tiene que traer de regreso. */
+var _rdU86 = render;
+render = function () {
+  try { var A = S.avPrecio || []; for (var i = 0; i < A.length; i++) { var x = A[i]; if (typeof x === 'string' && /canceló la entrega de/.test(x) && /ya había cobrado/.test(x) && !/URGENTE/.test(x)) A[i] = 'URGENTE · ' + x + '. Revisa que ese dinero llegue en su cierre.'; } } catch (e) {}
+  return _rdU86.apply(this, arguments);
+};
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="cancelent"]'); if (!b) return;
+  var n0 = cancL().length;
+  setTimeout(function () {
+    try {
+      cancL().slice(n0).forEach(function (x) {
+        if (!(num(x.cobro) > 0)) return;
+        S.avPrecio.push('URGENTE · ' + chofN(x.ch) + ' canceló la entrega de ' + x.n + ' después de cobrarle ' + money(num(x.cobro)) + ' (motivo: ' + x.mot + '). Revisa que ese dinero llegue en su cierre.');
+      });
+      render();
+    } catch (er) {}
+  }, 20);
+}, true);

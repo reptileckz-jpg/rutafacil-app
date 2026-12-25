@@ -38,7 +38,7 @@
 - ✅ Merma (0912) y remate de fruta pasada (1552)
 - ⚠️ Cajas vacías y taras: compra bien; las del proveedor se olvidan (1223)
 ## Gastos fijos
-- ✅ "Lo que va a salir": exacto (1522)
+- ⚠️ "Lo que va a salir": suma sus renglones, pero con una semana atrasada cuenta solo una; montos fuera del cuadro (1841)
 - ✅ Renta, luz, teléfono, plan del celular: ya sin "undefined" (1736)
 - ⚠️ Cuándo tocan y de dónde se pagan: arrepentirse ya no inventa dinero; al reintentar no pregunta de dónde sale, y quedan botones sueltos (1736); al anular uno sigue como pagado (1756)
 ## Bienes

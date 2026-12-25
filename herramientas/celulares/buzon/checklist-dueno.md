@@ -119,3 +119,7 @@
 - ✅ Vender sin señal mientras el dueño mueve clientes (2037)
 - ⚠️ Cerrar la app a media ruta del dueño: pierde la ruta y las cajas; causa exacta en el reporte (2214)
 - ⚠️ La cuenta del chofer no explica un pago de $0 (2214)
+- ⚠️ Pendientes e Inicio: esconden avisos urgentes distintos como si fueran repetidos (2240)
+- ⚠️ Cobrar y cancelar una entrega: avisa, pero doble y escondido (2240)
+- ✅ Salir a perder: avisa al chofer y al dueño, con la cuenta exacta (2240)
+- ✅ Corregir un gasto de ruta ya recibido (2240)

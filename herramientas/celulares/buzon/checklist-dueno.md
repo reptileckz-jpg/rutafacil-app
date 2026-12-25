@@ -32,7 +32,8 @@
 - ✅ Combinado: pagos, deudas, banco y costo exactos (1424)
 - ⚠️ Camión, Nissan y Tornado: odómetro arreglado (1424); falta el consumo de la Tornado (1223)
 ## Bodega
-- ✅ Recibir lo que regresa el chofer (0812, 0841)
+- ⚠️ Recibir lo que regresa el chofer: dinero y fruta bien; dice "Todo cuadra" antes de avisar que falta fruta (1945)
+- ⚠️ Segunda vuelta del chofer: dinero bien; cuenta doble la carga (1945)
 - ⚠️ Inventario y conteo: exacto; con sobrantes ofrece causas de faltante (1547)
 - ⚠️ Maduración: el clima y el método no cuentan (0912)
 - ✅ Merma (0912) y remate de fruta pasada (1552)
@@ -47,7 +48,7 @@
 - ✅ Multas en el Cuadre (0824)
 - ✅ Crédito: día 31 y plazo (0824)
 - ✅ Vender con crédito y liquidar; el vendido ya no se reactiva (0824, 1736)
-- ⚠️ Mensualidad: ya pregunta caja o banco; al anularla se borra parte de la deuda (1736); abono a capital y su anulación bien (1424)
+- ⚠️ Mensualidad: ya pregunta caja o banco; al anularla regresa la deuda (1929); abono a capital y su anulación bien (1424)
 - ⚠️ Servicios y multas ya mueven caja o banco (1424); la verificación sin costo no deja gasto (1306)
 - ⚠️ Simulador de compra y de venta, y Atrás del celular (0859)
 ## Préstamos
@@ -59,7 +60,7 @@
 - ⚠️ Pagar sueldo sin efectivo suficiente: no avisa (1448)
 - ✅ Cambiar un sueldo a transferencia (1448)
 - ⚠️ Pago por día (0824)
-- ✅ Base más comisión: la base y las faltas (0912); la comisión con ventas, ⬜ (necesita un chofer)
+- ✅ Base más comisión: la base y las faltas (0912); la comisión con ventas (1945)
 - ✅ Alta y baja (1230)
 - ✅ Faltas y vacaciones (0912); 12 días al año y 14 a los dos (1914)
 - ⚠️ Cambio de año a 2028: caja y bodega bien; Estadísticas no muestra el año nuevo (1914)
@@ -75,7 +76,7 @@
 - ⚠️ Cierre de caja: no ajusta el faltante (0912)
 - ⚠️ Cerrar el mes: avisa bien si el cierre atrasado ya salió; si está escondido, dice que no falta nada (1854)
 - ⚠️ Descuento de taras al sueldo: avisa que lo hizo, pero no lo descuenta (1806)
-- ⚠️ Adelantos: anular o corregir no cambia el descuento, y deja la caja en negativo sin avisar (1823)
+- ⚠️ Adelantos: anular o corregir no cambia el descuento, y deja la caja en negativo sin avisar (1823, 1945)
 - ⚠️ Extras (bonos): se suman bien, pero no se pueden quitar después (1826)
 - ⚠️ Resumen de los días de hace más de 60 días: sube la caja (abonos por transferencia y cierres atrasados) y revive gastos anulados (1909)
 ## Encargado y vacaciones

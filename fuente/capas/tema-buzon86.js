@@ -767,3 +767,21 @@ render = function () {
   } catch (e) {}
   return _rdEp86.apply(this, arguments);
 };
+
+/* 39) (0159 #5) Anular un gasto de caja que hizo el encargado: la caja sube, pero ese dinero lo trae él. Pregunta si ya lo regresó. */
+var _aH86d = anularHaz;
+anularHaz = function () {
+  var f = S.anF, it = f && f.tipo === 'g' ? S.gastos[f.i] : null;
+  var r = _aH86d.apply(this, arguments);
+  try {
+    if (r === false || !it || S.gastos.indexOf(it) >= 0 || !it.enc86 || it.caja === false || !(num(it.m) > 0) || !S.enc || S.enc.ch == null) return r;
+    var ch = +S.enc.ch, nom = chofN(ch);
+    if (!confirm('Este gasto (' + money(num(it.m)) + ') lo registró ' + nom + ' como encargado y salió de la caja.\n\n¿Ya te regresó ese dinero?\nAceptar = sí, ya está en la caja\nCancelar = no, se le anota como faltante')) {
+      S.faltantes = S.faltantes || []; S.faltantes.push({ ch: ch, m: r2(num(it.m)), fecha: iso(TODAY), desc: true, pend: true, txt: 'Gasto anulado (encargado): ' + (it.n || it.t), gAn86: 1 });
+      S.gastos.push({ t: 'Faltante de caja', m: r2(num(it.m)), n: 'Lo trae ' + nom + ' (gasto anulado: ' + (it.n || it.t) + ')', f: iso(TODAY), h: hhmm(), q: quien(), fal86: 1 }); /* la caja no sube con dinero que no está; se recupera al descontárselo */
+      S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'Le anotó a ' + nom + ' ' + money(num(it.m)) + ': gasto anulado que hizo como encargado' });
+      toast('Se le anotaron ' + money(num(it.m)) + ' a ' + nom); render();
+    }
+  } catch (e) {}
+  return r;
+};

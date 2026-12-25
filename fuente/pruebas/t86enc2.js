@@ -1,6 +1,6 @@
 /* 86 · corregir un gasto conserva fecha y caja; encargado: merma, mayoreo, límite, caso propio; "Ya apareció" quita el descuento */
 const {chromium}=require('playwright');(async()=>{let nOK=0,nF=0;const ok=(c,m,x)=>{c?nOK++:nF++;console.log((c?'OK   ':'FAIL ')+m+(x!==undefined?' '+JSON.stringify(x).slice(0,300):''))};
-const b=await chromium.launch();const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());await p.addInitScript(()=>{window.__pnTest=1});
+const b=await chromium.launch();const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>{ if(/Ya te regresó/.test(d.message())) d.dismiss(); else d.accept(); });await p.addInitScript(()=>{window.__pnTest=1});
 await p.goto('file:///mnt/user-data/outputs/prototipo-platanos.html');await p.waitForTimeout(700);
 const clk=(act,ds)=>p.evaluate(([a,d])=>{var bt=document.createElement('button');bt.dataset.act=a;Object.assign(bt.dataset,d||{});document.body.appendChild(bt);bt.click();bt.remove()},[act,ds]);
 let r=await p.evaluate(()=>{S.role='admin';S.encOn=false;var ay=addD121(iso(TODAY),-1);S.gastos.push({t:'Gasto de ruta',m:60,n:'Estacionamiento',pago:'Efectivo de caja',caja:false,f:ay,ch:S.choferes[1].id});var i=S.gastos.length-1;window._gi=i;var c0=cajaEsp();S.gsheet={i:i,tipo:'Gasto de ruta',monto:'61',nota:'Estacionamiento',pago:'Efectivo de caja',foto:null,ref:''};return {c0,ay}});
@@ -33,4 +33,6 @@ r=await p.evaluate(()=>{var ch=S.choferes.filter(c=>c.puesto==='chofer')[0].id;S
  var bt=document.createElement('button');bt.dataset.act='pagook';bt.dataset.n=encodeURIComponent('Proveedor X');bt.dataset.m='400';document.body.appendChild(bt);var np=(S.pagoPide||[]).length;bt.click();bt.remove();
  return {falso,pv,pide:(S.pagoPide||[]).length-np}});
 ok(!r.falso,'lo que llega de la nube no se marca como del encargado',r);ok(r.pv,'pago a proveedor del encargado: URGENTE',r);ok(r.pide===1,'el tope cuenta lo pagado en el día (200 + 400 > 500)',r);
+r=await p.evaluate(()=>{var ch=S.enc.ch;var gb=document.createElement('button');gb.onclick=()=>S.gastos.push({t:'Otro',m:100,n:'caseta',f:iso(TODAY)});document.body.appendChild(gb);gb.click();gb.remove();render();S.encOn=false;var enc=S.enc;var i=S.gastos.length-1;var c0=cajaEsp();var n0=S.faltantes.length;window.__no=1;anularPide('g',i,'x');S.anF.mot='No se hizo';anularHaz();return {dc:r2(cajaEsp()-c0),f:S.faltantes.length-n0}});
+ok(r.dc===0&&r.f===1,'anular un gasto de caja del encargado que no regresó el dinero: la caja no sube y se le anota',r);
 ok(!errs.length,'sin errores',errs);console.log(nOK+' OK · '+nF+' FAIL');await b.close()})();

@@ -1,0 +1,21 @@
+/* 86 · corregir un gasto conserva fecha y caja; encargado: merma, mayoreo, límite, caso propio; "Ya apareció" quita el descuento */
+const {chromium}=require('playwright');(async()=>{let nOK=0,nF=0;const ok=(c,m,x)=>{c?nOK++:nF++;console.log((c?'OK   ':'FAIL ')+m+(x!==undefined?' '+JSON.stringify(x).slice(0,300):''))};
+const b=await chromium.launch();const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());await p.addInitScript(()=>{window.__pnTest=1});
+await p.goto('file:///mnt/user-data/outputs/prototipo-platanos.html');await p.waitForTimeout(700);
+const clk=(act,ds)=>p.evaluate(([a,d])=>{var bt=document.createElement('button');bt.dataset.act=a;Object.assign(bt.dataset,d||{});document.body.appendChild(bt);bt.click();bt.remove()},[act,ds]);
+let r=await p.evaluate(()=>{S.role='admin';S.encOn=false;var ay=addD121(iso(TODAY),-1);S.gastos.push({t:'Gasto de ruta',m:60,n:'Estacionamiento',pago:'Efectivo de caja',caja:false,f:ay,ch:S.choferes[1].id});var i=S.gastos.length-1;window._gi=i;var c0=cajaEsp();S.gsheet={i:i,tipo:'Gasto de ruta',monto:'61',nota:'Estacionamiento',pago:'Efectivo de caja',foto:null,ref:''};return {c0,ay}});
+await clk('gsave');await p.waitForTimeout(60);
+let r2=await p.evaluate(()=>{var g=S.gastos[window._gi];return {m:g.m,f:g.f,caja:g.caja,c:cajaEsp()}});
+ok(r2.m===61&&r2.f===r.ay&&r2.caja===false,'corregir conserva fecha y que no salió de la caja',r2);ok(Math.abs(r2.c-r.c0)<0.01,'la caja no cambia',[r.c0,r2.c]);
+/* encargado */
+r=await p.evaluate(()=>{var ch=S.choferes.filter(c=>c.puesto==='chofer')[0];S.enc={ch:ch.id,p:{cierres:true},desde:iso(TODAY),hasta:addD121(iso(TODAY),5)};S.encOn=true;return {vig:enc83()}});
+ok(r.vig,'encargado activo',r);
+await p.evaluate(()=>{S.cnt82={mot:'Se echó a perder (merma)'}});let m0=await p.evaluate(()=>S.mermas.length);await clk('registrarcnt');let m1=await p.evaluate(()=>S.mermas.length);ok(m0===m1,'el encargado no registra merma',[m0,m1]);
+r=await p.evaluate(()=>{var c=S.cli[0];c.mayoreo=false;return c.id});await clk('climay',{id:String(r)});ok(!(await p.evaluate(id=>cl(id).mayoreo,r)),'el encargado no da mayoreo para siempre');
+r=await p.evaluate(()=>{var c=S.cli[0];c.lim=1000;S.cliEdit=c.id;S.ce=Object.assign({},c,{lim:5000});return c.id});await clk('cesave');ok((await p.evaluate(id=>cl(id).lim,r))===1000,'el encargado no sube el límite de crédito');
+r=await p.evaluate(()=>{S.faltantes=S.faltantes||[];var ch=S.enc.ch;S.faltantes.push({ch:ch,m:420,fecha:iso(TODAY),desc:true,pend:true,txt:'entregó de menos'});var cs=casos6().filter(x=>x.tipo==='F'&&+x.x.ch===+ch)[0];return cs&&cs.k});
+await clk('desc6ok',{k:r});ok(await p.evaluate(k=>{var s=(S.casos6||{})[k];return !s||s.est!=='res'},r),'el encargado no resuelve su propio caso');
+/* dueño: Ya apareció quita el descuento */
+await p.evaluate(()=>{S.encOn=false});await clk('desc6ok',{k:r});await p.waitForTimeout(60);
+r=await p.evaluate(()=>{var f=S.faltantes[S.faltantes.length-1];return {desc:f.desc}});ok(r.desc===false,'"Ya apareció" le quita el descuento al chofer',r);
+ok(!errs.length,'sin errores',errs);console.log(nOK+' OK · '+nF+' FAIL');await b.close()})();

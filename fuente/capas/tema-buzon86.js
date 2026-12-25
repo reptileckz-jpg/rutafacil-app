@@ -194,3 +194,85 @@ render = function () {
   } catch (e) {}
   return r;
 };
+
+/* 13) Encargado (2012 chofer y dueño): lo que no le toca.
+   - Contar bodega: no puede anotar "Se echó a perder (merma)" (solo el administrador baja fruta por merma).
+   - Clientes: sin "Autorizar fiados" no cambia el límite de crédito; sin "Fijar el precio" no da mayoreo para siempre.
+   - Descuadres: no puede resolver un caso suyo.
+   - Lo que sí hace y mueve dinero, fruta, precios o crédito le llega al dueño como aviso. */
+function encYo86(ch) { try { return enc83() && S.enc && ch != null && +ch === +S.enc.ch; } catch (e) { return false; } }
+function encAv86(x) { try { S.avPrecio = S.avPrecio || []; S.avPrecio.push(chofN(+S.enc.ch) + ' (encargado) ' + x); } catch (e) {} }
+window.addEventListener('click', function (e) {
+  if (typeof enc83 !== 'function' || !enc83()) return;
+  var b = e.target.closest && e.target.closest('[data-act]'); if (!b) return; var a = b.dataset.act;
+  if (a === 'registrarcnt') { var m = S.cnt82 && S.cnt82.mot; if (m && /merma/.test(m)) { e.preventDefault(); e.stopImmediatePropagation(); toast('La merma solo la anota el administrador. Si la fruta se echó a perder, apártala y avísale.'); return; } }
+  if (a === 'climay' && !encP83('precio')) { e.preventDefault(); e.stopImmediatePropagation(); toast('El precio de mayoreo solo lo da el administrador.'); return; }
+  if (a === 'climay') { var c0 = cl(+b.dataset.id); setTimeout(function () { try { encAv86((c0.mayoreo ? 'le dio precio de mayoreo para siempre a ' : 'le quitó el mayoreo a ') + c0.n + '.'); } catch (er) {} }, 0); }
+  if (a === 'cesave') {
+    var cy = cl(S.cliEdit), e9 = S.ce || {};
+    if (cy && num(e9.lim) !== num(cy.lim)) {
+      if (!encP83('fiar')) { e9.lim = cy.lim; e.preventDefault(); e.stopImmediatePropagation(); toast('El límite de crédito solo lo cambia el administrador. No se guardó.'); render(); return; }
+      var l0 = num(cy.lim), l1 = num(e9.lim); setTimeout(function () { encAv86('cambió el límite de crédito de ' + cy.n + ': ' + money(l0) + ' → ' + money(l1) + '.'); }, 0);
+    }
+  }
+  if (a === 'desc6ok' || a === 'desc6aj') {
+    var k = b.dataset.k || S.caso6k, cs = null; try { cs = casos6().filter(function (x) { return x.k === k; })[0]; } catch (er) {}
+    var ch = cs && cs.x ? (cs.x.ch != null ? cs.x.ch : cs.x.quien) : null;
+    if (ch != null && encYo86(ch)) { e.preventDefault(); e.stopImmediatePropagation(); toast('Este caso es tuyo: lo resuelve el administrador.'); return; }
+    if (a === 'desc6ok') setTimeout(function () { encAv86('marcó como resuelto: ' + (cs ? cs.tit : k) + '.'); }, 0);
+  }
+}, true);
+/* también en el input: el límite no se escribe si no tiene permiso */
+var _rdC86 = render;
+render = function () {
+  var r = _rdC86.apply(this, arguments);
+  try {
+    if (!enc83()) return r;
+    if (!encP83('fiar')) document.querySelectorAll('input[data-bind="ce.lim"]').forEach(function (i) { i.disabled = true; i.title = 'Solo el administrador'; });
+    /* Gastos → anulados: el encargado no ve los sueldos */
+    if (!encP83('pagos')) document.querySelectorAll('main .row, main li, main .an-it').forEach(function (x) { if (/Sueldos|Adelanto a |Aguinaldo|Finiquito|Préstamo/.test(x.textContent) && /anulad|No se hizo|tachad/i.test((x.closest('details,.card')||x).textContent)) x.style.display = 'none'; });
+    /* Precio de hoy: el encargado no ve el costo ni la ganancia */
+    document.querySelectorAll('main .card, main .bento-card').forEach(function (c) { if (/cuesta \$|Ganas \$/.test(c.textContent) && /Precio de hoy|precio del día/i.test(c.textContent)) c.querySelectorAll('div,span,small').forEach(function (z) { if (!z.children.length && /cuesta \$|Ganas \$|% de ganancia/.test(z.textContent)) z.style.display = 'none'; }); });
+  } catch (e) {}
+  return r;
+};
+
+/* 14) "Ya apareció ✓" (1954 #3): pregunta si se le quita el descuento al chofer; si dice que sí, ya no se le descuenta. */
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="desc6ok"]'); if (!b || S.role !== 'admin' || (typeof enc83 === 'function' && enc83())) return;
+  var k = b.dataset.k || S.caso6k, cs = null; try { cs = casos6().filter(function (x) { return x.k === k; })[0]; } catch (er) {} if (!cs || !cs.x) return;
+  var x = cs.x, F = S.faltantes || [], L = [];
+  if (cs.tipo === 'F') L = [x];
+  else if (cs.tipo === 'K') L = F.filter(function (f) { return f && f.fecha === x.fecha && f.desc && !f.multa && (x.ch == null || +f.ch === +x.ch) && (!(num(x.valor) > 0) || Math.abs(num(f.m) - num(x.valor)) < 1); });
+  L = L.filter(function (f) { return f && f.desc && f.pend; });
+  if (!L.length) return;
+  var tot = r2(sum(L, function (f) { return num(f.m); })), nom = chofN(+L[0].ch);
+  setTimeout(function () {
+    try {
+      if (!confirm('¿Le quitamos el descuento de ' + money(tot) + ' a ' + nom + '?\n\nAceptar = ya no se le descuenta\nCancelar = se le sigue descontando')) return;
+      L.forEach(function (f) { f.desc = false; f.quit86 = iso(TODAY); });
+      S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'Le quitó el descuento de ' + money(tot) + ' a ' + nom + ' (ya apareció)' });
+      toast('Listo: a ' + nom + ' ya no se le descuentan ' + money(tot)); render();
+    } catch (er) {}
+  }, 0);
+}, true);
+
+/* 15) Corregir un gasto (2012 dueño #1): ya no pierde su fecha, si salió o no de la caja, ni de qué chofer era. Antes "Gasto corregido"
+       lo reemplazaba completo con la fecha de hoy y "salió de la caja": un gasto de ruta ya recibido se restaba dos veces.
+       El encargado no corrige gastos ya guardados (igual que no los anula). */
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="gsave"]'); if (!b) return;
+  var gs = S.gsheet; if (!gs || gs.i == null) return;
+  if (typeof enc83 === 'function' && enc83()) { e.preventDefault(); e.stopImmediatePropagation(); toast('El encargado no corrige gastos ya guardados. Avísale al administrador.'); return; }
+  var i = +gs.i, old = S.gastos[i]; if (!old) return; var o = JSON.parse(JSON.stringify(old));
+  setTimeout(function () {
+    try {
+      var nw = S.gastos[i]; if (!nw || nw === old) return;
+      Object.keys(o).forEach(function (k) { if (!(k in nw) || ['f', 'f82', 'h', 'q', 'ch', 'veh', 'vid86', 'fijo86', 'fijoAnt86', 'ad86', 'sz85', 'bm84'].indexOf(k) >= 0) { if (k === 'veh' && nw.veh != null) return; nw[k] = o[k]; } });
+      if (o.caja === false && (nw.pago || '') === (o.pago || '')) nw.caja = false;
+      if (o.caja !== false && nw.caja !== false && o.pago && nw.pago === o.pago) nw.caja = o.caja;
+      nw.corr86 = (o.corr86 || []).concat([{ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), m0: num(o.m), m1: num(nw.m) }]);
+      render();
+    } catch (er) { console.error('86 gsave', er); }
+  }, 0);
+}, true);

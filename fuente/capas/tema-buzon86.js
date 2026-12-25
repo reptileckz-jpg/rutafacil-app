@@ -2220,3 +2220,16 @@ var _rdEH86 = render;
 render = function () { encGuarda86(); return _rdEH86.apply(this, arguments); };
 var _sR86e = sinRuta86;
 sinRuta86 = function (c) { var L = _sR86e.apply(this, arguments) || []; return L.filter(function (f) { return !encHoy86(c.id, f); }); };
+
+/* 99) (0328 #6) Con dos vueltas, "Recorrió 20 km y la ruta era de ~8 km" comparaba las dos vueltas contra una sola: aviso falso.
+       Ahora, si hubo otra vuelta, se espera el doble (ida y regreso a la bodega dos veces) y lo dice. */
+var _km86 = km154;
+km154 = function (c) {
+  var k = _km86.apply(this, arguments);
+  try {
+    if (!k || !(S.stops || []).some(function (s) { return s && s.v2; })) return k;
+    var esp = Math.round(k.esp * 2), rec = k.rec;
+    var t = rec > esp * 1.3 && rec - esp >= 10 ? 'mas' : (rec <= esp * 0.5 ? 'menos' : '');
+    return { rec: rec, esp: esp, src: k.src + ', 2 vueltas', t: t, dif: Math.round(rec - esp) };
+  } catch (e) { return k; }
+};

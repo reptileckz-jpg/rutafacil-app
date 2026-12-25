@@ -72,7 +72,7 @@
 - ✅ Transferencia que sí llegó (0812)
 - ⚠️ Pasar al banco y retiro en efectivo bien; por transferencia ya baja el banco, con tarjeta no (1424); aportes sin botón a la vista (1245)
 - ⚠️ Cierre de caja: no ajusta el faltante (0912)
-- ✅ Cerrar el mes: avisa de sueldos pendientes, cuadra y protege el mes cerrado (1756)
+- ⚠️ Cerrar el mes: suma bien y protege el mes, pero no avisa del cierre del dueño sin recibir (1839)
 - ⚠️ Descuento de taras al sueldo: avisa que lo hizo, pero no lo descuenta (1806)
 - ⚠️ Adelantos: anular o corregir no cambia el descuento, y deja la caja en negativo sin avisar (1823)
 - ⚠️ Extras (bonos): se suman bien, pero no se pueden quitar después (1826)

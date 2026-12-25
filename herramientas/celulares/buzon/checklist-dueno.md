@@ -7,7 +7,7 @@
 - ⚠️ Ganancias: día (0859)
 - ⚠️ Ganancias: semana, no existe en Estadísticas; en Cuadre sí (0859)
 - ⚠️ Ganancias: mes (0859); el taller que rebasa el fondo no se resta (1547)
-- ⚠️ Ganancias: año, no coincide con el Cuadre (0859, 1322)
+- ⚠️ Ganancias: año, no coincide con el Cuadre; cuenta abonos a capital como gasto (0347)
 ## Estadísticas
 - ⚠️ Ranking de clientes: "mejor pagan" sin historial (0859)
 - ✅ Ranking de choferes
@@ -57,7 +57,7 @@
 ## Personal
 - ✅ Sueldo por semana, extra, adelanto y descuentos (0841)
 - ✅ Anular un sueldo (1736)
-- ⚠️ Pagar sueldo sin efectivo suficiente: no avisa (1448)
+- ✅ Pagar sueldo sin efectivo suficiente: avisa y no paga (0347)
 - ✅ Cambiar un sueldo a transferencia (1448)
 - ⚠️ Pago por día (0824)
 - ✅ Base más comisión: la base y las faltas (0912); la comisión con ventas (1945)
@@ -76,7 +76,7 @@
 - ⚠️ Cierre de caja: no ajusta el faltante (0912)
 - ⚠️ Cerrar el mes: avisa bien si el cierre atrasado ya salió; si está escondido, dice que no falta nada (1854)
 - ⚠️ Descuento de taras al sueldo: avisa que lo hizo, pero no lo descuenta (1806)
-- ⚠️ Adelantos: anular ya quita el descuento; por transferencia deja el banco en negativo (1954)
+- ✅ Adelantos: anular quita el descuento; sin dinero en caja ni banco no se da (0347)
 - ⚠️ Extras (bonos): se suman bien, pero no se pueden quitar después (1826)
 - ⚠️ Resumen de los días de hace más de 60 días: sube la caja (abonos por transferencia y cierres atrasados) y revive gastos anulados (1909)
 ## Encargado y vacaciones
@@ -105,7 +105,7 @@
 - ⚠️ Teclado de entrada: marca doble si el celular está ocupado (1448)
 
 ## Diseño
-- ⚠️ Textos y botones que no caben: Gastos fijos, Gastos, Vehículos, Cargas, Bodega (1736)
+- ⚠️ Textos y botones que no caben: quedan Gastos, Cargas e Inicio (0347)
 - ⚠️ Diseño en pantallas de reparto, vistas con el dueño repartiendo (1748)
 - ⚠️ Diseño con la cuenta del chofer: 4 pestañas antes de iniciar el día, sin textos cortados pero desiguales; falta verlo en ruta (1854)
 - ⚠️ Diseño con el celular acostado: botones que tapan y poco espacio (1854)
@@ -162,3 +162,4 @@
 - ✅ Dos vueltas sin recibir ninguna: se juntan en un cierre y se reciben atrasadas exactas (0328)
 - ✅ Cerrar y abrir la app el mismo día con una vuelta sin recibir (0328)
 - ⚠️ Faltante que pasa a la otra semana: sin texto ni desglose completo para el chofer (0328)
+- ⚠️ Estadísticas, "Hoy por canal": no cuenta la primera vuelta (0347)

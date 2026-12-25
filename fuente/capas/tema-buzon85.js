@@ -357,3 +357,25 @@ window.addEventListener('click', function (e) {
   try { var g = S.gastos.slice(n0)[0]; if (g && ban) { g.pago = 'Transferencia'; g.caja = false; g.bm84 = r2(num(g.m)); bm84Push(-num(g.m), 'Mensualidad por transferencia', g.n + ' · ' + quien()); } if (g) g.pago = g.pago || 'Efectivo de caja'; } catch (er) {}
   render();
 }, true);
+
+/* 23) "Dinero del dueño" para pagar un gasto fijo y luego "Regresar" (1552 #1): ya no deja dinero inventado en la caja ni una deuda con el
+       dueño. El préstamo del dueño se queda solo si el pago se hizo. */
+var FD85 = null;
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="faltdueno"]'); if (!b || !S.pendFalta) return;
+  FD85 = { a0: (S.aportes || []).length, g0: (S.gastos || []).length, t: Date.now() };
+}, true);
+var _rdF85 = render;
+render = function () {
+  try {
+    if (FD85 && !FD85.w && !S.confirm && !S.modal && !S.pendFalta && Date.now() - FD85.t > 50) {
+      FD85.w = 1;
+      setTimeout(function () { try { var F = FD85; if (!F) return; if (S.confirm || S.modal || S.pendFalta) { F.w = 0; return; } FD85 = null;
+        if ((S.gastos || []).length === F.g0) {
+          var q = (S.aportes || []).splice(F.a0).filter(function (a) { return !(a && a.deuda && a.t === 'Dueño'); });
+          S.aportes = S.aportes.concat(q); toast('No se pagó: no se anotó nada'); render();
+        } } catch (er) {} }, 30);
+    }
+  } catch (e) {}
+  return _rdF85.apply(this, arguments);
+};

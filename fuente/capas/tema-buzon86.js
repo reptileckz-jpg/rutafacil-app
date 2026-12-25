@@ -2472,3 +2472,51 @@ estFor = function (prod, t, clima, met) {
   } catch (e) {}
   return h;
 };
+
+/* 112) (0912 #13) Un empleado sin sueldo puesto decía "Fijo semanal · A pagar $0" sin avisar que faltaba ponerlo. Ahora en su
+        tarjeta de Personal dice "⚠️ Falta poner cuánto gana". */
+function szFalta86(c) {
+  try { var z = c && c.sz; if (!z || z.tipo === 'ninguno') return false; if (z.tipo === 'semana') return !(num(z.monto) > 0); if (z.tipo === 'dia') return !(num(z.porDia) > 0); if (z.tipo === 'base') return !(num(z.base) > 0) && !(num(z.comC) > 0) && !(num(z.comK) > 0); } catch (e) {}
+  return false;
+}
+var _rdSz86 = render;
+render = function () {
+  var r = _rdSz86.apply(this, arguments);
+  try {
+    if (S.role !== 'admin') return r;
+    Array.prototype.forEach.call(document.querySelectorAll('main [data-act="szopen"]'), function (bt) {
+      var c = (S.choferes || []).filter(function (x) { return String(x.id) === String(bt.dataset.id); })[0];
+      if (!c || !szFalta86(c) || bt.querySelector('[data-x="szf86"]')) return;
+      var g = bt.querySelector('.grow') || bt; var s = document.createElement('span'); s.dataset.x = 'szf86'; s.className = 'neg'; s.style.cssText = 'display:block;font-weight:800;font-size:14px';
+      s.textContent = '⚠️ Falta poner cuánto gana'; g.appendChild(s);
+    });
+  } catch (e) {}
+  return r;
+};
+
+/* 113) (0912 #15) Daba vacaciones a quien todavía no cumple un año, sin avisar. Ahora pregunta antes: por ley todavía no le tocan;
+         si el dueño quiere dárselas de todos modos, se guardan. Si ya no le quedan días, también lo dice. */
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="falta118"]'); if (!b || b.dataset.t === 'falta' || S.role !== 'admin') return;
+  try {
+    var c = chById118(b.dataset.id); if (!c) return; var v = vacInfo118(c); if (!v) return;
+    var msg = v.a < 1 ? c.n + ' todavía no cumple un año: por ley sus primeras vacaciones son al ' + fLarga118(v.prox) + '.' : (v.queda <= 0 ? c.n + ' ya tomó sus ' + v.tiene + ' días de vacaciones de este año.' : '');
+    if (!msg) return;
+    if (!confirm(msg + '\n\n¿Darle este día de vacaciones de todos modos? (se le paga)')) { e.preventDefault(); e.stopImmediatePropagation(); toast('No se guardó'); }
+  } catch (er) {}
+}, true);
+
+/* 114) (0912 #16) "Ya lo compré" copiaba los datos de otro vehículo: a una moto le ponía tanque de 80 L y 105 km/h. Si el nombre dice
+         moto, se ponen 15 L y 80 km/h; en cualquier caso, al dueño le queda un aviso para revisar el tanque y la velocidad. */
+var _sCo86 = simCompre;
+simCompre = function () {
+  var n0 = (S.veh || []).length, ids = (S.veh || []).map(function (v) { return v.id; });
+  var r = _sCo86.apply(this, arguments);
+  try {
+    (S.veh || []).filter(function (v) { return ids.indexOf(v.id) < 0; }).forEach(function (v) {
+      if (/moto|italika|scooter/i.test(v.n || '')) { v.capL = 15; v.vmax = 80; }
+      S.avPrecio = S.avPrecio || []; S.avPrecio.push(v.n + ': revisa el tamaño del tanque (' + num(v.capL) + ' L) y la velocidad (' + num(v.vmax) + ' km/h) en Vehículos → Datos.');
+    });
+  } catch (e) {}
+  return r;
+};

@@ -157,5 +157,5 @@
 - ⚠️ Encargado: avisos falsos con gastos viejos; sus pagos a proveedor no avisan y parte el límite; merma directa (0159)
 - ⚠️ Regreso de vacaciones: no enseña lo que gastó el encargado ni pide cuentas del efectivo (0159)
 - ✅ Encargado: no puede pagarse, quitarse faltantes, retirar ni ver Cuadre y Estadísticas (0159)
-- ⚠️ URGENTE Segunda vuelta sin recibir: al cambiar de día se marca recibida sola (0247)
+- ⚠️ URGENTE Segunda vuelta sin recibir: al cambiar de día se marca recibida y pierde su venta (0256)
 - ✅ Dos vueltas recibidas el mismo día: caja y bodega exactas (0247)

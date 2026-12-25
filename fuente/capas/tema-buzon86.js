@@ -2192,3 +2192,31 @@ render = function () {
   'button.link{min-width:44px;min-height:44px;padding:6px 8px}',
   '.card{max-width:100%;overflow-wrap:anywhere}'
 ].join('\n'); document.head.appendChild(st); } catch (e) {} })();
+
+/* 98) (0328 #4) Al pagar preguntaba "¿faltó?" el día que el chofer trabajó como encargado (no tuvo ruta, pero no faltó). */
+function encHoy86(id, f) {
+  try {
+    var P = S.vacPlan; if (P && +P.ch === +id && f >= P.desde && f <= P.hasta) return true;
+    var E = S.enc; if (E && +E.ch === +id && (!E.desde || f >= E.desde) && (!E.hasta || f <= E.hasta)) return true;
+    if ((S.encHist86 || []).some(function (x) { return x && +x.ch === +id && f >= x.desde && f <= x.hasta; })) return true;
+  } catch (e) {}
+  return false;
+}
+var _fP86 = faltaPreg118;
+faltaPreg118 = function () { var L = _fP86.apply(this, arguments) || []; var hoy = iso(TODAY); return L.filter(function (c) { return !encHoy86(c.id, hoy); }); };
+
+/* los días que alguien fue encargado se guardan (S.enc se reemplaza en las siguientes vacaciones) */
+try { if (NB_SH.indexOf('encHist86') < 0) NB_SH.push('encHist86'); } catch (e) {}
+function encGuarda86() {
+  try {
+    var E = S.enc; if (!E || E.ch == null || !E.desde) return;
+    S.encHist86 = S.encHist86 || [];
+    var x = S.encHist86.filter(function (z) { return +z.ch === +E.ch && z.desde === E.desde; })[0];
+    var h = E.hasta || E.desde;
+    if (!x) S.encHist86.push({ ch: +E.ch, desde: E.desde, hasta: h }); else if (x.hasta !== h) x.hasta = h;
+  } catch (e) {}
+}
+var _rdEH86 = render;
+render = function () { encGuarda86(); return _rdEH86.apply(this, arguments); };
+var _sR86e = sinRuta86;
+sinRuta86 = function (c) { var L = _sR86e.apply(this, arguments) || []; return L.filter(function (f) { return !encHoy86(c.id, f); }); };

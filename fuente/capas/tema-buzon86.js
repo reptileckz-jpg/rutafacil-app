@@ -690,3 +690,36 @@ render = function () {
   } catch (e) {}
   return _rdEn86.apply(this, arguments);
 };
+
+/* 35) (2345 #3, 2348 #3-4) El odómetro real es menor que el último que tiene la app (porque antes se anotó mal):
+       se pregunta "¿el tablero de verdad marca X?". Si sí, ese vehículo se corrige a ese número, el dueño recibe un aviso URGENTE
+       y la app ya no lo regresa al número equivocado. */
+var _uo86 = ultOdo89;
+ultOdo89 = function (vid) {
+  var r = _uo86.apply(this, arguments);
+  try {
+    var F = (S.odoFix86 || {})[+vid]; if (!F || r > num(F.mal) + 0.5) return r;
+    var v = vehById(+vid), m = Math.max(num(F.v), v ? num(v.odo) : 0);
+    var mira = function (o) { if (o && +o.vehHoy === +vid && o.cierre) { if (o.cierre.sent && num(o.cierre.odo) < num(F.mal) - 0.5) m = Math.max(m, num(o.cierre.odo)); } };
+    mira(S); Object.keys(S.chSt || {}).forEach(function (id) { mira(S.chSt[id]); });
+    return m;
+  } catch (e) { return r; }
+};
+document.addEventListener('change', function (e) {
+  var t = e.target; if (!t || !t.dataset) return; var b = t.dataset.bind || ''; if (!/^(cierre\.odoIni|vw\.odoIni|salida\.odoIni)$/.test(b)) return;
+  var vid = /^vw/.test(b) ? (S.vw && S.vw.veh) : S.vehHoy; if (vid == null) return;
+  var L = ultOdo89(vid), v = num(t.value); if (!(v > 0 && L && v < L - 0.5)) return;
+  setTimeout(function () {
+    try {
+      var vh = vehById(+vid), nom = vh ? vh.n : 'el vehículo';
+      if (!confirm('El último odómetro de ' + nom + ' fue ' + Math.round(L).toLocaleString('es-MX') + ' km y escribiste ' + Math.round(v).toLocaleString('es-MX') + ' km.\n\n¿El tablero de verdad marca ' + Math.round(v).toLocaleString('es-MX') + '?\nAceptar = sí, es el correcto (se le avisa al administrador)\nCancelar = no, me equivoqué')) return;
+      S.odoFix86 = S.odoFix86 || {}; S.odoFix86[+vid] = { v: v, mal: L, f: iso(TODAY), q: quien() };
+      if (vh) { vh.odo86 = vh.odo86 || num(vh.odo); vh.odo = v; }
+      if (/^vw/.test(b)) { S.vw.odoIni = String(v); } else { S.cierre.odoIni = v; if (num(S.cierre.odo) > v + 2000 || num(S.cierre.odo) < v) S.cierre.odo = v; }
+      S.avPrecio.push('URGENTE: ' + quien() + ' corrigió el odómetro de ' + nom + ': la app tenía ' + Math.round(L).toLocaleString('es-MX') + ' km y el tablero marca ' + Math.round(v).toLocaleString('es-MX') + ' km. Revisa que sea correcto.');
+      S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'Corrigió el odómetro de ' + nom + ' de ' + Math.round(L) + ' a ' + Math.round(v) + ' km' });
+      toast('Listo: odómetro ' + Math.round(v).toLocaleString('es-MX') + ' km'); render();
+    } catch (er) {}
+  }, 30);
+}, true);
+try { ['odoFix86'].forEach(function (k) { if (NB_SH.indexOf(k) < 0) NB_SH.push(k); }); } catch (e) {}

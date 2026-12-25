@@ -8,4 +8,7 @@ let r=await p.evaluate(()=>{S.role='admin';S.arOn=false;var hoy=iso(TODAY);S.cho
 ok(r.es,'rutaViva120 da la ruta del celular del dueño (con su venta)',r);
 r=await p.evaluate(()=>{S.role='admin';S.arOn=true;render();return {on:S.arOn}});
 ok(r.on===false,'con rol de administrador, arOn se apaga al dibujar',r);
+r=await p.evaluate(()=>{S.role='admin';S.arOn=false;var hoy=iso(TODAY);S.chofHoy=ADM85;S.rutaDia80=hoy;S.log=[{id:'av86',c:S.cli[0].id,R:1,total:450,pago:450}];S.cierre=Object.assign({},S.cierre||{},{sent:false});
+ S.arSt={chofHoy:ADM85,rutaDia80:hoy,log:[{id:'av86',c:S.cli[0].id,R:1,total:450,pago:450}],cierre:{sent:true,res:{efectivo:450}},salida:{ok:true},stops:[]};render();return {sent:!!(S.cierre&&S.cierre.sent),log:(S.log||[]).length,dup:(S.rutaDup86||[]).length}});
+ok(r.sent&&r.log===1,'al ver la ruta del dueño se carga la copia con su cierre mandado',r);
 ok(!errs.length,'sin errores',errs);console.log(nOK+' OK · '+nF+' FAIL');await b.close()})();

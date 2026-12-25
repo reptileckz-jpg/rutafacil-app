@@ -1434,3 +1434,28 @@ render = function () {
   } catch (e) {}
   return r;
 };
+
+/* 66) (0948 #1) El dueño todavía no podía recibir su propio cierre el mismo día: la copia suelta (S) tenía la venta pero sin mandar y
+       la de su celular (arSt) la tenía mandada; "Recibir su cierre" leía S. Ahora, con rol de administrador y viendo la ruta del dueño,
+       si arSt (o chSt) de hoy está mandada y S no, se carga esa (la suelta se guarda aparte, sin borrar). */
+function arCarga86() {
+  try {
+    if (S.role !== 'admin' || S.arOn || S.atr93 || S.chofHoy == null || +S.chofHoy !== +ADM85) return false;
+    if (S.cierre && S.cierre.sent) return false;
+    var hoy = iso(TODAY), b = [S.arSt, (S.chSt || {})[ADM85]].filter(function (x) { return x && x.rutaDia80 === hoy && x.cierre && x.cierre.sent && ventas86(x); })[0];
+    if (!b) return false;
+    var pk = arPack(); if (S.rutaDia80) pk.rutaDia80 = S.rutaDia80;
+    if (!mejor86(b, pk)) return false;
+    guardaDup86(pk, ADM85, 'recibir');
+    arLoad(JSON.parse(JSON.stringify(b))); S.chofHoy = ADM85; if (b.rutaDia80) S.rutaDia80 = b.rutaDia80;
+    S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: 'La app', x: 'Se cargó la ruta del administrador con su cierre mandado (había una copia sin mandar)' });
+    return true;
+  } catch (e) { return false; }
+}
+var _rdAc86 = render;
+render = function () { try { arCarga86(); } catch (e) {} return _rdAc86.apply(this, arguments); };
+var _abA86 = arBuena86;
+arBuena86 = function () {
+  var a = S.arSt; if (a && !S.arOn && S.role === 'admin' && a.cierre && a.cierre.sent && a.rutaDia80 === iso(TODAY) && !(S.cierre && S.cierre.sent) && S.chofHoy != null && +S.chofHoy === +ADM85) return a;
+  return _abA86.apply(this, arguments);
+};

@@ -43,6 +43,8 @@ casos6 = function () {
   return L;
 };
 
+/* vendido: se marca al vender, y también se reconoce por la venta en Aportes (1522 #3) */
+function vend85(v) { if (!v) return false; if (v.vendido) return true; var x = (S.aportes || []).some(function (a) { return a && a.t === 'Venta de vehículo' && a.de === v.n; }); if (x) v.vendido = true; return x; }
 /* 5) Dar de baja un vehículo pide confirmar y se puede deshacer (1327 #3): en Vehículos sale la lista de dados de baja con "Reactivar". */
 window.addEventListener('click', function (e) {
   var b = e.target.closest && e.target.closest('[data-act="vbaja"]'); if (!b) return; var id = +b.dataset.id;
@@ -52,7 +54,7 @@ window.addEventListener('click', function (e) {
 }, true);
 window.addEventListener('click', function (e) {
   var b = e.target.closest && e.target.closest('[data-act="vreact85"]'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
-  var v = vehById(+b.dataset.id); if (!v || S.role !== 'admin' || S.encOn) return; if (!confirm('¿Reactivar ' + v.n + '?')) return;
+  var v = vehById(+b.dataset.id); if (!v || S.role !== 'admin' || S.encOn) return; if (vend85(v)) { toast(v.n + ' ya se vendió: no se puede reactivar'); return; } if (!confirm('¿Reactivar ' + v.n + '?')) return;
   delete v.baja; delete v.bajaF85; S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'Reactivó ' + v.n }); toast(v.n + ' está activo otra vez'); render();
 }, true);
 var _rdV85 = render;
@@ -60,7 +62,7 @@ render = function () {
   var r = _rdV85.apply(this, arguments);
   try {
     if (S.role === 'admin' && S.tab && S.tab.admin === 'vehiculos') {
-      var m = document.querySelector('main'), B = (S.veh || []).filter(function (v) { return v && v.baja && !v.vendido; });
+      var m = document.querySelector('main'), B = (S.veh || []).filter(function (v) { return v && v.baja && !vend85(v); });
       if (m && B.length && !m.querySelector('[data-x="vbaja85"]')) m.insertAdjacentHTML('beforeend', '<div class="card" data-x="vbaja85" style="margin-top:12px"><b>Dados de baja</b>' + B.map(function (v) { return '<div class="row"><span>' + esc(v.n) + (v.bajaF85 ? ' <span class="lbl">· ' + fmtF(v.bajaF85) + '</span>' : '') + '</span><button class="btn sm sec" data-act="vreact85" data-id="' + v.id + '">Reactivar</button></div>'; }).join('') + '</div>');
     }
   } catch (e) {}
@@ -87,21 +89,16 @@ try {
   var _pr85 = WZ.prest39.pasos[0].ok;
   WZ.prest39.pasos[0].ok = function (d) { var c = chById118(d.ch); if (c && fechaOk118(c.baja118) && c.baja118 <= iso(TODAY)) return c.n + ' ya está dado de baja: no se le puede prestar.'; return _pr85.apply(this, arguments); };
 } catch (e) {}
-/* 8) Aviso cuando se deben sueldos de más de una semana (1322 #6): una vez al día, en los urgentes. */
-var _rdS85 = render;
-render = function () {
-  try {
-    if (S.role === 'admin' && !S.encOn && S.sz85 !== iso(TODAY)) {
-      S.sz85 = iso(TODAY); var lim = iso(new Date(TODAY.getTime() - 9 * 864e5));
-      (S.choferes || []).forEach(function (c) {
-        if (!c || !c.sz || c.sz.tipo === 'ninguno' || (fechaOk118(c.baja118) && c.baja118 < iso(TODAY))) return;
-        var k = null; try { k = szCalc(c); } catch (e) {} if (!k || k.vacio || !(num(k.pagar) > 0.5)) return;
-        if (c.pagoHasta118 && c.pagoHasta118 < lim) S.avPrecio.push('URGENTE: le debes ' + money(num(k.pagar)) + ' de sueldo a ' + c.n + ' (no se le paga desde el ' + fCorta118(c.pagoHasta118) + '). Págale en Personal.');
-      });
-    }
-  } catch (e) {}
-  return _rdS85.apply(this, arguments);
-};
+/* 8) Aviso de sueldos atrasados (1322 #6; 1522 #4): se calcula cada vez que se arman los avisos (antes se guardaba una vez al día y la
+      nube lo borraba). */
+function szAtr85() { var L = []; try { var hoy = iso(TODAY), lim = iso(new Date(TODAY.getTime() - 9 * 864e5));
+  (S.choferes || []).forEach(function (c) {
+    if (!c || !c.sz || c.sz.tipo === 'ninguno' || (fechaOk118(c.baja118) && c.baja118 < hoy)) return;
+    var k = null; try { k = szCalc(c); } catch (e) {} if (!k || k.vacio || !(num(k.pagar) > 0.5)) return;
+    if (c.pagoHasta118 && c.pagoHasta118 < lim) L.push('URGENTE: le debes ' + money(num(k.pagar)) + ' de sueldo a ' + c.n + ' (no se le paga desde el ' + fCorta118(c.pagoHasta118) + '). Págale en Personal.');
+  }); } catch (e) {} return L; }
+var _av85 = avisos;
+avisos = function () { var a = _av85.apply(this, arguments); try { if (S.role === 'admin' && !(typeof enc83 === 'function' && enc83() && !encP83('pagos'))) szAtr85().forEach(function (x) { if (a.indexOf(x) < 0) a.push(x); }); } catch (e) {} return a; };
 
 /* 9) Préstamos que le hacen al negocio (1230 #4 y #5):
       - "＋ Me prestaron dinero": se anota quién, cuánto y si entró a la caja o al banco (sube ese dinero).
@@ -154,16 +151,17 @@ render = function () { try { if (!S.fu85) { S.fu85 = 1; (S.fijos || []).forEach(
 var AJ85 = { v: {} };
 function aj85Get(p) { try { return p.split('.').reduce(function (o, k) { return o == null ? o : o[k]; }, S); } catch (e) { return undefined; } }
 function aj85Set(p, v) { try { var k = p.split('.'), o = S; for (var i = 0; i < k.length - 1; i++) o = o[k[i]]; o[k[k.length - 1]] = v; } catch (e) {} }
-document.addEventListener('focusin', function (e) { var t = e.target, p = t && t.dataset && t.dataset.bind; if (p && /^cfg\./.test(p)) AJ85.v[p] = aj85Get(p); }, true);
+document.addEventListener('focusin', function (e) { var t = e.target, p = t && t.dataset && t.dataset.bind; if (p && /^cfg\./.test(p)) { AJ85.v[p] = aj85Get(p); t._neg85 = 0; } }, true);
+window.addEventListener('input', function (e) { var t = e.target, p = t && t.dataset && t.dataset.bind; if (p && /^cfg\./.test(p) && /^\s*[-−]/.test(String(t.value))) t._neg85 = 1; }, true);
 window.addEventListener('change', function (e) {
   var t = e.target, p = t && t.dataset && t.dataset.bind; if (!p || !/^cfg\./.test(p) || S.role !== 'admin') return;
   var old = AJ85.v[p], f = t.closest && t.closest('.field'), lab = f ? (f.textContent || '') : '', mal = '';
-  if (t.type === 'number' && String(t.value).trim() !== '') { var n = Number(t.value); if (!isFinite(n) || n < 0) mal = 'No puede ser negativo.'; else if (/%/.test(lab) && n > 100) mal = 'Un porcentaje no puede pasar de 100.'; }
+  var esN = t.type === 'number' || (t.dataset && t.dataset.num != null) || /decimal|numeric/.test(t.inputMode || ''); if (esN && t._neg85) { t._neg85 = 0; mal = 'No puede ser negativo.'; } else if (esN && String(t.value).trim() !== '') { var n = Number(String(t.value).replace(/[,$\s]/g, '')); if (!isFinite(n) || n < 0) mal = 'No puede ser negativo.'; else if (/%/.test(lab) && n > 100) mal = 'Un porcentaje no puede pasar de 100.'; }
   if (mal) { aj85Set(p, old); t.value = old == null ? '' : old; toast('No se guardó: ' + mal); return; }
   if (String(old == null ? '' : old) !== String(aj85Get(p) == null ? '' : aj85Get(p))) {
     var nom = (lab.split('\n')[0] || p).replace(/\s+/g, ' ').trim().slice(0, 60);
-    S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'Ajustes · ' + nom + ': de ' + (old == null || old === '' ? '(vacío)' : old) + ' a ' + (aj85Get(p) === '' ? '(vacío)' : aj85Get(p)) });
-    AJ85.v[p] = aj85Get(p); toast('Guardado');
+    AJ85.last = 'Ajustes · ' + nom + ': de ' + (old == null || old === '' ? '(vacío)' : old) + ' a ' + (aj85Get(p) === '' ? '(vacío)' : aj85Get(p));
+    AJ85.v[p] = aj85Get(p); setTimeout(function () { toast('Guardado'); }, 0);
   }
 }, true);
 
@@ -301,3 +299,25 @@ function atr85() {
 }
 var _rdT85 = render;
 render = function () { if (S.atrC85 !== iso(TODAY) + (S.role || '')) { S.atrC85 = iso(TODAY) + (S.role || ''); atr85(); } return _rdT85.apply(this, arguments); };
+
+/* 20) Bloque 1522:
+   #1  el finiquito ya incluye el aguinaldo: después de pagarlo ya no sale "Pagar lo que falta" del aguinaldo.
+   #9  el encargado sin permiso de pagos no ve los sueldos en la lista de Gastos.
+   #10 Gastos: un gasto con fecha guardada en f82 (sueldos, gastos de cierres) ya no se pone bajo "Hoy".
+   #11 "(undefined)" se limpia cada vez (también en el nombre guardado de los gastos), no solo una vez. */
+var _a36o85 = ag36Obj;
+ag36Obj = function (c, an) { var o = _a36o85.apply(this, arguments); try { if (c && c.finiq118 && String(c.finiq118).slice(0, 4) === String(an)) { o.pag = o.obj; o.falta = 0; o.fin85 = 1; } } catch (e) {} return o; };
+var _rdG85 = render;
+render = function () {
+  try {
+    (S.gastos || []).forEach(function (g) { if (g && !g.f && g.f82) g.f = g.f82; if (g && typeof g.n === 'string' && / \((undefined|null)?\)/.test(g.n)) g.n = g.n.replace(/ \((undefined|null)?\)/g, ''); });
+    (S.fijos || []).forEach(function (f) { if (f && typeof f.n === 'string' && / \((undefined|null)?\)/.test(f.n)) f.n = f.n.replace(/ \((undefined|null)?\)/g, ''); });
+  } catch (e) {}
+  var r = _rdG85.apply(this, arguments);
+  try {
+    if (S.role === 'admin' && typeof enc83 === 'function' && enc83() && !encP83('pagos') && S.tab && S.tab.admin === 'gastos') {
+      var m = document.querySelector('main'); if (m) Array.prototype.forEach.call(m.querySelectorAll('.row,[data-act="gopen"],[data-act="gedit"]'), function (x) { if (/^\s*(Sueldos?|Sueldo de|Aguinaldo|Finiquito|Adelanto)/.test(x.textContent || '')) x.style.display = 'none'; });
+    }
+  } catch (e) {}
+  return r;
+};

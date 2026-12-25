@@ -52,7 +52,7 @@ WZ.rep47 = { tit: 'Salir a repartir', fin: 'Salir a repartir', pasos: [
           + '<span style="flex:1;min-width:0"><b>' + esc(x.c.n) + '</b><span class="lbl" style="display:block">' + (x.from == null ? 'Sin chofer' : 'De ' + esc(chofN(x.from))) + '</span></span></button>'; });
       return h + '</div>'; } },
   { q: 'Revisa antes de salir', html: function (d) {
-      var L = rep47Lleva(d), ya = rep47Mios(), tot = L.length + ya, h = '<div class="card">';
+      var mi = rep47De(ADM85).map(function (x) { return +x.c; }), L = rep47Lleva(d).filter(function (x) { return x.c && mi.indexOf(+x.c.id) < 0; }), ya = mi.length, tot = L.length + ya, h = '<div class="card">'; /* 85 · no cuenta dos veces al que ya era suyo (1522 #12) */
       h += rw('Llevas', '<b>' + tot + ' cliente' + (tot === 1 ? '' : 's') + '</b>');
       if (ya) h += rw('Que ya tenías', String(ya));
       if (L.length) h += rw('Te pasas hoy', String(L.length));

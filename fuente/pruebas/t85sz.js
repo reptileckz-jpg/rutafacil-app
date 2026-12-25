@@ -4,6 +4,6 @@ const b=await chromium.launch();const p=await b.newPage();const errs=[];p.on('pa
 await p.goto('file:///mnt/user-data/outputs/prototipo-platanos.html');await p.waitForTimeout(700);
 let r=await p.evaluate(()=>{S.role='admin';S.encOn=false;var c=S.choferes.filter(x=>x.puesto==='chofer'&&x.sz&&x.sz.tipo!=='ninguno')[0];var c2=S.choferes.filter(x=>x.puesto==='chofer')[1]||c;
  c2.baja118=iso(new Date(TODAY.getTime()-864e5));var m=WZ.prest39.pasos[0].ok({ch:c2.id,m:'100'});delete c2.baja118;
- c.pagoHasta118=iso(new Date(TODAY.getTime()-20*864e5));S.sz85=null;S.avPrecio=[];render();return {m,av:S.avPrecio.filter(a=>/de sueldo a/.test(a))}});
+ c.pagoHasta118=iso(new Date(TODAY.getTime()-20*864e5));return {m,av:avisos().filter(a=>/de sueldo a/.test(a))}});
 ok(/dado de baja/.test(r.m),'no deja prestarle a un dado de baja',r);ok(r.av.length>=1,'sale el aviso de sueldo atrasado',r);
 ok(!errs.length,'sin errores',errs);console.log(nOK+' OK · '+nF+' FAIL');await b.close()})();

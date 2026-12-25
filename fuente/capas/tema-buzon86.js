@@ -909,3 +909,8 @@ log82Hoy = function () {
   } catch (er) {}
   return L;
 };
+
+/* 43) (0347 #1) Estadísticas contaba el abono a capital de un vehículo como gasto de operación ($305,000 en el año); el Cuadre no.
+       Ahora los dos lo dejan fuera (es pago de deuda, no gasto). */
+var _gC86 = gCat82;
+gCat82 = function (g) { try { if (/abono a capital/i.test(String(g && g.t || '') + ' ' + String(g && g.n || ''))) return null; } catch (e) {} return _gC86.apply(this, arguments); };

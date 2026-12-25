@@ -397,3 +397,25 @@ window.addEventListener('click', function (e) {
     } catch (er) {}
   }, 30);
 }, true);
+
+/* 21) URGENTE (2037 #1, 2214 #3): la caja subía sola a los 60 días. El cierre atrasado que ya quedó en el resumen de su día se volvía a poner
+       desde la memoria del celular (rec54) y se contaba dos veces. Ahora:
+       - no se repone un cierre de un día que ya está resumido;
+       - los que ya se repusieron de más se quitan de la caja (se guardan aparte, en S.dup86, con la bitácora). */
+function resum86(f) { try { return (S.cierresPrev || []).some(function (c) { return c && c.arr122 && c.fa === f; }) || (typeof hasta122 === 'function' && hasta122() && f <= hasta122()); } catch (e) { return false; } }
+var _r54R86 = rec54Revisa;
+rec54Revisa = function () {
+  try {
+    var M = rec54(), cam = false;
+    Object.keys(M).forEach(function (k) { var m = M[k]; if (m && m.cp && m.cp.f && resum86(m.cp.f)) { m.cpRes86 = m.cp.f; m.cp = null; cam = true; } });
+    if (cam) rec54Guarda();
+    var P = S.cierresPrev || [], dup = P.filter(function (c) { return c && c.rest54 && !c.arr122 && c.f && (S.cierresPrev || []).some(function (z) { return z && z.arr122 && z.fa === c.f; }); });
+    if (dup.length) {
+      S.dup86 = (S.dup86 || []).concat(dup.map(function (c) { return Object.assign({ quit86: iso(TODAY) }, c); }));
+      S.cierresPrev = P.filter(function (c) { return dup.indexOf(c) < 0; });
+      var t = r2(sum(dup, function (c) { return num(c.rec); }));
+      S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: 'La app', x: 'Se quitaron ' + money(t) + ' que la caja contaba dos veces (' + dup.length + ' cierre' + (dup.length === 1 ? '' : 's') + ' atrasado' + (dup.length === 1 ? '' : 's') + ' que ya estaba' + (dup.length === 1 ? '' : 'n') + ' en el resumen de su día)' });
+    }
+  } catch (e) {}
+  return _r54R86.apply(this, arguments);
+};

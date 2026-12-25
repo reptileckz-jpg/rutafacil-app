@@ -27167,7 +27167,7 @@ render = function () {
       a otro renglón. El letrero de "Deshacer" usa casi todo el ancho. Botones − y + más grandes. */
 (function () { try { var st = document.createElement('style'); st.id = 'css86'; st.textContent = [
   'main button,.modal button,#wzov button{-webkit-hyphens:manual!important;hyphens:manual!important;overflow-wrap:normal;word-break:normal}',
-  'main button{min-width:min-content}',
+  'main button:not(.bento-card):not(.row){min-width:min-content}',
   'main [data-act="gsopen"]{font-size:10px!important;padding-left:2px!important;padding-right:2px!important;letter-spacing:-.2px}',
   'main [data-act="gsopen"] span,main [data-act="gsopen"] small{font-size:inherit}',
   'main .row:has(> button:not(.row)),main .row:has(> .btn){flex-wrap:wrap;row-gap:6px}',
@@ -27179,7 +27179,7 @@ render = function () {
 var _rD86 = resetDraft;
 resetDraft = function (c) {
   var r = _rD86.apply(this, arguments);
-  try { if (S.role === 'rep' && S.salida && S.salida.ok && S.d) { var R = Math.max(0, num(S.inv.reparto)), M = Math.max(0, num(S.inv.repartoKg)); if (num(S.d.R) > R) S.d.R = R; if (num(S.d.M) > M) S.d.M = M; } } catch (e) {}
+  try { if (S.role === 'rep' && S.salida && S.salida.ok && S.d) { var R = Math.max(0, num(S.inv.reparto)), M = Math.max(0, num(S.inv.repartoKg)); var was = S._d0 != null && S._d0 === JSON.stringify(S.d); if (num(S.d.R) > R) S.d.R = R; if (M > 0 && num(S.d.M) > M) S.d.M = M; if (was) S._d0 = JSON.stringify(S.d); } } catch (e) {}
   return r;
 };
 

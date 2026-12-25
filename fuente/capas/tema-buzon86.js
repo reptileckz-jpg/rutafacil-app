@@ -1014,7 +1014,7 @@ hist82 = function () {
        recuperan su ruta no corrían y "Mi ruta de hoy" cargaba la copia vieja (sin cajas y con otro vehículo). Al abrir, se apaga. */
 var _rdAo86 = render, AO86 = { ya: false };
 render = function () {
-  try { if (!AO86.ya) { AO86.ya = true; if (S.role === 'admin' && S.arOn) { S.arOn = false; S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: 'La app', x: 'La app se cerró a media ruta del administrador: se recupera su ruta al tocar "Mi ruta de hoy"' }); } } } catch (e) {}
+  try { if (!AO86.ya && (typeof NB === 'undefined' || !NB.on || NB.listo) && S.role === 'admin') { AO86.ya = true; if (S.arOn) { S.arOn = false; S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: 'La app', x: 'La app se cerró a media ruta del administrador: se recupera su ruta al tocar "Mi ruta de hoy"' }); } } } catch (e) {}
   return _rdAo86.apply(this, arguments);
 };
 
@@ -1155,3 +1155,30 @@ window.addEventListener('click', function (e) {
   if (inp) inp.value = ''; if (cm) cm.value = '';
   toast('Se le descuentan ' + money(m) + ' a ' + c.n + ' de su sueldo'); render();
 }, true);
+
+/* 55) (0716 #1) El arreglo 48 se gastaba en el primer dibujo (con el rol todavía de chofer). Ahora espera a la nube y al rol de
+       administrador, y además revisa al tocar "Mi ruta de hoy".
+   (0716 #2) La copia vieja de la ruta del dueño (0 ventas, sin enviar) tapaba la ruta buena ya guardada del mismo día: el Cuadre decía
+       vendido $0 y Rutas "todavía no manda su cierre". Si el historial ya tiene la ruta final de ese día con sus ventas, la copia se quita. */
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="arentrar"]'); if (!b) return;
+  try { if (S.role === 'admin' && S.arOn) S.arOn = false; } catch (er) {}
+}, true);
+function fantasma86() {
+  if (S.role !== 'admin' || S.arOn || S.atr93) return false; var cam = false;
+  try {
+    rutaIds120().forEach(function (id) {
+      var r = rutaViva120(id); if (!r || r === S || !r.rutaDia80) return;
+      if (r !== S.arSt && +id !== +ADM85) return; /* solo la ruta del dueño: la del chofer la manda su celular */
+      if ((r.log || []).some(function (l) { return l && !l.anul; }) || (r.cierre && r.cierre.sent)) return;
+      var h = (S.rutasHist || []).filter(function (x) { return x && +x.ch === +id && x.f === r.rutaDia80 && !x.parcial120 && (x.enviado || x.cierreReg82 || x.recibido94) && (x.log || []).some(function (l) { return l && !l.anul; }); })[0];
+      if (!h) return;
+      if (r === S.arSt) S.arSt = null; else if (S.chSt && S.chSt[id] === r) S.chSt[id] = chNuevo(+id);
+      S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: 'La app', x: 'Se quitó una copia vieja (sin ventas) de la ruta de ' + chofN(+id) + ' del ' + fCorta91(h.f) + ': ya estaba guardada con sus ventas' });
+      cam = true;
+    });
+  } catch (e) {}
+  return cam;
+}
+var _rdFa86 = render;
+render = function () { try { if (fantasma86() && typeof nbEmpuja === 'function') setTimeout(nbEmpuja, 0); } catch (e) {} return _rdFa86.apply(this, arguments); };

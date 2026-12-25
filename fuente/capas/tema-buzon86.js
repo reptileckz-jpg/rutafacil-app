@@ -125,3 +125,22 @@ resetDraft = function (c) {
   try { if (S.role === 'rep' && S.salida && S.salida.ok && S.d) { var R = Math.max(0, num(S.inv.reparto)), M = Math.max(0, num(S.inv.repartoKg)); var was = S._d0 != null && S._d0 === JSON.stringify(S.d); if (num(S.d.R) > R) S.d.R = R; if (M > 0 && num(S.d.M) > M) S.d.M = M; if (was) S._d0 = JSON.stringify(S.d); } } catch (e) {}
   return r;
 };
+
+/* 10) URGENTE (1815, 1834, 1854): la ruta del dueño no salía para recibir al tocar "Volver a administrador" cuando, ya como administrador,
+       la app traía "chofHoy" = el dueño: se leía una copia vieja en lugar de su ruta guardada. Ahora, en modo administrador, la ruta del
+       dueño siempre se lee y se guarda en su ruta guardada. Y al cambiar de día se archiva con la fecha de esa ruta, no con la del último
+       día abierto (1826 #1, 1834 #3). */
+function adm86(id) { return S.role === 'admin' && !S.arOn && !S.atr93 && +id === +ADM85 && +S.chofHoy === +ADM85 && typeof ADM85 !== 'undefined'; }
+function adm86Pack() { S.chSt = S.chSt || {}; var o = S.chSt[ADM85] || S.arSt; if (!o) return null; if (!S.chSt[ADM85]) S.chSt[ADM85] = o; return o; }
+var _nbG86 = nbRGet;
+nbRGet = function (id, k) { try { if (adm86(id)) { var o = adm86Pack(); if (o) return o[k]; } } catch (e) {} return _nbG86.apply(this, arguments); };
+var _nbS86 = nbRSet;
+nbRSet = function (id, k, v) { try { if (adm86(id)) { var o = adm86Pack(); if (o) { o[k] = v; if (S.arSt && S.arSt !== o) S.arSt[k] = v; return; } } } catch (e) {} return _nbS86.apply(this, arguments); };
+var _cdd86 = cambioDeDia;
+cambioDeDia = function () {
+  var dia = null, n0 = (S.rutasHist || []).length;
+  try { var o = (S.chSt || {})[ADM85] || S.arSt; dia = o && o.rutaDia80 || null; } catch (e) {}
+  var r = _cdd86.apply(this, arguments);
+  try { if (dia) (S.rutasHist || []).slice(n0).forEach(function (e) { if (e && +e.ch === +ADM85 && e.f && dia < e.f && fechaOk118(dia)) { e.f86 = e.f; e.f = dia; } }); } catch (e) {}
+  return r;
+};

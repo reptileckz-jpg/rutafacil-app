@@ -2908,3 +2908,40 @@ cajasCard = function () {
   try { var w = cajasDonde(); if (w.pvN86) h = h.replace('Con el proveedor (viaje en curso)', 'Con proveedores (' + esc(w.pvN86) + ')'); } catch (e) {}
   return h;
 };
+
+/* 138) (0928 #2) Rechazar una gasolina o un gasto inventado estaba muy escondido (Gastos → el gasto → Borrar → No se hizo → Anular).
+         Ahora, al recibir el cierre, en el último paso salen los gastos que anotó el chofer, cada uno con "No lo acepto: descontárselo".
+         Al tocarlo se le anota como faltante (se descuenta de su pago) y le llega aviso. */
+function rcGx86() {
+  var L = [];
+  try { (S.recs || []).forEach(function (r, i) { L.push({ k: 'r' + i, t: 'Combustible ' + num(r.litros) + ' L', m: num(r.total), f: r.foto }); });
+    (S.gch || []).forEach(function (x, i) { L.push({ k: 'g' + i, t: (x.tipo || 'Gasto') + (x.nota ? ' · ' + x.nota : ''), m: num(x.m), f: x.foto }); }); } catch (e) {}
+  return L.filter(function (x) { return x.m > 0; });
+}
+function rcGxK86(x) { return iso(TODAY) + '|' + S.chofHoy + '|' + x.k + '|' + x.m; }
+var _rcH86g = rcHTML;
+rcHTML = function () {
+  var h = _rcH86g.apply(this, arguments);
+  try {
+    if (!h || !S.rcv || S.rcv.p !== 3 || h.indexOf('data-x="rcgx86"') > -1) return h;
+    var L = rcGx86(); if (!L.length) return h; S.rech86 = S.rech86 || {};
+    var x = '<div class="card" data-x="rcgx86" style="padding:10px 12px;margin-top:8px"><b>Gastos que anotó</b>' + L.map(function (g) {
+      var ya = S.rech86[rcGxK86(g)];
+      return '<div style="border-top:1px solid var(--line);padding:6px 0"><div class="row"><span>' + esc(g.t) + '</span><b>' + money(g.m) + '</b></div>'
+        + (ya ? '<div class="lbl neg" style="font-weight:700">✗ No aceptado: se le descuenta de su pago</div>' : '<button class="btn ghost" style="min-height:44px;margin-top:4px" data-act="rcgx86no" data-k="' + esc(g.k) + '">No lo acepto: descontárselo</button>') + '</div>';
+    }).join('') + '</div>';
+    var i = h.indexOf('<div style="margin-top:auto'); h = i > 0 ? h.slice(0, i) + x + h.slice(i) : h + x;
+  } catch (e) {}
+  return h;
+};
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="rcgx86no"]'); if (!b) return; e.stopImmediatePropagation();
+  try {
+    var g = rcGx86().filter(function (x) { return x.k === b.dataset.k; })[0]; if (!g) return; S.rech86 = S.rech86 || {}; var k = rcGxK86(g); if (S.rech86[k]) return;
+    if (!window.__pnTest && !confirm('¿No aceptas "' + g.t + '" de ' + money(g.m) + '? Se le descuenta a ' + chofN(S.chofHoy) + ' de su pago.')) return;
+    S.rech86[k] = 1; S.faltantes = S.faltantes || []; S.faltantes.push({ ch: S.chofHoy, m: g.m, fecha: iso(TODAY), desc: true, pend: true, txt: 'Gasto no aceptado: ' + g.t });
+    S.hist = S.hist || []; S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'No aceptó el gasto de ' + chofN(S.chofHoy) + ': ' + g.t + ' ' + money(g.m) + ' (se le descuenta)' });
+    S.rutaAv = S.rutaAv || {}; try { (S.rutaAv[S.chofHoy] = S.rutaAv[S.chofHoy] || []).push('El administrador no aceptó tu gasto: ' + g.t + ' ' + money(g.m) + '. Se te descuenta de tu pago.'); } catch (er) {}
+    toast('Listo: se le descuenta ' + money(g.m)); render();
+  } catch (er) {}
+}, true);

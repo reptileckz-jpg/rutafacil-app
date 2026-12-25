@@ -122,23 +122,32 @@ window.addEventListener('click', function (e) {
     e.preventDefault(); e.stopImmediatePropagation();
     var q = prompt('¿Quién te prestó? (nombre o banco)'); if (!q || !q.trim()) return;
     var m = num(prompt('¿Cuánto te prestó? $')); if (!(m > 0)) { toast('Escribe cuánto te prestó'); return; }
-    var ban = !confirm('¿Te lo dieron en efectivo?\n\nAceptar = efectivo (entra a la caja)\nCancelar = transferencia (entra al banco)');
-    var p = { con: 'Préstamo de ' + q.trim(), m: r2(m), abonos: [], f: iso(TODAY), ent85: ban ? 'banco' : 'caja' };
-    S.prestamos = S.prestamos || []; S.prestamos.push(p); if (ban) bm84Push(m, 'Préstamo recibido', p.con);
-    S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'Anotó ' + p.con + ': ' + money(m) + (ban ? ' (al banco)' : ' (a la caja)') });
-    toast('Préstamo anotado'); render(); return;
+    S.pr85 = { k: 'nuevo', q: q.trim(), m: r2(m) };
+    abrirModal('¿Cómo te lo dieron?', 'Préstamo de ' + esc(q.trim()) + ': <b>' + money(m) + '</b>. Si te equivocaste, cierra esta ventana y no se anota nada.', [['💵 En efectivo (a la caja)', 'pr85c'], ['🏦 Por transferencia (al banco)', 'pr85b']]); return;
   }
   var i = +b.dataset.i, p2 = (S.prestamos || [])[i]; if (!p2) return;
   var pe = document.getElementById('pra' + i), mp = num(pe && pe.value), pen = r2(num(p2.m) - sum(p2.abonos || [], function (x) { return num(x.m); }));
   if (!(mp > 0)) return; /* el original avisa "Escribe el abono" */
   e.preventDefault(); e.stopImmediatePropagation();
   if (mp > pen + 0.5) { toast('Solo se debe ' + money(pen)); return; }
-  var banco = !confirm('¿De dónde sale el abono de ' + money(mp) + '?\n\nAceptar = de la caja (efectivo)\nCancelar = del banco (transferencia)');
-  if (banco && bancoSaldo() < mp - 0.5 && !confirm('En el banco solo hay ' + money(bancoSaldo()) + '. ¿Lo registras de todos modos?')) return;
-  if (!banco && cajaEsp() < mp - 0.5 && !confirm('En la caja solo hay ' + money(cajaEsp()) + '. ¿Lo registras de todos modos?')) return;
-  p2.abonos.push({ m: mp, f: iso(TODAY), de85: banco ? 'banco' : 'caja' }); if (banco) bm84Push(-mp, 'Abono a préstamo', p2.con);
-  S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'Abonó ' + money(mp) + ' a ' + p2.con + (banco ? ' (del banco)' : ' (de la caja)') });
-  toast('Abono registrado'); render();
+  S.pr85 = { k: 'abono', i: i, m: mp };
+  abrirModal('¿De dónde sale el abono?', 'Abono de <b>' + money(mp) + '</b> a ' + esc(p2.con) + '. En la caja hay ' + money(cajaEsp()) + ' y en el banco ' + money(bancoSaldo()) + '. Si te equivocaste, cierra esta ventana y no se anota nada.', [['💵 De la caja', 'pr85c'], ['🏦 Del banco', 'pr85b']]);
+}, true);
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="pr85c"],[data-act="pr85b"]'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
+  var P = S.pr85; S.pr85 = null; S.modal = null; if (!P) { render(); return; } var ban = b.dataset.act === 'pr85b', H = fmtF(iso(TODAY)) + ' ' + hhmm();
+  if (P.k === 'nuevo') {
+    var p = { con: 'Préstamo de ' + P.q, m: P.m, abonos: [], f: iso(TODAY), ent85: ban ? 'banco' : 'caja' };
+    S.prestamos = S.prestamos || []; S.prestamos.push(p); if (ban) bm84Push(P.m, 'Préstamo recibido', p.con);
+    S.hist.push({ t: H, q: quien(), x: 'Anotó ' + p.con + ': ' + money(P.m) + (ban ? ' (al banco)' : ' (a la caja)') }); toast('Préstamo anotado');
+  } else {
+    var p2 = (S.prestamos || [])[P.i]; if (!p2) { render(); return; }
+    if (ban && bancoSaldo() < P.m - 0.5 && !confirm('En el banco solo hay ' + money(bancoSaldo()) + '. ¿Lo registras de todos modos?')) { render(); return; }
+    if (!ban && cajaEsp() < P.m - 0.5 && !confirm('En la caja solo hay ' + money(cajaEsp()) + '. ¿Lo registras de todos modos?')) { render(); return; }
+    p2.abonos.push({ m: P.m, f: iso(TODAY), de85: ban ? 'banco' : 'caja' }); if (ban) bm84Push(-P.m, 'Abono a préstamo', p2.con);
+    S.hist.push({ t: H, q: quien(), x: 'Abonó ' + money(P.m) + ' a ' + p2.con + (ban ? ' (del banco)' : ' (de la caja)') }); toast('Abono registrado');
+  }
+  render();
 }, true);
 
 /* 10) Los gastos fijos que ya traían "(undefined)" en el nombre se limpian (1245 #14). */

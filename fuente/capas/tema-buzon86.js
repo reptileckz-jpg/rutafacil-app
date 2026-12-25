@@ -2191,7 +2191,7 @@ render = function () {
   '.row>span:first-child,.row>.grow{min-width:0;overflow-wrap:anywhere}',
   '.row>b:last-child,.row>.mid:last-child{flex:none;white-space:nowrap}',
   'button.link{min-width:44px;min-height:44px;padding:6px 8px}',
-  '.card{max-width:100%;overflow-wrap:anywhere}'
+  '.card{max-width:100%;overflow-wrap:anywhere}' + '.pop68 .cu>div:not(.ic){min-width:0;flex:1 1 auto;overflow-wrap:break-word}[role="dialog"]{max-width:100%;box-sizing:border-box}[role="dialog"] b,[role="dialog"] span,[role="dialog"] div{overflow-wrap:break-word}@media (max-width:360px){.pop68 .cu .ic{width:44px;height:44px}.pop68 .cu .ic svg{width:26px;height:26px}.pop68 .cu{gap:10px;padding:12px}}'
 ].join('\n'); document.head.appendChild(st); } catch (e) {} })();
 
 /* 98) (0328 #4) Al pagar preguntaba "¿faltó?" el día que el chofer trabajó como encargado (no tuvo ruta, pero no faltó). */
@@ -2842,3 +2842,24 @@ document.addEventListener('change', function (e) {
   var f = t.files && t.files[0]; if (!f || !/^image\//.test(f.type)) return;
   try { var rd = new FileReader(); rd.onload = function () { oscura86(rd.result, function (neg) { if (neg) { try { toast('La foto salió muy oscura: tómala otra vez con luz'); } catch (er) {} } }); }; rd.readAsDataURL(f); } catch (er) {}
 }, true);
+
+/* 133) (1423 #4) A un cliente con 10 compras le decía "es nuevo (de contado hasta 5 compras pagadas)" y al dueño no le llegaba nada.
+         El crédito se abre a mano; ahora, si ya pasó de 5 compras, el chofer ve "ya lleva N compras: el administrador todavía no le
+         abre crédito" y al dueño le llega el aviso "¿Le abres crédito?" (una vez al día por cliente). */
+var _cB86n = credBloq;
+credBloq = function (c) {
+  var r = _cB86n.apply(this, arguments);
+  try {
+    if (r && c && c.credOk === false && /es nuevo/.test(r) && num(c.compras) >= 5) {
+      r = 'ya lleva ' + num(c.compras) + ' compras, pero el administrador todavía no le abre crédito (ya se le avisó)';
+      S.credPide86 = S.credPide86 || {}; var k = iso(TODAY) + '|' + c.id;
+      if (!S.credPide86[k]) { S.credPide86[k] = 1; S.avPrecio = S.avPrecio || []; S.avPrecio.push(c.n + ' ya lleva ' + num(c.compras) + ' compras de contado y hoy quiso fiado. ¿Le abres crédito? Clientes → ' + c.n + ' → Abrir crédito.'); }
+    }
+  } catch (e) {}
+  return r;
+};
+
+/* 134) (1423 #3) Con letra grande, la hoja "Gasto de la ruta" se salía por la derecha (Monto, Nota, Guardar) y la barra del dinero
+         del chofer quedaba encima. Ahora los campos se acomodan al ancho y la hoja va encima de la barra. */
+(function () { try { var st = document.createElement('style'); st.textContent = '.gxsheet{z-index:78}.gxsheet input,.gxsheet select,.gxsheet textarea{min-width:0;max-width:100%;box-sizing:border-box}'
+  + '.gxsheet .row{flex-wrap:wrap}.gxsheet .row>input,.gxsheet .row>.field{flex:1 1 140px}.gxsheet button{max-width:100%;white-space:normal}'; document.head.appendChild(st); } catch (e) {} })();

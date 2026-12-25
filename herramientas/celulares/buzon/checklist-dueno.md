@@ -123,3 +123,7 @@
 - ⚠️ Cobrar y cancelar una entrega: avisa, pero doble y escondido (2240)
 - ✅ Salir a perder: avisa al chofer y al dueño, con la cuenta exacta (2240)
 - ✅ Corregir un gasto de ruta ya recibido (2240)
+- ⚠️ Recibir un cierre con una entrega cobrada y cancelada: no la enseña (2253)
+- ⚠️ Nómina: no pregunta por los días sin ruta; las faltas marcadas a mano sí descuentan exacto (2253)
+- ⚠️ "Ya apareció ✓": quita el descuento, pero no regresa la caja a la bodega (2253)
+- ✅ Otra vuelta: ya no cuenta dos veces la fruta (2253)

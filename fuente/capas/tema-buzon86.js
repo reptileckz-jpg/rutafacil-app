@@ -17,3 +17,32 @@ lt53Valida = function () {
     if (kg > max + 0.001) return R ? 'Son ' + n65(q) + ' cajas: no pueden ser ' + n65(kg) + ' kg (máximo ~' + n65(max) + ' kg)' : 'Rematas ' + n65(q) + ' kg: los kilos vendidos no pueden ser más (' + n65(kg) + ' kg)'; } } catch (e) {}
   return '';
 };
+
+/* 4) Las revisiones "una vez al día" corrían al abrir, antes de que bajaran los datos de la nube; la nube las pisaba y ya no se repetían
+      (1736 #2, 1748 #1, 1806 #1). Ahora se revisan otra vez cada pocos segundos, y cada una sabe si ya hizo su trabajo:
+      - el cierre del dueño sin recibir sale en Rutas (aunque la marca del día ya estuviera puesta);
+      - el descuento de taras se vuelve a anotar si el cliente quedó marcado pero el descuento no está en los faltantes.
+      El dueño que reparte no tiene sueldo: a él no se le descuentan taras. */
+var T86 = 0;
+function rev86() {
+  if (S.role !== 'admin' || S.encOn) return;
+  try { if (typeof atr85 === 'function') atr85(); } catch (e) {}
+  try {
+    var hoy = iso(TODAY), F = S.faltantes || [], re = false;
+    (S.cli || []).forEach(function (c) {
+      if (!c || !c.tarDesc72 || c.tarDesc72 !== c.vacDesde) return;
+      if (+c.chofer === +ADM85) return;
+      var ya = F.some(function (x) { return x && x.tar72 === c.id && (x.fecha || '') >= (c.vacDesde || ''); });
+      if (!ya) { c.tarDesc72 = null; re = true; }
+    });
+    if (re) { S.tarRev72 = null; tarBuro72(); }
+  } catch (e) {}
+}
+var _rdR86 = render;
+render = function () { var r = _rdR86.apply(this, arguments); if (Date.now() - T86 > 3000) { T86 = Date.now(); var n = (S.hist || []).length, a = JSON.stringify(Object.keys(S.atras93 || {})); try { rev86(); } catch (e) {} if ((S.hist || []).length !== n || JSON.stringify(Object.keys(S.atras93 || {})) !== a) setTimeout(function () { try { render(); } catch (e) {} }, 0); } return r; };
+var _tb86 = tarBuro72;
+tarBuro72 = function () {
+  var M = [];
+  try { (S.cli || []).forEach(function (c) { if (c && +c.chofer === +ADM85 && c.tarDesc72 !== c.vacDesde) { M.push(c); c.tarDesc72 = c.vacDesde; } }); } catch (e) {}
+  try { return _tb86.apply(this, arguments); } finally { M.forEach(function (c) { c.tarDesc72 = c.tarDesc72; }); }
+};

@@ -1138,3 +1138,20 @@ nbPrimera = function (docs) {
   try { if (c0 && c0.C && NB.user && c0.u === NB.user.uid && c0.dia === iso(TODAY) && S.diaNube === iso(TODAY) && (docs || []).some(function (x) { return !x.removed; })) { NB.C = c0.C; NBC86.prim = true; } } catch (e) {}
   try { return _nbP86.apply(this, arguments); } finally { NBC86.prim = false; }
 };
+
+/* 54) (0629 #2-3) "Extra $" con signo menos se guardaba como bono POSITIVO (le subía el pago). Ahora un monto negativo se toma como
+       cobro al chofer: pregunta y lo anota como descuento de su sueldo (faltante), con el concepto. Así el dueño puede cobrarle algo. */
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="bono"]'); if (!b) return;
+  var id = +b.dataset.id, inp = document.getElementById('bn_' + id), cm = document.getElementById('bm_' + id), raw = inp ? String(inp.value || '') : '', v = parseFloat(raw);
+  if (!(v < 0) && !/^\s*-/.test(raw)) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  var c = (S.choferes || []).filter(function (x) { return +x.id === id; })[0]; if (!c) return; var m = r2(Math.abs(num(v)));
+  if (!(m > 0)) { toast('Escribe el monto'); return; }
+  var con = cm && String(cm.value || '').trim() || 'Cobro del administrador';
+  if (!confirm('¿Descontarle ' + money(m) + ' a ' + c.n + ' de su sueldo?\n\nMotivo: ' + con + '\n\n(Con signo menos no es bono: es un cobro.)')) return;
+  S.faltantes.push({ ch: c.id, m: m, fecha: iso(TODAY), desc: true, pend: true, txt: con, cobro86: 1 });
+  S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'Le cobró ' + money(m) + ' a ' + c.n + ' (se descuenta de su sueldo): ' + con });
+  if (inp) inp.value = ''; if (cm) cm.value = '';
+  toast('Se le descuentan ' + money(m) + ' a ' + c.n + ' de su sueldo'); render();
+}, true);

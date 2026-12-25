@@ -143,3 +143,8 @@
 - ✅ Cobrar y cancelar: pregunta y cobra el faltante (0014)
 - ⚠️ Avisos repetidos: si el texto es igual, no llega uno nuevo (0014)
 - ✅ Pendientes enseña todos los avisos (0014)
+- ✅ Resumen de más de 60 días: caja y meses no cambian (0032)
+- ✅ Restaurar respaldo con dos celulares (0032)
+- ⚠️ Descuadres, "Ya apareció": quita el descuento equivocado (0032)
+- ⚠️ Anular gasolina falsa: no se cobra al chofer (0032)
+- ⚠️ Respaldos automáticos: se borran a los 30 días (0032)

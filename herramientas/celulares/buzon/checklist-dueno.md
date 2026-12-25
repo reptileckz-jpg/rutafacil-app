@@ -211,3 +211,7 @@
 - ⚠️ "No llegó" una transferencia: solo se le puede cargar al chofer (1159)
 - ✅ Pago mitad efectivo y mitad transferencia (1159)
 - ⚠️ Pantallas del chofer con el celular acostado: barras tapan la entrega (1159)
+- ✅ Día de pago en $0: ventana del dueño y celular del chofer dicen lo mismo, 1.0.129 (1214)
+- ⚠️ Recibo de pago para mandar: no dice lo que queda debiendo y tiene texto cortado (1214)
+- ⚠️ Estadísticas contra Cuadre en julio: ventas y merma iguales; abonos y gastos fijos no (1214)
+- ✅ Los días de julio suman lo mismo que el mes en el Cuadre (1214)

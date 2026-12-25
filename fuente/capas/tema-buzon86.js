@@ -1634,3 +1634,46 @@ window.addEventListener('click', function (e) {
     }, 0);
   } catch (er) {}
 }, true);
+
+/* 74) (1130 a1 GRAVE, 1128 #1) El permiso de mayoreo por 1 caja servía para 2 o 3: ahora el permiso vale solo hasta las cajas y kilos que
+       se pidieron. Si el chofer sube la cantidad, se le pide otro permiso. */
+var _mPD86 = mayPideDe;
+mayPideDe = function (cid) {
+  var p = _mPD86.apply(this, arguments);
+  try {
+    if (p && p.est === 'ok' && S.role === 'rep' && S.d && (Math.round(num(S.d.R)) > Math.round(num(p.R)) || r2(num(S.d.M)) > r2(num(p.M)) + 0.001)) {
+      var q = {}; Object.keys(p).forEach(function (k) { q[k] = p[k]; }); q.est = 'mas86'; return q;
+    }
+  } catch (e) {}
+  return p;
+};
+var _mNH86 = mayNotaHTML;
+mayNotaHTML = function () {
+  try {
+    var c = curCli(), p = c ? mayPideDe(c.id) : null;
+    if (p && p.est === 'mas86') return '<div class="card note" data-key="maynota" style="margin:8px 0 0;padding:10px 12px"><b>El permiso fue para ' + Math.round(num(p.R)) + ' caja' + (Math.round(num(p.R)) === 1 ? '' : 's') + (num(p.M) ? ' y ' + n65(num(p.M)) + ' kg' : '') + '</b><div class="lbl">Para vender más a mayoreo, pide otro permiso, o regresa a la cantidad del permiso.</div><button class="btn sm" style="margin-top:8px" data-act="maypide">Pedir permiso</button></div>';
+  } catch (e) {}
+  return _mNH86.apply(this, arguments);
+};
+
+/* 75) (1213 #1, 1213 b1) El recibo del chofer: la lista de descuentos no traía lo que quedó debiendo de la semana anterior, y salían
+       renglones en $0 (faltantes que se bajaron para no cobrar doble). Ahora la lista trae ese renglón y los de $0 no salen. */
+var _pC86b = pagoCard86;
+pagoCard86 = function () {
+  var h = _pC86b.apply(this, arguments);
+  try {
+    if (!h) return h;
+    var ch = +S.chofHoy, lim = addD121(iso(TODAY), -7), P = (S.pagosSueldo || []).filter(function (x) { return x && +x.ch === ch && x.f >= lim; }), x = P[P.length - 1]; if (!x) return h;
+    var ant = (S.pagosSueldo || []).filter(function (z) { return z && z !== x && +z.ch === ch && z.f < x.f; }).map(function (z) { return z.f; }).sort().pop();
+    h = h.replace(/\$0(\.00)? · [^<]*?\([^)]*\)(<br>)?/g, '').replace(/<br>(<\/div>)/, '$1');
+    if (ant) {
+      var A = (S.faltantes || []).filter(function (f) { return f && +f.ch === ch && f.arrastre && !f.pend && f.fecha === ant && num(f.m) > 0; });
+      if (A.length) {
+        var row = A.map(function (f) { return money(num(f.m)) + ' · Lo que quedaste debiendo la semana pasada (' + fCorta91(f.fecha) + ')'; }).join('<br>');
+        if (/Se te descontó: /.test(h)) h = h.replace(/(Se te descontó: )/, '$1' + row + '<br>');
+        else h = h.replace(/(<div class="lbl" style="margin-top:6px">¿Algo)/, '<div style="margin-top:4px">Se te descontó: ' + row + '</div>$1');
+      }
+    }
+  } catch (e) {}
+  return h;
+};

@@ -46,3 +46,39 @@ tarBuro72 = function () {
   try { (S.cli || []).forEach(function (c) { if (c && +c.chofer === +ADM85 && c.tarDesc72 !== c.vacDesde) { M.push(c); c.tarDesc72 = c.vacDesde; } }); } catch (e) {}
   try { return _tb86.apply(this, arguments); } finally { M.forEach(function (c) { c.tarDesc72 = c.tarDesc72; }); }
 };
+
+/* 5) Anular (1736 #1, 1756 #1):
+      - una mensualidad de vehículo también regresa el crédito (1 pagada menos);
+      - un gasto fijo pagado hoy regresa a "por pagar".
+   Se reconoce la mensualidad por la marca vid86 (se pone al pagarla) o por el nombre del vehículo. */
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="credpag"]'); if (!b || b.dataset.ok !== '1') return;
+  var n0 = (S.gastos || []).length, id = +b.dataset.id;
+  setTimeout(function () { try { (S.gastos || []).slice(n0).forEach(function (g) { if (g && /Mensualidad/.test(g.t || '')) { g.vid86 = id; g.f = g.f || iso(TODAY); } }); } catch (er) {} }, 0);
+}, true);
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="fijopag"]'); if (!b) return;
+  var n0 = (S.gastos || []).length, i = +b.dataset.i, f0 = (S.fijos || [])[i], prev = f0 ? (f0.pag || null) : null;
+  setTimeout(function () { try { var fx = (S.fijos || [])[i]; if (fx) fx.pagAnt86 = prev; (S.gastos || []).slice(n0).forEach(function (g) { if (g && fx && g.n === fx.n && /Gasto fijo|Retiro del dueño/.test(g.t || '')) { g.fijo86 = fx.n; g.fijoAnt86 = fx.pagAnt86 || null; } }); } catch (er) {} }, 0);
+}, true);
+var _aH86 = anularHaz;
+anularHaz = function () {
+  var f = S.anF, it = f && f.tipo === 'g' ? S.gastos[f.i] : null, fx = null, ant = null;
+  try { if (it && it.fijo86) { fx = (S.fijos || []).filter(function (x) { return x && x.n === it.fijo86; })[0]; } } catch (e) {}
+  var r = _aH86.apply(this, arguments);
+  try {
+    if (r !== false && it && S.gastos.indexOf(it) < 0) {
+      if (/Mensualidad/.test(it.t || '')) {
+        var v = it.vid86 != null ? vehById(+it.vid86) : (S.veh || []).filter(function (x) { return x && x.n === it.n && x.cred; })[0];
+        if (v && v.cred && num(v.cred.pagados) > 0 && !it.anul86) { it.anul86 = 1; v.cred.pagados = num(v.cred.pagados) - 1; toast('Se anuló: ' + v.n + ' vuelve a deber esa mensualidad'); }
+      }
+      if (fx && fx.pag && (!it.f || fx.pag === it.f)) { fx.pag = it.fijoAnt86 || null; toast('Se anuló: ' + fx.n + ' vuelve a estar por pagar'); }
+      render();
+    }
+  } catch (e) {}
+  return r;
+};
+
+/* 6) Avisos de sueldos atrasados viejos (1736 #6): los que guardó la versión anterior en la lista de avisos se quitan; ahora se calculan al momento. */
+var _rdV86 = render;
+render = function () { try { if (S.avPrecio && S.avPrecio.length) { var n = S.avPrecio.length; S.avPrecio = S.avPrecio.filter(function (a) { return !(typeof a === 'string' && /de sueldo a .*no se le paga desde/.test(a)); }); } } catch (e) {} return _rdV86.apply(this, arguments); };

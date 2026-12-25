@@ -102,7 +102,7 @@ var _rdF84 = render;
 render = function () {
   var r = _rdF84.apply(this, arguments);
   try {
-    if (S.role === 'admin' && !S.encOn) document.querySelectorAll('[data-act="fijopag"]').forEach(function (b) {
+    if (S.role === 'admin' && !S.encOn) document.querySelectorAll('main [data-act="fijopag"]').forEach(function (b) { if (b.style.display === 'none' || !b.offsetParent && b.parentNode === document.body) return; /* 86 · solo junto a los botones de la pantalla (1736 #3) */
       if (b.parentNode.querySelector('[data-act="fijopag84b"][data-i="' + b.dataset.i + '"]')) return;
       var x = document.createElement('button'); x.className = b.className + ' sec'; x.dataset.act = 'fijopag84b'; x.dataset.i = b.dataset.i; x.textContent = '🏦 Pagar del banco'; x.style.marginLeft = '6px';
       b.insertAdjacentElement('afterend', x);

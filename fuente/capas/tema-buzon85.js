@@ -218,6 +218,7 @@ window.addEventListener('click', function (e) {
   if (cajaEsp() < num(k.pagar) - 0.5) {
     ban = confirm('En la caja solo hay ' + money(cajaEsp()) + ' y la semana de ' + c.n + ' es de ' + money(k.pagar) + '.\n\nAceptar = pagarle por transferencia (sale del banco, hay ' + money(bancoSaldo()) + ')\nCancelar = no pagar ahorita');
     if (!ban) { e.preventDefault(); e.stopImmediatePropagation(); toast('No se pagó. Mete dinero a la caja o págale por transferencia.'); return; }
+    if (bancoSaldo() < num(k.pagar) - 0.5 && !confirm('En el banco tampoco alcanza: hay ' + money(bancoSaldo()) + ' y son ' + money(k.pagar) + '. El banco quedaría en ' + money(r2(bancoSaldo() - num(k.pagar))) + '.\n\n¿Lo pagas de todos modos?')) { e.preventDefault(); e.stopImmediatePropagation(); toast('No se pagó'); return; } /* 86 · 1736 #5 */
   }
   var snap = { ch: c.id, hasta: c.pagoHasta118 || null, dias: c.sz ? [c.sz.dias, c.sz.cv, c.sz.kv] : null,
     ad: (S.adelantos || []).map(function (x) { return x.pend; }), bo: (S.bonos || []).map(function (x) { return x.pend; }), fa: (S.faltantes || []).map(function (x) { return x.pend; }) };
@@ -373,7 +374,7 @@ render = function () {
       setTimeout(function () { try { var F = FD85; if (!F) return; if (S.confirm || S.modal || S.pendFalta) { F.w = 0; return; } FD85 = null;
         if ((S.gastos || []).length === F.g0) {
           var q = (S.aportes || []).splice(F.a0).filter(function (a) { return !(a && a.deuda && a.t === 'Dueño'); });
-          S.aportes = S.aportes.concat(q); toast('No se pagó: no se anotó nada'); render();
+          S.aportes = S.aportes.concat(q); try { FALT81 = null; } catch (er2) {} toast('No se pagó: no se anotó nada'); render(); /* 86 · y la próxima vez vuelve a preguntar (1736 #4) */
         } } catch (er) {} }, 30);
     }
   } catch (e) {}

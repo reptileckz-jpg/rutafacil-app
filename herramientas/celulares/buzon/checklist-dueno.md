@@ -61,8 +61,9 @@
 - ⚠️ Pago por día (0824)
 - ✅ Base más comisión: la base y las faltas (0912); la comisión con ventas, ⬜ (necesita un chofer)
 - ✅ Alta y baja (1230)
-- ✅ Faltas y vacaciones (0912)
-- ⚠️ Aguinaldo por partes: exacto, pero no sale en el Cuadre (0912); completo, exacto (1322)
+- ✅ Faltas y vacaciones (0912); 12 días al año y 14 a los dos (1914)
+- ⚠️ Cambio de año a 2028: caja y bodega bien; Estadísticas no muestra el año nuevo (1914)
+- ⚠️ Aguinaldo: cálculo y pagos exactos; si no se paga en diciembre se pierde el 1 de enero, y el aviso se quita el día 21 (1914)
 - ⚠️ Finiquito: ya no paga doble el aguinaldo y cuadra con una semana (1748); con varias semanas debidas, arreglo en camino (1522)
 - ⚠️ Aviso de sueldos atrasados: no sale (1522)
 - ✅ Recibo de sueldo con el nombre del negocio (1448); no se mandó por WhatsApp

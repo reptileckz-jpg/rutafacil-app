@@ -2961,3 +2961,20 @@ window.addEventListener('click', function (e) {
     toast(c.n + ' ya tiene una venta guardada hoy (' + money(num(v[v.length - 1].total)) + '). Si no se entregó, primero cancela esa venta.');
   } catch (er) {}
 }, true);
+
+/* 140) (1302 #5) El cierre no avisaba que quedó un PEDIDO sin entregar (salía igual que cualquier cliente sin visitar). Ahora, en
+         "Quedaron sin visitar", el que era pedido dice "📞 Pedido sin entregar: lo estaba esperando" y arriba sale un aviso en rojo. */
+var _rdPd86 = render;
+render = function () {
+  var r = _rdPd86.apply(this, arguments);
+  try {
+    if (S.role !== 'rep' || !S.tab || S.tab.rep !== 'cierre' || !S.cierre || S.cierre.sent) return r;
+    var P = (S.stops || []).filter(function (s) { return s && s.ped && !s.done; }).map(function (s) { return cl(s.c); }).filter(Boolean);
+    if (!P.length || document.getElementById('ped86')) return r;
+    var m = document.querySelector('main'); if (!m) return r;
+    var d = document.createElement('div'); d.id = 'ped86'; d.className = 'card alert'; d.style.cssText = 'padding:10px 12px';
+    d.innerHTML = '<b class="neg">📞 Pedido sin entregar</b>' + P.map(function (c) { return '<div style="font-size:15px;margin-top:4px">' + esc(c.n) + ' lo estaba esperando.</div>'; }).join('') + '<div class="lbl" style="margin-top:4px">Si ya no vas a ir hoy, avísale al cliente. Pasa primero a la ruta de mañana.</div>';
+    var f = m.querySelector('.card'); if (f) f.before(d); else m.prepend(d);
+  } catch (e) {}
+  return r;
+};

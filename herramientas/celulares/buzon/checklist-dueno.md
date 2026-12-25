@@ -7,7 +7,7 @@
 - ⚠️ Ganancias: día (0859)
 - ⚠️ Ganancias: semana, no existe en Estadísticas; en Cuadre sí (0859)
 - ⚠️ Ganancias: mes (0859); el taller que rebasa el fondo no se resta (1547)
-- ⚠️ Ganancias: año, no coincide con el Cuadre; cuenta abonos a capital como gasto (0347)
+- ⚠️ Ganancias: año, ya no cuenta abonos a capital; queda la diferencia de sueldos (0601)
 ## Estadísticas
 - ⚠️ Ranking de clientes: "mejor pagan" sin historial (0859)
 - ✅ Ranking de choferes
@@ -165,8 +165,11 @@
 - ⚠️ Faltante que pasa a la otra semana: sin texto ni desglose completo para el chofer (0328)
 - ⚠️ Estadísticas, "Hoy por canal": no cuenta la primera vuelta (0347)
 - ⚠️ Reparación de vueltas dañadas: ya corre sola y recupera la del 24 de junio, pero reabre un cierre viejo bueno y duplica su dinero (0457)
-- ⚠️ Aviso de salida con pérdida: correcto cuando pierde, falso cuando gana menos de $100 (0455)
+- ⚠️ Aviso de salida con pérdida: se contradice en las cajas que faltan (0601)
 - ✅ Pagos mezclados en una vuelta y junio completo día por día (0455)
 - ✅ Cierre atrasado con dinero y vacías de menos: lo cobra y sale en su pago (0545)
 - ✅ Dos vueltas sin señal que llegan juntas (0545)
 - ⚠️ Segunda vuelta: no avisa pérdida ni pide odómetro (0545)
+- ✅ Reparación de cierres viejos: ya no reabre los recibidos y avisa (0601)
+- ✅ Dos vueltas con señal sin recibir la primera: un cierre exacto (0601)
+- ⚠️ Perdonar a un cliente que debe: avisa que sí, pero sigue bloqueado y pierde su límite (0601)

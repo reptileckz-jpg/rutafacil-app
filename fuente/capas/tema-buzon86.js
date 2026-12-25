@@ -276,3 +276,28 @@ window.addEventListener('click', function (e) {
     } catch (er) { console.error('86 gsave', er); }
   }, 0);
 }, true);
+
+/* 16) (1954 #1) Al cambiar de día, una ruta con cierre mandado o con ventas nunca se vacía sin quedar archivada:
+       si después del cambio de día no está en el historial de rutas, se archiva con su fecha. */
+var _cdd86b = cambioDeDia;
+cambioDeDia = function () {
+  var cand = [];
+  try {
+    var C = S.chSt || {};
+    Object.keys(C).forEach(function (id) { var o = C[id]; if (o && o.rutaDia80 && ((o.cierre && o.cierre.sent) || (o.log || []).length)) cand.push({ id: +id, f: o.rutaDia80, o: JSON.parse(JSON.stringify(o)) }); });
+    if (S.arSt && S.arSt.rutaDia80 && !cand.some(function (x) { return x.id === +ADM85 && x.f === S.arSt.rutaDia80; }) && ((S.arSt.cierre && S.arSt.cierre.sent) || (S.arSt.log || []).length)) cand.push({ id: +ADM85, f: S.arSt.rutaDia80, o: JSON.parse(JSON.stringify(S.arSt)) });
+  } catch (e) { cand = []; }
+  var r = _cdd86b.apply(this, arguments);
+  try {
+    var hoy = iso(TODAY), RH = S.rutasHist = S.rutasHist || [];
+    cand.forEach(function (x) {
+      if (x.f >= hoy) return;
+      var vivo = (S.chSt || {})[x.id]; if (vivo && vivo.rutaDia80 === x.f && ((vivo.log || []).length || (vivo.cierre && vivo.cierre.sent))) return; /* sigue igual */
+      if (RH.some(function (e) { return e && +e.ch === x.id && e.f === x.f; })) return;
+      var o = x.o, env = !!(o.cierre && o.cierre.sent);
+      RH.push({ f: x.f, ch: x.id, log: o.log || [], res: o.cierre && o.cierre.res || null, enviado: env, corte120: o.cierre && o.cierre.corte || null, fotos121: (typeof fotosRuta121 === 'function' ? fotosRuta121(o) : null), rescate86: 1 });
+      S.hist.push({ t: fmtF(hoy) + ' ' + hhmm(), q: 'La app', x: 'Se guardó la ruta del ' + fmtF(x.f) + ' de ' + chofN(x.id) + ' que se iba a perder al cambiar de día' + (env ? ' (su cierre sale para recibir)' : '') });
+    });
+  } catch (e) { console.error('86 cdd', e); }
+  return r;
+};

@@ -1497,3 +1497,34 @@ window.addEventListener('click', function (e) {
     if (bajoR || bajoM) { e.preventDefault(); e.stopImmediatePropagation(); toast(bajoR ? 'El mínimo por caja es ' + money(mR) + ': no se puede pedir menos' : 'El mínimo por kilo es ' + money(mM) + ': no se puede pedir menos'); window._faltaSel = bajoR ? '#pRm' : '#pMm'; render(); }
   } catch (er) {}
 }, true);
+
+/* 69) (0839 #2, 0913 #1, 0914) Si la app perdió una venta, al recibir sobraba el dinero y faltaban las cajas, y solo dejaba escoger
+       "Faltante del chofer" (pagaba dos veces) o "Merma" (el Cuadre quedaba en pérdida). Ahora hay una tercera opción: "Se vendieron y la
+       app no las guardó (el dinero sí llegó)". No se le cobra al chofer ni cuenta como merma; queda anotada como venta no registrada
+       (S.ventaNoReg86), en el historial, y le llega aviso al dueño para que revise. */
+var _rAp86 = recAplicar;
+recAplicar = function (c, modo) {
+  if (modo !== 'vendio86') return _rAp86.apply(this, arguments);
+  var M0 = S.mermas, d = null; try { d = recDifs(S.cierre.res, c); } catch (e) {}
+  S.mermas = [];
+  var r;
+  try { r = _rAp86.call(this, c, 'vendio86'); } finally { S.mermas = M0; }
+  try {
+    var R = d ? Math.max(0, -d.dR) : 0, Mk = d ? Math.max(0, -d.dM) : 0, pv = num(S.precio && S.precio.R), pk = num(S.precio && S.precio.M), v = r2(R * pv + Mk * pk);
+    S.ventaNoReg86 = (S.ventaNoReg86 || []).concat([{ ch: +S.chofHoy, f: iso(TODAY), R: R, M: Mk, valor: v, t: Date.now() }]);
+    S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'Recepción: ' + R + ' caja' + (R === 1 ? '' : 's') + (Mk ? ' y ' + n65(Mk) + ' kg' : '') + ' de ' + chofN(S.chofHoy) + ' se vendieron y la app no las guardó (unos ' + money(v) + '): no se le cobran' });
+    if (S.recep) S.recep.como = 'vendio86';
+  } catch (e) {}
+  return r;
+};
+var _rdVn86 = render;
+render = function () {
+  var r = _rdVn86.apply(this, arguments);
+  try {
+    var mb = document.querySelector('[data-act="recfal"][data-m="merma"]');
+    if (mb && !document.querySelector('[data-act="recfal"][data-m="vendio86"]')) {
+      var x = mb.cloneNode(false); x.dataset.m = 'vendio86'; x.textContent = 'Se vendieron y la app no las guardó (el dinero sí llegó)'; mb.parentNode.insertBefore(x, mb.nextSibling);
+    }
+  } catch (e) {}
+  return r;
+};

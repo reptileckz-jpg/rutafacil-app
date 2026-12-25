@@ -1,4 +1,4 @@
-# Checklist del dueño · RF Pruebas 1.0.113
+# Checklist del dueño · RF Pruebas 1.0.119
 
 ✅ probado y bien · ⚠️ probado con fallas (número de reporte) · ⬜ falta (o falta repetirlo en esta versión)
 
@@ -135,20 +135,22 @@
 - ✅ Cierre de la ruta del dueño: ya no se borra ni se esconde al cambiar de chofer (2331)
 - ⚠️ Cerrar la app a media ruta: conserva ventas, pero deja 0 cajas y cambia el vehículo (2331)
 - ⚠️ Reparación de rutas repetidas: la caja queda bien, pero cambia de fecha una venta real (2341)
-- ⚠️ Anular gasolina falsa el mismo día: no se la cobra al chofer (2348)
 - ✅ Nómina: pregunta por días sin ruta, faltas y arrastre de faltantes (2348)
-- ⚠️ Odómetro mal puesto: el chofer no puede corregirlo y al dueño le cuesta encontrarlo (2348)
+- ✅ Odómetro menor: el chofer lo confirma y al dueño le llega aviso (0106)
 - ✅ Tarjeta que no llegó: se le cobra completa al chofer (2348)
 - ✅ Cierre no recibido el mismo día: se guarda y se recibe después (0014)
 - ✅ Cobrar y cancelar: pregunta y cobra el faltante (0014)
-- ⚠️ Avisos repetidos: si el texto es igual, no llega uno nuevo (0014)
+- ⚠️ Avisos repetidos: si el texto es igual, no llega uno nuevo (0014, 0106)
 - ✅ Pendientes enseña todos los avisos (0014)
 - ✅ Resumen de más de 60 días: caja y meses no cambian (0032)
 - ✅ Restaurar respaldo con dos celulares (0032)
 - ⚠️ Descuadres, "Ya apareció": quita el descuento equivocado (0032)
-- ⚠️ Anular gasolina falsa: no se cobra al chofer (0032)
+- ⚠️ Anular gasolina falsa: el mismo día ya se cobra (0106); falta probar al día siguiente
 - ⚠️ Respaldos automáticos: se borran a los 30 días (0032)
 - ✅ Pagar sueldo sin dinero en caja ni banco (0039)
 - ✅ "Dinero del dueño": arrepentirse, pagar y anular (0039)
 - ✅ Remate de más kilos que el lote (0039)
 - ✅ Finiquito con más de una semana debida (0039)
+- ✅ Transferencia que no llegó: se le cobra al chofer (0106)
+- ⚠️ Recibir cierre: no enseña lo cobrado por transferencia ni lo fiado (0106)
+- ✅ Kilos vendidos sin anotar: se descubren al pesar (0106)

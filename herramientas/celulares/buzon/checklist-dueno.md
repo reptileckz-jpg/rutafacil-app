@@ -74,6 +74,7 @@
 - ⚠️ Cierre de caja: no ajusta el faltante (0912)
 - ✅ Cerrar el mes: avisa de sueldos pendientes, cuadra y protege el mes cerrado (1756)
 - ⚠️ Descuento de taras al sueldo: avisa que lo hizo, pero no lo descuenta (1806)
+- ⚠️ Adelantos: anular o corregir no cambia el descuento, y deja la caja en negativo sin avisar (1823)
 ## Encargado y vacaciones
 - ⚠️ Encargado solo con recibir cierres: ve sueldos y puede quitar gastos fijos; anular y pagar ya bloqueados (1756)
 - ⚠️ Los otros permisos se respetan (1424); Cuadre, Estadísticas y Personal cerrados (1756)

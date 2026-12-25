@@ -2790,3 +2790,17 @@ try {
     return h;
   };
 } catch (e) {}
+
+/* 129) (1323 #5) En el viaje, "¿Cuántas cajas se llenaron?" ya traía 300 escrito aunque el plan era de 40: el chofer lo podía dejar así.
+         Ahora sale vacío y el chofer escribe las que de verdad llenó (abajo dice el plan). */
+var _vwP86 = vwPar;
+vwPar = function (t) { var o = _vwP86.apply(this, arguments); try { if (o && t === 'R') o.cajas = ''; } catch (e) {} return o; };
+
+/* 130) (1323 #8) "Ir" del aviso "Llegó la carga… Pésala tú en la bodega" se quedaba en Cargas. Ahora lleva a Bodega y marca
+         "Contar bodega". */
+var _aD86 = avDestino;
+avDestino = function (x) {
+  var r = _aD86.apply(this, arguments);
+  try { if (/Pésala tú en la bodega|Contar bodega/.test(String(x || ''))) { r.t = 'bodega'; setTimeout(function () { try { marca78('[data-act="registrarcnt"]', 'Baja a "Contar bodega y merma"'); } catch (e) {} }, 150); } } catch (e) {}
+  return r;
+};

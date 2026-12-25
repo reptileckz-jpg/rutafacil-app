@@ -3430,7 +3430,7 @@ document.addEventListener('click',function(e){
  else if(a==='progviaje'){var vn=decodeURIComponent(D.n),vj=S.vj,cj=num(vj.cajas),km=num(vj.kgM),fk=num(vj.fkg),fnm=String(vj.fn||'').trim();
   if(cj<=0&&km<=0&&!(fnm&&fk>0)){toast('Escribe qué mercancía van a cargar');return}
   if(!vj.fecha||!vj.hora){toast('Escribe la fecha y la hora');return}
-  var ef0=num(vj.efe!==''?vj.efe:Math.round(vjSug(vn).t));if(ef0>cajaEsp()){toast('En caja solo hay '+money(cajaEsp())+'. Baja el efectivo que le das.');return}
+  var ef0=num(vj.efe!==''?vj.efe:Math.round(vjSug(vn).t));if(ef0>0.5&&ef0>cajaEsp()){toast('En caja solo hay '+money(cajaEsp())+'. Baja el efectivo que le das.');return}
   var lastc=S.cargas.slice().sort(function(a,b){return b.id-a.id})[0];
   var nc2={id:S.nextCarga++,fecha:vj.fecha,prov:vn,kgR:0,pR:0,cajas:cj,kgM:km,pM:0,t:{diesel:0,comida:0,casetas:0,extra:0},extras:[],pag:0,est:'Por llegar',vCaja:0,vKgM:0,mg:lastc?lastc.mg:30,pagBase:0,trBase:0,otros:(fnm&&fk>0)?[{n:fnm,u:'kg',kg:fk,p:0,cajas:0,v:0,vc:0}]:[],prog:true,viaje:{fecha:vj.fecha,hora:vj.hora,chofer:+vj.chofer,veh:+vj.veh,rec:+vj.rec,efe:num(vj.efe!==''?vj.efe:Math.round(vjSug(vn).t)),gastos:[],ini:false,fin:null,liq:null,ticket:null}};
   nc2.vacEnv=Math.min(cj,S.inv.vacias);S.inv.vacias-=nc2.vacEnv;S.cargas.push(nc2);S.vjOpen=null;S.vj={cajas:'',kgM:'',fn:'',fkg:'',fecha:vj.fecha,hora:vj.hora,chofer:vj.chofer,veh:vj.veh,rec:vj.rec};toast('Viaje programado: '+vj.fecha+' a las '+vj.hora)}

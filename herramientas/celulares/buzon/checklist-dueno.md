@@ -197,3 +197,5 @@
 - ⚠️ Dueño recibe su propio cierre el mismo día: sale el botón, pero no abre (0948)
 - ✅ Cobrarle a un empleado con motivo: se descuenta de su sueldo (0948)
 - ✅ Abonos y cerrar la app a la fuerza: 8 de 8 bien en la 1.0.127 (1000)
+- ✅ Comisión de ventas hechas después de pagar la semana: pasa a la siguiente (1037)
+- ✅ Descuentos mayores al sueldo: paga $0 y pasa la diferencia a la próxima semana (1037)

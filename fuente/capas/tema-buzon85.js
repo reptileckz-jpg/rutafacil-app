@@ -283,3 +283,21 @@ render = function () {
   } catch (e) {}
   return r;
 };
+
+/* 19) URGENTE (1532 #1): el cierre que mandó el dueño de su propia ruta y que nadie recibió (porque no tocó "Volver a administrador"
+       antes de cambiar de día) se perdía: la caja nunca recibía ese efectivo. Ahora, al abrir la app, todo cierre enviado y sin recibir
+       que esté en el historial pasa a "📥 Cierre atrasado · Recibir", igual que el de un chofer. */
+function atr85() {
+  try {
+    if (S.role !== 'admin' || S.encOn || typeof atrasGuarda93 !== 'function') return; var hoy = iso(TODAY), A = S.atras93 || {};
+    (S.rutasHist || []).forEach(function (e) {
+      if (!e || !e.enviado || !e.res || e.f >= hoy || e.cierreReg82 != null || e.recep82 || e.atr85 || e.parcial120) return;
+      var k = (+e.ch) + '|' + e.f; if (A[k]) { e.atr85 = 1; return; }
+      var ya = (S.cajaCierres || []).some(function (c) { return c && +c.ch === +e.ch && c.f === e.f; }); if (ya) { e.atr85 = 1; return; }
+      var o = { log: e.log || [], cierre: { sent: true, res: e.res }, cierreReg: null, stops: [], recs: [], gch: [], vehHoy: null };
+      if (atrasGuarda93(o, +e.ch, e.f, 'cierre')) { e.atr85 = 1; try { S.hist.push({ t: fmtF(hoy) + ' ' + hhmm(), q: 'La app', x: 'Quedó por recibir el cierre del ' + fCorta91(e.f) + ' de ' + chofN(+e.ch) }); } catch (er) {} }
+    });
+  } catch (e) {}
+}
+var _rdT85 = render;
+render = function () { if (S.atrC85 !== iso(TODAY) + (S.role || '')) { S.atrC85 = iso(TODAY) + (S.role || ''); atr85(); } return _rdT85.apply(this, arguments); };

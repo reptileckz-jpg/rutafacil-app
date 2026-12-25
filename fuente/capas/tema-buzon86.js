@@ -2893,3 +2893,18 @@ desg = function (c, k) {
   } catch (e) {}
   return h;
 };
+
+/* 137) (1223 #8) Las cajas vacías que se quedan con el proveedor sí se anotaban (en su ficha), pero en Bodega → Cajas "Con el
+         proveedor" decía 0 y no contaban en el total. Ahora suman ahí, con el nombre de quién las tiene. */
+var _cD86 = cajasDonde;
+cajasDonde = function () {
+  var w = _cD86.apply(this, arguments);
+  try { var T = S.tarasProv || {}, t = 0; Object.keys(T).forEach(function (n) { t += Math.max(0, num(T[n])); }); if (t > 0) { w.pv = num(w.pv) + t; w.tot = num(w.tot) + t; w.pvN86 = Object.keys(T).filter(function (n) { return num(T[n]) > 0; }).map(function (n) { return n + ' ' + num(T[n]); }).join(', '); } } catch (e) {}
+  return w;
+};
+var _cjC86 = cajasCard;
+cajasCard = function () {
+  var h = _cjC86.apply(this, arguments);
+  try { var w = cajasDonde(); if (w.pvN86) h = h.replace('Con el proveedor (viaje en curso)', 'Con proveedores (' + esc(w.pvN86) + ')'); } catch (e) {}
+  return h;
+};

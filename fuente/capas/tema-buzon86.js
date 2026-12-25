@@ -2998,3 +2998,18 @@ render = function () {
   } catch (e) {}
   return _rdMr86.apply(this, arguments);
 };
+
+/* 142) (1053 #3) Rutas decía "5 clientes hoy · 1 sin chofer" (eran 6) y no decía quién. Ahora el total incluye a los que no tienen
+         chofer y dice sus nombres; si es cliente del dueño, dice "es tuyo: toca 🚚 Salir a repartir o pásalo a un chofer". */
+var _r92_86 = rutas92;
+rutas92 = function () {
+  var h = _r92_86.apply(this, arguments);
+  try {
+    var d = S.rut92 === 'man' ? 'man' : 'hoy', f = d === 'hoy' ? hoy81() : man81(), L = sinCh81(f) || []; if (!L.length) return h;
+    var nm = L.map(function (c) { c = c && c.id != null ? c : cl(c); return c ? c.n + (+c.chofer === ADM85 ? ' (es tuyo)' : '') : ''; }).filter(Boolean);
+    h = h.replace(/<b style="font-size:18px">(\d+) cliente(s?)( hoy| mañana)<\/b>/, function (m0, n, s, w) { var t = +n + L.length; return '<b style="font-size:18px">' + t + ' cliente' + (t === 1 ? '' : 's') + w + '</b>'; });
+    h = h.replace('<b class="neg">' + L.length + ' sin chofer</b>', '<b class="neg">' + L.length + ' sin chofer: ' + esc(nm.join(', ')) + '</b>');
+    if (L.some(function (c) { c = c && c.id != null ? c : cl(c); return c && +c.chofer === ADM85; })) h = h.replace('data-x="rut92s" style="padding:12px 14px">', 'data-x="rut92s" style="padding:12px 14px"><div class="lbl" style="color:var(--danger);font-weight:700;margin-bottom:4px">Tienes clientes tuyos para ' + (d === 'hoy' ? 'hoy' : 'mañana') + ': toca 🚚 Salir a repartir o pásalos a un chofer.</div>');
+  } catch (e) {}
+  return h;
+};

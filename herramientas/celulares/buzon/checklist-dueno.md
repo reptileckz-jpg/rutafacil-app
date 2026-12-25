@@ -1,4 +1,4 @@
-# Checklist del dueño · RF Pruebas 1.0.112
+# Checklist del dueño · RF Pruebas 1.0.113
 
 ✅ probado y bien · ⚠️ probado con fallas (número de reporte) · ⬜ falta (o falta repetirlo en esta versión)
 
@@ -40,14 +40,14 @@
 ## Gastos fijos
 - ✅ "Lo que va a salir": exacto (1522)
 - ⚠️ Renta, luz, teléfono, plan del celular: sigue "undefined" (1522)
-- ⚠️ Cuándo tocan y de dónde se pagan: bien; si uno se arrepiente con "Dinero del dueño", inventa dinero en la caja (1552)
+- ⚠️ Cuándo tocan y de dónde se pagan: arrepentirse ya no inventa dinero; al reintentar no pregunta de dónde sale, y quedan botones sueltos (1736)
 ## Bienes
 - ⚠️ Alta: ya pregunta de dónde salió, pero "Deshacer" no regresa el dinero (1424); depreciación (0859)
 ## Vehículos
 - ✅ Multas en el Cuadre (0824)
 - ✅ Crédito: día 31 y plazo (0824)
-- ⚠️ Vender con crédito y liquidar (0824): el vendido se puede reactivar (1522)
-- ⚠️ Mensualidad: saldo exacto, pero no pregunta caja o banco y deja la caja en negativo (1547); abono a capital y su anulación bien (1424)
+- ✅ Vender con crédito y liquidar; el vendido ya no se reactiva (0824, 1736)
+- ⚠️ Mensualidad: ya pregunta caja o banco; al anularla se borra parte de la deuda (1736); abono a capital y su anulación bien (1424)
 - ⚠️ Servicios y multas ya mueven caja o banco (1424); la verificación sin costo no deja gasto (1306)
 - ⚠️ Simulador de compra y de venta, y Atrás del celular (0859)
 ## Préstamos
@@ -55,7 +55,7 @@
 - ⚠️ Al negocio: dinero exacto; no deja arrepentirse en el último cuadro (1522)
 ## Personal
 - ✅ Sueldo por semana, extra, adelanto y descuentos (0841)
-- ⚠️ Anular un sueldo: el empleado queda como pagado (1448)
+- ✅ Anular un sueldo (1736)
 - ⚠️ Pagar sueldo sin efectivo suficiente: no avisa (1448)
 - ✅ Cambiar un sueldo a transferencia (1448)
 - ⚠️ Pago por día (0824)
@@ -87,7 +87,7 @@
 - ⚠️ Pendientes y avisos urgentes (0812, 0841)
 - ✅ Menú y "Así se hace" (1230)
 - ⚠️ Letra grande y modo oscuro: poco contraste en unos textos (0912)
-- ⚠️ Precios bien; Ajustes acepta valores imposibles (1522)
+- ✅ Precios; Ajustes rechaza valores imposibles (1736)
 ## El dueño reparte
 - ✅ Armar su ruta con su propio cliente (1522); el conteo sale doble
 - ✅ Entrega fiada y cierre del mismo día (1306)
@@ -97,3 +97,7 @@
 ## Rendimiento
 - ⚠️ Inicio quieto gasta mucha batería por los dibujos animados (1448)
 - ⚠️ Teclado de entrada: marca doble si el celular está ocupado (1448)
+
+## Diseño
+- ⚠️ Textos y botones que no caben: Gastos fijos, Gastos, Vehículos, Cargas, Bodega (1736)
+- ⬜ Diseño en proveedores, detalle de ruta y pantallas del repartidor

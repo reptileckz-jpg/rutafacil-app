@@ -2447,3 +2447,28 @@ window.addEventListener('click', function (e) {
   S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'Ajuste de caja: ' + (P.dif < 0 ? 'faltaron ' : 'sobraron ') + money(Math.abs(P.dif)) + (mot ? ' (' + mot + ')' : '') });
   toast('La caja quedó en lo que contaste'); render();
 }, true);
+
+/* 111) (0912 #8, #9) Maduración: el clima y el método no contaban (siempre las mismas horas), "cada lote registrado afina este
+        cálculo" no se cumplía y aceptaba 60 °C. Ahora:
+        - con carburo madura en menos horas que sin carburo; con frío o lluvia tarda más, con sol un poco menos;
+        - con 3 o más lotes ya maduros, la app compara lo que estimó con lo que tardó de verdad y ajusta;
+        - la temperatura se toma entre 5 y 45 °C. */
+function madAj86(prod) {
+  try {
+    var L = (S.lotes || []).filter(function (l) { return l && l.listo && l.prod === prod && num(l.h) > 0 && num(l.est) > 0; }).slice(-10);
+    if (L.length < 3) return 1;
+    var r = L.map(function (l) { return num(l.h) / num(l.est); }).sort(function (a, b) { return a - b; });
+    return Math.max(0.6, Math.min(1.6, r[Math.floor(r.length / 2)]));
+  } catch (e) { return 1; }
+}
+var _eF86 = estFor;
+estFor = function (prod, t, clima, met) {
+  var tt = Math.max(5, Math.min(45, num(t)));
+  var h = _eF86.call(this, prod, tt);
+  try {
+    var f = S.lf || {}; clima = clima || f.clima; met = met || f.met || 'Carburo';
+    var kc = { 'Soleado': 0.9, 'Nublado': 1, 'Lluvia': 1.1, 'Frío': 1.2 }[clima] || 1, km = met === 'Sin carburo' ? 1.35 : 1;
+    h = Math.max(6, Math.round(h * kc * km * madAj86(prod)));
+  } catch (e) {}
+  return h;
+};

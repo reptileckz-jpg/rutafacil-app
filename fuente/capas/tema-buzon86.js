@@ -681,7 +681,7 @@ window.addEventListener('click', function (e) {
 }, true);
 var ENC86 = null;
 /* solo cuenta lo que se agrega en este celular mientras es encargado (no lo que llega de la nube) */
-function encPush86(k) { var A = S[k]; if (!Array.isArray(A) || A.push86) return; Object.defineProperty(A, 'push86', { value: 1, enumerable: false }); Object.defineProperty(A, 'push', { value: function () { try { if (typeof enc83 === 'function' && enc83()) for (var j = 0; j < arguments.length; j++) if (arguments[j] && typeof arguments[j] === 'object') arguments[j].enc86 = 1; } catch (e) {} return Array.prototype.push.apply(this, arguments); }, enumerable: false, writable: true, configurable: true }); }
+function encPush86(k) { var A = S[k]; if (!Array.isArray(A) || A.push86) return; Object.defineProperty(A, 'push86', { value: 1, enumerable: false }); Object.defineProperty(A, 'push', { value: function () { try { var ev = window.event; if (typeof enc83 === 'function' && enc83() && ev && /^(click|change|submit|keydown|pointerup|touchend)$/.test(ev.type)) for (var j = 0; j < arguments.length; j++) if (arguments[j] && typeof arguments[j] === 'object') arguments[j].enc86 = 1; } catch (e) {} return Array.prototype.push.apply(this, arguments); }, enumerable: false, writable: true, configurable: true }); }
 var _rdEn86 = render;
 render = function () {
   try {
@@ -730,3 +730,40 @@ document.addEventListener('change', function (e) {
 try { ['odoFix86'].forEach(function (k) { if (NB_SH.indexOf(k) < 0) NB_SH.push(k); }); } catch (e) {}
 
 document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-act="pago86ok"]'); if (!b) return; e.stopImmediatePropagation(); S.pagoVisto86 = b.dataset.k; render(); }, true);
+
+/* 38) (0159 #1-4, 0155 #1-2) Encargado, segunda vuelta:
+       - solo se marca lo que el encargado mete con un toque (lo que llega de la nube ya no); se limpian las marcas y avisos falsos;
+       - sus pagos a proveedor (dentro de la carga) llegan como URGENTE;
+       - el tope de pagos cuenta todo lo que pagó en el día;
+       - "Registrar como merma" (tirar) tampoco lo puede hacer. */
+function encLimpia86() {
+  try {
+    if (S.encLimp86) return; S.encLimp86 = iso(TODAY);
+    var quita = [];
+    ['gastos', 'mermas'].forEach(function (k) { (S[k] || []).forEach(function (g) { if (g && g.enc86) { var fe = g.f || g.fecha || ''; if (!(S.enc && S.enc.desde && fe >= S.enc.desde && fe === iso(TODAY))) { delete g.enc86; delete g.encAv86; quita.push(g); } } }); });
+    if (!quita.length) return;
+    var n0 = (S.avPrecio || []).length;
+    S.avPrecio = (S.avPrecio || []).filter(function (a) { return !(typeof a === 'string' && /^URGENTE: .* \(encargado\) (registró un gasto|anotó merma):/.test(a) && quita.some(function (g) { return a.indexOf(money(num(g.m != null ? g.m : g.valor))) > -1; })); });
+    S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: 'La app', x: 'Se quitaron ' + (n0 - S.avPrecio.length) + ' avisos falsos del encargado (eran de registros que no hizo él)' });
+  } catch (e) {}
+}
+function encPagHoy86() { var t = 0, hoy = iso(TODAY); try { (S.cargas || []).forEach(function (c) { (c && c.pagos || []).forEach(function (p) { if (p && p.f === hoy && /\(encargado\)/.test(p.q || '') && num(p.m) > 0) t += num(p.m); }); }); (S.gastos || []).forEach(function (g) { if (g && g.enc86 && (g.f || hoy) === hoy) t += num(g.m); }); } catch (e) {} return r2(t); }
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="pagook"],[data-act="gsave"],[data-act="tirar"]'); if (!b || typeof enc83 !== 'function' || !enc83()) return;
+  var a = b.dataset.act;
+  if (a === 'tirar') { e.stopImmediatePropagation(); e.preventDefault(); toast('La merma solo la anota el administrador. Mándale foto de la fruta para que la apruebe.'); return; }
+  var n, m; if (a === 'pagook') { n = decodeURIComponent(b.dataset.n || ''); m = num(b.dataset.m); } else { var g = S.gsheet; if (!g || g.i != null) return; n = 'Gasto: ' + g.tipo; m = num(g.monto); }
+  var lim = encLim(), hoy = encPagHoy86(); if (!(m > 0) || hoy + m <= lim + 0.5 || pagoAprobado(n, m)) return;
+  e.stopImmediatePropagation(); S.modal = null; S.pagoPide = S.pagoPide || [];
+  if (!S.pagoPide.some(function (x) { return x.f === iso(TODAY) && x.n === n && x.est === 'pend'; })) { S.pagoPide.push({ id: Date.now(), f: iso(TODAY), h: hhmm(), n: n, m: m, q: chofN(S.chofHoy), est: 'pend' }); S.avPrecio.push('URGENTE: el encargado (' + chofN(S.chofHoy) + ') quiere pagar ' + money(m) + ' · ' + n + ' (hoy ya pagó ' + money(hoy) + '). Autorízalo en Inicio.'); }
+  toast('Hoy ya pagaste ' + money(hoy) + '. Arriba de ' + money(lim) + ' en el día necesitas el OK del administrador. Ya le avisamos.'); render();
+}, true);
+var _rdEp86 = render;
+render = function () {
+  try {
+    encLimpia86();
+    var nom0 = S.enc && S.enc.ch != null ? chofN(+S.enc.ch) : '';
+    (S.cargas || []).forEach(function (c) { (c && c.pagos || []).forEach(function (p) { if (p && !p.encAv86 && /\(encargado\)/.test(p.q || '') && num(p.m) > 0 && p.f >= addD121(iso(TODAY), -2)) { p.encAv86 = 1; S.avPrecio.push('URGENTE: ' + (p.q || nom0) + ' le pagó ' + money(num(p.m)) + ' a ' + (p.prov || c.prov || 'un proveedor') + ' (' + fCorta91(p.f) + ', ' + (p.forma || '') + '). Revisa que sea real.'); } }); });
+  } catch (e) {}
+  return _rdEp86.apply(this, arguments);
+};

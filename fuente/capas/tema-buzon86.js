@@ -474,3 +474,28 @@ arSalir = function () {
   } catch (e) {}
   return r;
 };
+
+/* 23) (2023 #4, 2036 #3, 2041 #3, 2214 #2) La comisión de un abono ya ganada cambiaba sola al cambiar el precio de hoy. Ahora se calcula con
+       el precio de esa entrega (el que traía ese día) y se queda fija. */
+function comPctDe86(c, l) {
+  var z = c && c.sz; if (!z || z.tipo !== 'base') return 0;
+  if (comModo(c) === 'pct') return num(z.comP) / 100;
+  var pR = num(l && l.prR86) || num(l && l.pr) || (l && num(l.R) > 0 && num(l.total) > 0 ? num(l.total) / num(l.R) : 0) || num(S.precio.R);
+  var pM = num(l && l.prM86) || num(S.precio.M);
+  if (num(z.comC) > 0 && pR > 0) return num(z.comC) / pR; if (num(z.comK) > 0 && pM > 0) return num(z.comK) / pM; return 0;
+}
+comDeLog = function (c, l) {
+  var z = c.sz, f = num(l.total) > 0 ? Math.min(1, num(l.pago) / num(l.total)) : 0;
+  var v = comModo(c) === 'pct' ? num(l.pago) * num(z.comP) / 100 : (num(l.R) * num(z.comC) + num(l.M) * num(z.comK)) * f;
+  return r2(v * comMitad(l) + num(l.abono) * comPctDe86(c, l));
+};
+/* las entregas nuevas guardan el precio del día */
+var _rdPr86 = render;
+render = function () {
+  try {
+    var tg = function (L) { (L || []).forEach(function (l) { if (l && l.prR86 == null && num(l.abono) > 0) { l.prR86 = num(l.pr) || num(S.precio.R); l.prM86 = num(S.precio.M); } }); };
+    tg(S.log);
+    if (!_rdPr86.t || Date.now() - _rdPr86.t > 5000) { _rdPr86.t = Date.now(); var C = S.chSt || {}; Object.keys(C).forEach(function (k) { tg(C[k] && C[k].log); }); if (S.arSt) tg(S.arSt.log); (S.rutasHist || []).forEach(function (e) { tg(e && e.log); }); }
+  } catch (e) {}
+  return _rdPr86.apply(this, arguments);
+};

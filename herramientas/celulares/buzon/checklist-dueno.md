@@ -1,4 +1,4 @@
-# Checklist del dueño · RF Pruebas 1.0.119
+# Checklist del dueño · RF Pruebas 1.0.120
 
 ✅ probado y bien · ⚠️ probado con fallas (número de reporte) · ⬜ falta (o falta repetirlo en esta versión)
 
@@ -154,3 +154,6 @@
 - ✅ Transferencia que no llegó: se le cobra al chofer (0106)
 - ⚠️ Recibir cierre: no enseña lo cobrado por transferencia ni lo fiado (0106)
 - ✅ Kilos vendidos sin anotar: se descubren al pesar (0106)
+- ⚠️ Encargado: avisos falsos con gastos viejos; sus pagos a proveedor no avisan y parte el límite; merma directa (0159)
+- ⚠️ Regreso de vacaciones: no enseña lo que gastó el encargado ni pide cuentas del efectivo (0159)
+- ✅ Encargado: no puede pagarse, quitarse faltantes, retirar ni ver Cuadre y Estadísticas (0159)

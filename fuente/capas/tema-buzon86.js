@@ -1792,3 +1792,103 @@ render = function () {
   } catch (e) {}
   return _rdPc86.apply(this, arguments);
 };
+
+/* 80) (1323 #1-2 #4 #6, 1326 a1-a2 URGENTE) Viaje de carga con efectivo: el dueño no veía las cuentas. El chofer anotaba gastos y pago de
+       fruta de más, lo que "regresaba" entraba solo a la caja y nadie lo revisaba.
+       Ahora, cuando un chofer termina un viaje, se guardan sus cuentas (S.vjCta86) y al dueño le sale en Inicio la tarjeta
+       "Cuentas del viaje de …": lo que le dio, cada gasto (con o sin foto), lo que debe regresar y lo que dijo que regresa.
+       - Cada gasto se puede "Rechazar": se le anota al chofer como faltante.
+       - "Recibí lo que dijo" o "Recibí otra cantidad": si es menos, la diferencia se le anota al chofer y la caja baja a lo recibido.
+       Al chofer le llega aviso de lo que rechazaron. Nada se borra: el gasto rechazado queda marcado. */
+var _vwA86 = vwAvanzar;
+vwAvanzar = function () {
+  var v = S.vw, k0 = v && v.k, snap = null;
+  try {
+    if (v && k0 === 'reg' && !vwYo()) {
+      var G = [];
+      vwRecs(v).forEach(function (rr) { if (num(rr.total) > 0) G.push({ t: 'Combustible' + (rr.litros ? ' ' + rr.litros + ' L' : ''), m: r2(num(rr.total)), foto: !!rr.foto }); });
+      (v.gx || []).forEach(function (x) { if (num(x.m) > 0) G.push({ t: x.t + (x.n ? ' · ' + x.n : ''), m: r2(num(x.m)), foto: !!x.foto }); });
+      if (num(v.comida) > 0) G.push({ t: 'Comida', m: r2(num(v.comida)), foto: false });
+      (v.par || []).forEach(function (p) {
+        if (p.met !== 'pesadas' && num(p.bas) > 0) G.push({ t: 'Báscula · ' + p.prov, m: r2(num(p.bas)), foto: false });
+        if (p.fpago === 'efe' && num(p.pagoCh) > 0) G.push({ t: 'Pago de fruta a ' + p.prov + ' (' + vwParLbl(p) + ')', m: r2(num(p.pagoCh)), foto: !!(p.fotoPago || p.fotoTicket), fruta: 1 });
+      });
+      snap = { id: Date.now(), f: iso(TODAY), h: hhmm(), ch: +v.quien, efe: r2(num(v.efe)), G: G, gas: r2(vwGastos()), reg: r2(num(v.regEfe)), est: 'pend' };
+    }
+  } catch (e) { snap = null; }
+  var r = _vwA86.apply(this, arguments);
+  try {
+    if (snap && S.vw && S.vw.k !== 'reg') {
+      try { snap.cid = vwCarga().id; } catch (e) {}
+      snap.deb = r2(snap.efe - snap.gas);
+      S.vjCta86 = (S.vjCta86 || []).concat([snap]);
+      (S.avPrecio = S.avPrecio || []).push('URGENTE: revisa las cuentas del viaje de ' + chofN(snap.ch) + ': le diste ' + money(snap.efe) + ', anotó ' + money(snap.gas) + ' de gastos y dice que regresa ' + money(snap.reg) + '. Está en Inicio.');
+    }
+  } catch (e) {}
+  return r;
+};
+function vjCtaHTML86(x, i) {
+  var sinF = x.G.filter(function (g) { return !g.foto && !g.rech; }).length;
+  var h = '<div class="card" data-x="vjcta86" style="border-left:4px solid #b45309"><b>🚚 Cuentas del viaje de ' + esc(chofN(x.ch)) + '</b><div class="lbl">' + esc(fmtF(x.f)) + ' ' + esc(x.h || '') + '</div>';
+  h += rw('Le diste', money(x.efe));
+  x.G.forEach(function (g, j) {
+    h += '<div class="row" style="align-items:center;gap:6px"><span class="grow"' + (g.rech ? ' style="text-decoration:line-through;color:#888"' : '') + '>' + esc(g.t) + (g.foto ? ' 📷' : ' <span class="neg" style="font-size:13px">sin foto</span>') + '</span><span class="mid">−' + money(g.m) + '</span>' + (g.rech ? '<span class="lbl">rechazado</span>' : '<button class="btn sm sec" style="min-height:40px" data-act="vjc86rech" data-i="' + i + '" data-j="' + j + '">Rechazar</button>') + '</div>';
+  });
+  var gas = r2(sum(x.G.filter(function (g) { return !g.rech; }), function (g) { return g.m; })), rech = r2(sum(x.G.filter(function (g) { return g.rech; }), function (g) { return g.m; }));
+  var deb = r2(x.efe - gas);
+  h += '<div class="row" style="min-height:48px"><b>Debe regresar</b><b class="mid">' + money(deb) + '</b></div>' + rw('Dice que regresa', money(x.reg));
+  if (sinF) h += '<div class="lbl" style="color:#b45309">' + sinF + ' gasto' + (sinF === 1 ? '' : 's') + ' sin foto: pídele el ticket o recházalo.</div>';
+  if (rech) h += '<div class="lbl">Rechazaste ' + money(rech) + ': no cuentan como gasto.</div>';
+  h += '<div class="field" style="margin-top:6px"><label for="vjc86m' + i + '">Efectivo que te entregó $</label><input id="vjc86m' + i + '" type="number" inputmode="decimal" value="' + esc(String(x.reg)) + '"></div>';
+  h += '<button class="btn" style="margin-top:6px;min-height:52px" data-act="vjc86ok" data-i="' + i + '">Listo, ya lo revisé</button></div>';
+  return h;
+}
+var _rdVj86 = render;
+render = function () {
+  var r = _rdVj86.apply(this, arguments);
+  try {
+    if (S.role !== 'admin' || !S.tab || (S.tab.admin && S.tab.admin !== 'inicio') || document.querySelector('[data-x="vjcta86"]')) return r;
+    var L = S.vjCta86 || [], h = ''; L.forEach(function (x, i) { if (x && x.est === 'pend') h += vjCtaHTML86(x, i); }); if (!h) return r;
+    var m = document.querySelector('main'); if (!m) return r;
+    var w = document.createElement('div'); w.innerHTML = h; var first = m.querySelector('.card');
+    Array.prototype.slice.call(w.children).reverse().forEach(function (c) { if (first) first.after(c); else m.prepend(c); });
+  } catch (e) {}
+  return r;
+};
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="vjc86rech"],[data-act="vjc86ok"]'); if (!b || S.role !== 'admin') return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  try {
+    var x = (S.vjCta86 || [])[+b.dataset.i]; if (!x || x.est !== 'pend') return;
+    if (b.dataset.act === 'vjc86rech') {
+      var g = x.G[+b.dataset.j]; if (!g || g.rech) return;
+      if (!confirm('¿Rechazar "' + g.t + '" de ' + money(g.m) + '?\n\nNo cuenta como gasto: lo que debe regresar sube ' + money(g.m) + '. Lo que no entregue se le anota a ' + chofN(x.ch) + ' al tocar "Listo".')) return;
+      g.rech = { f: iso(TODAY), q: quien() };
+      S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'Rechazó del viaje de ' + chofN(x.ch) + ': ' + g.t + ' (' + money(g.m) + ')' });
+      render(); return;
+    }
+    var el = document.getElementById('vjc86m' + b.dataset.i), m = el && el.value !== '' ? r2(num(el.value)) : x.reg;
+    var gas = r2(sum(x.G.filter(function (z) { return !z.rech; }), function (z) { return z.m; })), deb = r2(x.efe - gas);
+    /* lo que dijo que regresaba ya entró a la caja al terminar el viaje: se corrige a lo que de verdad entregó */
+    var dif = r2(m - x.reg); if (Math.abs(dif) > 0.005) S.vjEfeBack = r2(num(S.vjEfeBack) + dif);
+    /* faltante: lo que debía regresar (sin los rechazados, que ya se anotaron) menos lo que entregó, sin repetir el que ya anotó la app al terminar */
+    var ya = r2(Math.max(0, r2(x.efe - x.gas) - x.reg)), falta = r2(Math.max(0, r2(deb - m)) - ya);
+    var RJ = x.G.filter(function (z) { return z.rech; }).map(function (z) { return z.t + ' ' + money(z.m); }).join(', ');
+    if (falta > 0.005) { S.faltantes = S.faltantes || []; S.faltantes.push({ ch: x.ch, m: falta, fecha: iso(TODAY), desc: true, pend: true, txt: 'Faltó efectivo del viaje (' + fCorta91(x.f) + ')' + (RJ ? ' · gastos rechazados: ' + RJ : '') }); S.rutaAv = S.rutaAv || {}; S.rutaAv[x.ch] = (S.rutaAv[x.ch] || []).concat(['Del viaje del ' + fCorta91(x.f) + ' faltaron ' + money(falta) + ' de efectivo' + (RJ ? ' (el administrador rechazó: ' + RJ + ')' : '') + '. Se te descuentan de tu pago.']); }
+    x.est = 'ok'; x.rec86 = { m: m, f: iso(TODAY), h: hhmm(), q: quien(), falta: falta };
+    S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'Revisó las cuentas del viaje de ' + chofN(x.ch) + ': recibió ' + money(m) + (falta > 0.005 ? ', faltaron ' + money(falta) : '') });
+    toast('Cuentas del viaje revisadas');
+    render();
+  } catch (er) { console.error('vjc86', er); }
+}, true);
+/* el letrero que hacía sumar la fruta dos veces */
+var _rdSf86 = render;
+render = function () {
+  var r = _rdSf86.apply(this, arguments);
+  try { Array.prototype.forEach.call(document.querySelectorAll('.lbl'), function (d) { if (d.textContent === 'Súmale la fruta al efectivo que le das.') d.textContent = 'La app ya suma la fruta al efectivo que le das: no la sumes tú.'; }); } catch (e) {}
+  return r;
+};
+
+/* 81) Lo nuevo que tienen que ver los dos celulares se sube a la nube: las cuentas del viaje (las crea el chofer, las revisa el dueño),
+       las vacías de la venta rápida y las ventas que la app no guardó. */
+try { ['vjCta86', 'vacRap86', 'ventaNoReg86'].forEach(function (k) { if (NB_SH.indexOf(k) < 0) NB_SH.push(k); }); } catch (e) {}

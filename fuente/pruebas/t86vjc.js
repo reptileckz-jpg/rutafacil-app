@@ -1,0 +1,21 @@
+/* 86 · cuentas del viaje de carga: el dueño las revisa, rechaza gastos y cuenta lo que le entregan */
+const {chromium}=require('playwright');(async()=>{let nOK=0,nF=0;const ok=(c,m,x)=>{c?nOK++:nF++;console.log((c?'OK   ':'FAIL ')+m+(x!==undefined?' '+JSON.stringify(x).slice(0,400):''))};
+const b=await chromium.launch();const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());await p.addInitScript(()=>{window.__pnTest=1});
+await p.goto('file:///mnt/user-data/outputs/prototipo-platanos.html');await p.waitForTimeout(700);
+let r=await p.evaluate(async()=>{S.role='admin';S.tab.admin='inicio';var ch=S.choferes.filter(x=>x.puesto==='chofer')[0].id;
+ S.vjCta86=[{id:1,f:iso(TODAY),h:'18:00',ch:ch,efe:8416,G:[{t:'Pago de fruta a Roly',m:7200,foto:false,fruta:1},{t:'Combustible',m:900,foto:true},{t:'Comida',m:200,foto:false},{t:'Caseta',m:180,foto:false}],gas:8480,reg:0,est:'pend',deb:-64}];
+ render();var card=!!document.querySelector('[data-x="vjcta86"]');var caja0=cajaEsp(),f0=S.faltantes.length;
+ document.querySelector('[data-act="vjc86rech"][data-j="3"]').click();await new Promise(r=>setTimeout(r,30));
+ document.getElementById('vjc86m0').value='0';document.querySelector('[data-act="vjc86ok"]').click();await new Promise(r=>setTimeout(r,30));
+ var F=S.faltantes.slice(f0);return {card,F:F.map(x=>[x.m,x.txt]),est:S.vjCta86[0].est,dc:r2(cajaEsp()-caja0),hay:!!document.querySelector('[data-x="vjcta86"]')}});
+ok(r.card,'sale la tarjeta en Inicio',r);
+ok(r.F.length===1&&r.F[0][0]===116,'rechazar la caseta de $180: debía regresar $116 y se le anotan',r);
+ok(r.est==='ok'&&!r.hay&&r.dc===0,'queda revisada y la caja no cambia (no entregó nada)',r);
+r=await p.evaluate(async()=>{var ch=S.vjCta86[0].ch;S.vjCta86.push({id:2,f:iso(TODAY),h:'19:00',ch:ch,efe:1000,G:[{t:'Comida',m:100,foto:false}],gas:100,reg:900,est:'pend',deb:900});render();var caja0=cajaEsp(),f0=S.faltantes.length;
+ document.getElementById('vjc86m1').value='850';document.querySelector('[data-act="vjc86ok"][data-i="1"]').click();await new Promise(r=>setTimeout(r,30));return {dc:r2(cajaEsp()-caja0),F:S.faltantes.slice(f0).map(x=>x.m)}});
+ok(r.dc===-50&&r.F[0]===50,'entregó $850 de $900: la caja baja $50 y se le anotan $50',r);
+r=await p.evaluate(()=>{var c=S.cargas[0];var ch=S.choferes.filter(z=>z.puesto==='chofer')[0];S.role='rep';S.chofHoy=ch.id;
+ S.vw={quien:ch.id,k:'reg',cid:c.id,efe:'8416',regEfe:'0',comida:'',gx:[{t:'Comida',m:200},{t:'Caseta',m:180}],recs:[{total:900,litros:40,foto:'x'}],comb:{total:''},par:[{prov:'Roly',t:'R',fpago:'efe',pagoCh:7200,met:'pesadas'}]};
+ var o=window._vwA86;window._vwA86=function(){S.vw.k='cv';return true};var n=(S.vjCta86||[]).length;vwAvanzar();window._vwA86=o;var x=(S.vjCta86||[])[n];return x?{efe:x.efe,gas:x.gas,G:x.G.map(g=>g.t+' '+g.m),reg:x.reg}:null});
+ok(r&&r.efe===8416&&r.G.length===4&&r.gas===8480,'al terminar el viaje se guardan sus cuentas',r);
+ok(!errs.length,'sin errores',errs);console.log(nOK+' OK · '+nF+' FAIL');await b.close()})();

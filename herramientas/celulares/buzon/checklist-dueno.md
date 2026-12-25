@@ -133,7 +133,7 @@
 - ⚠️ Pagos a proveedores: no se pueden anular ni se ve quién los hizo (2319)
 - ✅ Resumen de 60 días y comisión de abonos en días cerrados (2319)
 - ✅ Cierre de la ruta del dueño: ya no se borra ni se esconde al cambiar de chofer (2331)
-- ⚠️ Cerrar la app a media ruta del dueño: el arreglo no corre; su venta no sale en el Cuadre y quedan cajas fantasma (0716)
+- ⚠️ Cerrar la app a media ruta del dueño: su venta se borró del historial; falta repetir en la 1.0.125 (0808)
 - ⚠️ Reparación de rutas repetidas: la caja queda bien, pero cambia de fecha una venta real (2341)
 - ✅ Nómina: pregunta por días sin ruta, faltas y arrastre de faltantes (2348)
 - ✅ Odómetro menor: el chofer lo confirma y al dueño le llega aviso (0106)
@@ -184,3 +184,4 @@
 - ⚠️ Ficha del cliente: "Pagos de hoy" muestra pagos de otros días (0740)
 - ✅ Pagar varias semanas atrasadas con adelanto y arrastre (0755)
 - ⚠️ Cliente "Cerrado" que debe pasar a la ruta de mañana: no pasó (0755)
+- ⚠️ Cerrar la app a la fuerza después de un abono: 4 de 8 mal en la 1.0.125 (0808)

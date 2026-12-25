@@ -1524,6 +1524,8 @@ recAplicar = function (c, modo) {
     S.ventaNoReg86 = (S.ventaNoReg86 || []).concat([{ ch: +S.chofHoy, f: iso(TODAY), R: R, M: Mk, valor: v, t: Date.now(), c: cid, cn: cn }]);
     S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'Recepción: ' + R + ' caja' + (R === 1 ? '' : 's') + (Mk ? ' y ' + n65(Mk) + ' kg' : '') + ' de ' + chofN(S.chofHoy) + ' se vendieron' + (cn ? ' a ' + cn : '') + ' y la app no las guardó (unos ' + money(v) + '): no se le cobran y cuentan como venta' });
     if (S.recep) S.recep.como = 'vendio86';
+    /* 147 (1145): la comisión de esas cajas también le cuenta al chofer */
+    try { var ch147 = chById118(S.chofHoy); if (ch147 && ch147.sz && (R || Mk)) { ch147.sz.cv = num(ch147.sz.cv) + R; ch147.sz.kv = r2(num(ch147.sz.kv) + Mk); } } catch (e) {}
   } catch (e) {}
   return r;
 };

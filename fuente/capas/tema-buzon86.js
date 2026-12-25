@@ -1279,7 +1279,8 @@ window.addEventListener('click', function (e) {
       if ((S.extras || []).length <= n0) return;
       var x = S.extras[S.extras.length - 1]; if (x.perd86) return;
       var v = perdV2_86(); if (!v || !v.malo) return; x.perd86 = 1;
-      alert('⚠️ ' + perdTit86(v) + ' (con lo que cargaste).\n\n' + perdTxt86(v) + '\n\nSe le avisó al administrador.');
+      /* 72) (1053 #1, 1053 b1) ahora deja arrepentirse: Cancelar = cargar más (la carga ya guardada se queda y se suma lo nuevo) */
+      if (!confirm('⚠️ ' + perdTit86(v) + ' (con lo que cargaste).\n\n' + perdTxt86(v) + '\n\nAceptar = salgo así (le llega aviso al administrador)\nCancelar = cargo más cajas')) { x.perd86c = 1; (S.avPrecio = S.avPrecio || []).push(chofN(S.chofHoy) + ': su carga de otra vuelta salía con pérdida y dijo que va a cargar más (' + hhmm() + ').'); toast('Toca "Cargar más" y agrega las cajas que faltan'); render(); return; }
       avUno86('URGENTE: ' + chofN(S.chofHoy) + ' cargó más y salió (' + fCorta91(iso(TODAY)) + ' ' + hhmm() + ') con ' + v.cajas + ' caja' + (v.cajas === 1 ? '' : 's') + (v.kg ? ' y ' + n65(v.kg) + ' kg' : '') + ': ' + (v.gana < 0 ? 'sale con pérdida (' + money(v.gana) + ').' : 'casi no deja ganancia (~' + money(v.gana) + ').'));
       render();
     } catch (er) {}

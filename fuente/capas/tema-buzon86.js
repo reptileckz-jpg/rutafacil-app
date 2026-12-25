@@ -174,3 +174,23 @@ anularHaz = function () {
   } catch (e) {}
   return r;
 };
+
+/* 12) Otra vuelta (1945 chofer #1, dueño #1): si el camión ya trae fruta, "Antes de salir" lo dice arriba de las cajas,
+       el campo dice "Cajas que SUBES de más" y se queda en 0. Así ya no se escribe dos veces la misma caja. */
+function ot86() { try { return S.role === 'rep' && S.salida && !S.salida.ok && (num(S.inv.reparto) > 0 || num(S.inv.repartoKg) > 0); } catch (e) { return false; } }
+var _rdO86 = render;
+render = function () {
+  var r = _rdO86.apply(this, arguments);
+  try {
+    if (!ot86()) return r;
+    var inp = document.getElementById('salR'); if (!inp) return r;
+    var st = inp.closest('.field') || inp.parentElement; if (!st) return r;
+    ['salR', 'salM'].forEach(function (id) { var lb = document.querySelector('label[for="' + id + '"]'); if (lb && /que cargas/.test(lb.textContent)) lb.textContent = lb.textContent.replace('que cargas', 'que SUBES de más'); });
+    if (!document.getElementById('ot86')) {
+      var d = document.createElement('div'); d.id = 'ot86'; d.className = 'card'; d.style.cssText = 'background:#fff7e0;border:1px solid #e0b040;padding:10px;margin:6px 0;font-weight:600';
+      d.textContent = '🚚 Ya llevas ' + Math.round(num(S.inv.reparto)) + ' caja' + (Math.round(num(S.inv.reparto)) === 1 ? '' : 's') + ' y ' + r2(num(S.inv.repartoKg)) + ' kg en el camión (los subiste en "Iniciar otra vuelta"). Escribe abajo solo lo que subes de MÁS; si no subes nada, deja 0.';
+      st.parentElement.insertBefore(d, st);
+    }
+  } catch (e) {}
+  return r;
+};

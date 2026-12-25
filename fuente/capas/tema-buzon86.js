@@ -7,3 +7,4 @@ periodo118 = function (c) {
   try { var hoy = iso(TODAY); if (c && fechaOk118(c.baja118) && c.baja118 <= hoy && !c.finiq118 && P.ini <= c.baja118) { P.fin = c.baja118; P.hasta = c.baja118; } } catch (e) {}
   return P;
 };
+

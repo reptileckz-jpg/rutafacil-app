@@ -224,3 +224,6 @@
 - ⚠️ Viaje de carga con efectivo: el dueño no ve las cuentas y el chofer se queda con lo que sobra, 1.0.130 (1323)
 - ✅ Contar la carga que trajo un chofer: el faltante de cajas se le puede cobrar (1323)
 - ⚠️ Maduración: la temperatura ya cuenta; el clima y el método no (1323)
+- ✅ Recibir con dinero y kilos de menos: avisa y se le puede cobrar al chofer, 1.0.130 (1401)
+- ✅ Cobrar la deuda de una transferencia que no llegó (1401)
+- ⚠️ El chofer guarda una venta con dinero de menos y queda como pagada completa (1401)

@@ -3013,3 +3013,23 @@ rutas92 = function () {
   } catch (e) {}
   return h;
 };
+
+/* 143) (1037 #4) Faltantes viejos (mayo, junio) guardados como pendientes pero marcados "no descontar": no entraban en la cuenta y no
+         salían en ningún lado. Ahora en Personal, en la tarjeta de sueldo del empleado, salen aparte ("Faltantes que no se le descuentan")
+         con su fecha, y un botón "Descontárselo" por si el dueño cambia de opinión. */
+function faltND86(id) { return (S.faltantes || []).filter(function (x) { return x && +x.ch === +id && x.pend && !x.desc && num(x.m) > 0; }); }
+var _szR86 = szDesg;
+szDesg = function (c) {
+  var h = _szR86.apply(this, arguments);
+  try {
+    var L = faltND86(c.id); if (!L.length) return h;
+    h += '<div class="card note" style="padding:8px 12px;margin-top:8px"><b>Faltantes que no se le descuentan (' + L.length + '): ' + money(sum(L, function (x) { return num(x.m); })) + '</b>'
+      + L.map(function (x) { var i = S.faltantes.indexOf(x); return '<div class="row" style="margin-top:6px"><span style="font-size:14px">' + esc(x.txt || 'Faltante') + '<br><span class="lbl">' + (x.fecha ? esc(fmtF(x.fecha)) : '') + (x.absorbe ? ' · lo absorbió el negocio' : '') + '</span></span><span style="text-align:right"><b>' + money(num(x.m)) + '</b><br><button class="link" data-act="fnd86" data-i="' + i + '">Descontárselo</button></span></div>'; }).join('') + '</div>';
+  } catch (e) {}
+  return h;
+};
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="fnd86"]'); if (!b) return; e.stopImmediatePropagation();
+  try { var x = (S.faltantes || [])[+b.dataset.i]; if (!x) return; if (!window.__pnTest && !confirm('¿Descontarle ' + money(num(x.m)) + ' de su próximo pago?')) return;
+    x.desc = true; x.absorbe = false; S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'Se le va a descontar a ' + chofN(x.ch) + ' un faltante de ' + money(num(x.m)) }); toast('Listo: se le descuenta en su próximo pago'); render(); } catch (er) {}
+}, true);

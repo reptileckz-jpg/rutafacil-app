@@ -1459,3 +1459,29 @@ arBuena86 = function () {
   var a = S.arSt; if (a && !S.arOn && S.role === 'admin' && a.cierre && a.cierre.sent && a.rutaDia80 === iso(TODAY) && !(S.cierre && S.cierre.sent) && S.chofHoy != null && +S.chofHoy === +ADM85) return a;
   return _abA86.apply(this, arguments);
 };
+
+/* 67) (1000 #1, 1002) Venta cobrada y cancelada con el dinero en la bolsa: al recibir se le anotaba "Cobró y canceló" ($450) y, al
+       contar, "Faltó 1 caja" (otros $450) por la misma caja (la caja la tiene el cliente). Ahora, si el mismo día al mismo chofer se le
+       anotaron las dos cosas, el faltante de cajas se reduce por lo ya cobrado de la cancelación (queda m86o con el monto original y la
+       nota en el historial). */
+function canAj86() {
+  var F = S.faltantes || [], hoy = iso(TODAY), cam = false;
+  var chs = {}; F.forEach(function (x) { if (x && x.fecha === hoy && x.pend && (x.can86 || x.rec)) chs[+x.ch] = 1; });
+  Object.keys(chs).forEach(function (ch) {
+    var C = F.filter(function (x) { return x && +x.ch === +ch && x.fecha === hoy && x.pend && x.can86 && !(num(x.aj86) >= num(x.m)); });
+    var R = F.filter(function (x) { return x && +x.ch === +ch && x.fecha === hoy && x.pend && x.rec && !x.aj86r && num(x.m) > 0; });
+    C.forEach(function (c) {
+      var resta = r2(num(c.m) - num(c.aj86));
+      R.forEach(function (r) {
+        if (resta <= 0 || r.aj86r) return;
+        var q = Math.min(resta, num(r.m)); if (q <= 0) return;
+        if (r.m86o == null) r.m86o = num(r.m);
+        r.m = r2(num(r.m) - q); r.aj86r = 1; c.aj86 = r2(num(c.aj86) + q); resta = r2(resta - q); cam = true;
+        S.hist.push({ t: fmtF(hoy) + ' ' + hhmm(), q: 'La app', x: 'No se le cobró dos veces a ' + chofN(+ch) + ': el faltante de cajas bajó ' + money(q) + ' porque ya se le cobró la entrega cancelada' });
+      });
+    });
+  });
+  return cam;
+}
+var _rdCa86 = render;
+render = function () { try { canAj86(); } catch (e) {} return _rdCa86.apply(this, arguments); };

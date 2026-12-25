@@ -1116,7 +1116,7 @@ window.addEventListener('click', function (e) {
        - guarda más rápido (0.25 s). */
 var NBC86 = { k: 'NBC86', ult: '', C0: null, cargando: !!(typeof PN_GUARDA !== 'undefined' && PN_GUARDA), prim: false };
 if (NBC86.cargando) { try { idbGet(NBC86.k, function (t) { try { NBC86.C0 = t ? JSON.parse(t) : null; } catch (e) { NBC86.C0 = null; } NBC86.cargando = false; }); } catch (e) { NBC86.cargando = false; } }
-function nbcTxt86() { try { if (typeof NB === 'undefined' || !NB.on || !NB.listo || !NB.user) return null; return JSON.stringify({ u: NB.user.uid, dia: iso(TODAY), C: NB.C }); } catch (e) { return null; } }
+function nbcTxt86() { try { if (typeof NB === 'undefined' || !NB.on || !NB.listo || !NB.user) return null; return JSON.stringify({ u: NB.user.uid, dia: iso(TODAY), C: NB.C, P: (typeof W86 !== 'undefined' ? W86.P : {}), dev: (typeof W86 !== 'undefined' ? W86.dev : '') }); } catch (e) { return null; } }
 var _gY86 = guardarYa;
 guardarYa = function () {
   if (window._noGuardar77) return;
@@ -1127,15 +1127,68 @@ guardarYa = function () {
   } catch (e) { console.error('guardar', e); }
 };
 guardarLuego = function () { if (typeof PN_GUARDA === 'undefined' || !PN_GUARDA || !_cargado) return; clearTimeout(_gT); _gT = setTimeout(function () { guardarYa(); }, 250); };
+/* 56) (0808 #1) Todavía fallaba si la app se cerraba con la subida a medias: el celular no sabía si la suma (deuda, inventario) ya
+       había llegado a la nube, y a veces la repetía o la daba por hecha. Ahora cada envío lleva una marca del celular (w86.<celular> =
+       número de envío) en el mismo documento. Antes de enviar se guarda junto "lo que había antes" y "lo que queda después"; al abrir
+       se lee la marca que tiene la nube: si ya llegó, se toma "después"; si no, "antes", y se vuelve a subir solo la diferencia. */
+var W86 = { dev: '', n: 0, P: {}, en: null };
+try { W86.dev = localStorage.getItem('dev86') || ''; if (!W86.dev) { W86.dev = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); localStorage.setItem('dev86', W86.dev); } W86.n = +localStorage.getItem('dev86n') || 0; } catch (e) { W86.dev = 'd' + Math.random().toString(36).slice(2, 9); }
+var _nbW86 = nbW;
+function save86(cb) {
+  /* guarda estado + base + marcas en un solo paso y SOLO después deja salir los envíos */
+  var hecho = false, fin = function () { if (!hecho) { hecho = true; cb(); } };
+  try {
+    if (typeof PN_GUARDA === 'undefined' || !PN_GUARDA || !_cargado || window._noGuardar77) return fin();
+    var t = estadoTxt(), c = nbcTxt86(); _gUlt = t;
+    idbAbrir(function (db) { if (!db) return fin(); try { var tx = db.transaction('kv', 'readwrite'), st = tx.objectStore('kv'); st.put(t, 'S'); if (c != null) st.put(c, NBC86.k); tx.oncomplete = fin; tx.onerror = fin; tx.onabort = fin; } catch (e) { fin(); } });
+    setTimeout(fin, 1500);
+  } catch (e) { fin(); }
+}
+nbW = function (path, obj, merge) {
+  var self = this, args = arguments;
+  try {
+    var m = W86.en && obj && typeof path === 'string' ? /\/d\/([^/]+)$/.exec(path) : null;
+    if (m && W86.en[m[1]]) {
+      var id = m[1], q = ++W86.n; try { localStorage.setItem('dev86n', String(W86.n)); } catch (e) {}
+      obj.w86 = {}; obj.w86[W86.dev] = q;
+      (W86.P[id] = W86.P[id] || []).push({ s: q, a: W86.en[id], d: NB.C[id] });
+      var pr = new Promise(function (res, rej) { W86.cola.push(function () { var p2 = _nbW86.apply(self, args); if (p2 && p2.then) p2.then(res, rej); else res(); }); });
+      pr.then(function () { var L = W86.P[id] || []; W86.P[id] = L.filter(function (x) { return x.s > q; }); if (!W86.P[id].length) delete W86.P[id]; }, function () {});
+      return pr;
+    }
+  } catch (e) {}
+  return _nbW86.apply(this, arguments);
+};
+W86.cola = [];
 var _nbE86 = nbEmpuja;
-nbEmpuja = function () { var r = _nbE86.apply(this, arguments); try { if (NB.on && NB.listo) guardarYa(); } catch (e) {} return r; };
+nbEmpuja = function () {
+  var r, C0 = {};
+  try { if (NB.on && NB.listo) { Object.keys(NB.C || {}).forEach(function (k) { C0[k] = NB.C[k]; }); W86.en = {}; nbUnidades().forEach(function (u) { W86.en[u.id] = C0[u.id] || {}; }); } } catch (e) {}
+  W86.cola = [];
+  try { r = _nbE86.apply(this, arguments); } finally { W86.en = null; }
+  var cola = W86.cola; W86.cola = [];
+  if (cola.length) save86(function () { cola.forEach(function (f) { try { f(); } catch (e) { console.error('nube', e); } }); });
+  else { try { if (NB.on && NB.listo) guardarYa(); } catch (e) {} }
+  return r;
+};
+function w86Base(docs) {
+  /* para cada envío pendiente de la vez pasada: si la marca de la nube ya lo tiene, la base es "después"; si no, "antes" */
+  var M = {}; (docs || []).forEach(function (x) { if (x && !x.removed && x.data) M[x.id] = num(x.data.w86 && x.data.w86[W86.dev]); });
+  Object.keys(W86.P || {}).forEach(function (id) {
+    var L = (W86.P[id] || []).slice().sort(function (a, b) { return a.s - b.s; }), mk = M[id] || 0, C = null;
+    L.forEach(function (x) { if (x.s <= mk) C = x.d; });
+    if (C == null && L.length && L[0].s > mk) C = L[0].a;
+    if (C != null) NB.C[id] = C;
+  });
+  W86.P = {};
+}
 var _nbA86 = nbAplica;
 nbAplica = function (docs, primera) { if (primera && NBC86.prim) primera = false; return _nbA86.call(this, docs, primera); };
 var _nbP86 = nbPrimera;
 nbPrimera = function (docs) {
   if (NBC86.cargando) { var a = arguments, self = this; setTimeout(function () { nbPrimera.apply(self, a); }, 60); return; }
   var c0 = NBC86.C0; NBC86.C0 = null;
-  try { if (c0 && c0.C && NB.user && c0.u === NB.user.uid && c0.dia === iso(TODAY) && S.diaNube === iso(TODAY) && (docs || []).some(function (x) { return !x.removed; })) { NB.C = c0.C; NBC86.prim = true; } } catch (e) {}
+  try { if (c0 && c0.C && NB.user && c0.u === NB.user.uid && c0.dia === iso(TODAY) && S.diaNube === iso(TODAY) && (docs || []).some(function (x) { return !x.removed; })) { NB.C = c0.C; if (c0.P && c0.dev === W86.dev) { W86.P = c0.P; w86Base(docs); } NBC86.prim = true; } } catch (e) {}
   try { return _nbP86.apply(this, arguments); } finally { NBC86.prim = false; }
 };
 
@@ -1182,3 +1235,33 @@ function fantasma86() {
 }
 var _rdFa86 = render;
 render = function () { try { if (fantasma86() && typeof nbEmpuja === 'function') setTimeout(nbEmpuja, 0); } catch (e) {} return _rdFa86.apply(this, arguments); };
+
+/* 57) (0808 #2) La ruta del dueño del 12 de julio (1 venta, enviada y recibida) quedó días después con 0 ventas y sin enviar: una copia
+       vacía la reemplazó al cambiar de día. Ahora el celular guarda aparte (14 días) cada ruta del historial que tiene ventas y ya se
+       mandó o recibió. Si después esa ruta aparece vacía y sin mandar, se regresa la buena (sin borrar nada: lo vacío queda en mal86v)
+       y se anota en el historial. Los días de los últimos 60 se vuelven a resumir solos, así el Cuadre se corrige. */
+function rhKey86(e) { var l = (e.log || []).filter(function (x) { return x && !x.anul; })[0]; return +e.ch + '|' + e.f + '|' + (l ? l.id : ''); }
+function rhVivas86(e) { return (e.log || []).filter(function (x) { return x && !x.anul; }).length; }
+function rhGuarda86() {
+  var B = S.rhBk86 = (S.rhBk86 && typeof S.rhBk86 === 'object') ? S.rhBk86 : {}, cut = addD121(iso(TODAY), -14), cam = false;
+  Object.keys(B).forEach(function (k) { if (!B[k] || B[k].f < cut) { delete B[k]; } });
+  (S.rutasHist || []).forEach(function (e, i) {
+    if (!e || e.f < cut || !rhVivas86(e) || !(e.enviado || e.cierreReg82 || e.recibido94 || e.res)) return;
+    var k = rhKey86(e), t = JSON.stringify(e); if (!B[k] || B[k].t !== t) { B[k] = { f: e.f, ch: +e.ch, t: t }; }
+  });
+  /* regresar la buena si la de ese chofer y día quedó vacía */
+  Object.keys(B).forEach(function (k) {
+    var b = B[k], id = k.split('|')[2]; if (!id) return;
+    var mismas = (S.rutasHist || []).filter(function (e) { return e && +e.ch === b.ch && e.f === b.f; });
+    if (mismas.some(function (e) { return (e.log || []).some(function (l) { return l && l.id === id; }); })) return;
+    var vacia = mismas.filter(function (e) { return !rhVivas86(e) && !e.enviado && !e.cierreReg82 && !e.recibido94; })[0];
+    if (!vacia) return;
+    var buena; try { buena = JSON.parse(b.t); } catch (er) { return; }
+    var mal = JSON.parse(JSON.stringify(vacia)); Object.keys(vacia).forEach(function (x) { delete vacia[x]; }); Object.assign(vacia, buena); vacia.mal86v = mal;
+    S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: 'La app', x: 'Se recuperó la ruta de ' + chofN(b.ch) + ' del ' + fCorta91(b.f) + ' (' + rhVivas86(vacia) + ' ventas): una copia vacía la había reemplazado' });
+    cam = true;
+  });
+  return cam;
+}
+var _rdRh86 = render;
+render = function () { try { if (rhGuarda86() && typeof nbEmpuja === 'function') setTimeout(nbEmpuja, 0); } catch (e) {} return _rdRh86.apply(this, arguments); };

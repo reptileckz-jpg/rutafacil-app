@@ -3071,3 +3071,26 @@ render = function () {
     vv.addEventListener('resize', f); document.addEventListener('focusout', function () { setTimeout(f, 250); });
   } catch (e) {}
 })();
+
+/* 148) (0928 #3) El chofer cargó 25 litros y en el cierre dejó el tanque igual que al salir (3/4): la app no lo notaba. Ahora, al
+         mandar el cierre, si cargó más de una quinta parte del tanque y la aguja quedó igual o más abajo que al salir, le pide revisar
+         y, si lo deja así, al dueño le llega URGENTE con los litros y la aguja. */
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="enviar"]'); if (!b || S.role !== 'rep' || !S.cierre || S.cierre.sent) return;
+  try {
+    var v = vehHoy(), cap = num(v && v.capL), lt = sum(S.recs || [], function (r) { return num(r.litros); }); if (!(cap > 0) || !(lt > cap * 0.2)) return;
+    var a = TANK[S.cierre.tankIni], z = TANK[S.cierre.tank]; if (a == null || z == null || z > a) return;
+    if (S.cierre.tq86 === lt) return;
+    if (!window.__pnTest && !confirm('Cargaste ' + n65(lt) + ' litros pero la aguja dice ' + S.cierre.tank + ', igual o menos que al salir (' + S.cierre.tankIni + ').\n\nAceptar = así está, mandar el cierre\nCancelar = corregir la aguja')) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+    S.cierre.tq86 = lt; S.avPrecio = S.avPrecio || [];
+    S.avPrecio.push('URGENTE: Revisa la gasolina de ' + chofN(S.chofHoy) + ': cargó ' + n65(lt) + ' litros y el tanque quedó en ' + S.cierre.tank + ' (salió en ' + S.cierre.tankIni + ') en ' + (v.n || 'su vehículo') + '. Pídele el ticket y revisa la aguja.');
+  } catch (er) {}
+}, true);
+function tq86chk() { try { var v = vehHoy(), cap = num(v && v.capL), lt = sum(S.recs || [], function (r) { return num(r.litros); }); if (!(cap > 0) || !(lt > cap * 0.2)) return 0; var a = TANK[S.cierre.tankIni], z = TANK[S.cierre.tank]; if (a == null || z == null || z > a) return 0; return { v: v, lt: lt }; } catch (e) { return 0; } }
+var _rdTq86 = render;
+render = function () {
+  try {
+    if (S.role === 'rep' && S.cierre && S.cierre.sent && !S.cierre.tq86s) { var k = tq86chk(); S.cierre.tq86s = 1; if (k && !(S.avPrecio || []).some(function (x) { return /cargó .* litros y el tanque quedó/.test(x); })) { S.avPrecio = S.avPrecio || []; S.avPrecio.push('URGENTE: Revisa la gasolina de ' + chofN(S.chofHoy) + ': cargó ' + n65(k.lt) + ' litros y el tanque quedó en ' + S.cierre.tank + ' (salió en ' + S.cierre.tankIni + ') en ' + (k.v.n || 'su vehículo') + '. Pídele el ticket y revisa la aguja.'); } }
+  } catch (e) {}
+  return _rdTq86.apply(this, arguments);
+};

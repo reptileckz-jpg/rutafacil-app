@@ -2746,3 +2746,47 @@ falt81HTML = function () {
   } catch (e) {}
   return h;
 };
+
+/* 127) (1237 #6, 1401 #6) "¿Seguro?" dentro de un paso a paso (Cerrar el mes, descontar del pago…) quedaba DETRÁS de la pantalla del
+         paso a paso (capa 80 contra 92): solo se veía una franja y parecía que el botón no sirvió. Ahora la ventana sale encima. */
+var _rdMz86 = render;
+render = function () {
+  var r = _rdMz86.apply(this, arguments);
+  try { if (S.modal && document.getElementById('wzov')) { var d = document.querySelector('[role="dialog"]'); var o = d && d.parentElement; if (o && o.style && o.style.zIndex === '80') o.style.zIndex = '96'; } } catch (e) {}
+  return r;
+};
+
+/* 128) (1237 #4, #5) "Cerrar el mes" solo ofrecía el mes anterior: abril, mayo y junio se quedaban abiertos sin aviso. Ahora la tarjeta
+         lista los meses de antes que siguen abiertos, cada uno con su botón. Y el primer paso también avisa de gastos fijos sin pagar. */
+function mesAbiertos86() {
+  try {
+    var L = [], hoy = TODAY, prev = mesDe(iso(new Date(hoy.getFullYear(), hoy.getMonth() - 1, 15)));
+    var meses = {}; (S.gastos || []).forEach(function (g) { var f = g && (g.f || g.f82); if (f) meses[mesDe(f)] = 1; });
+    try { (HIST || []).forEach(function (r) { if (r && r.d) meses[mesDe(r.d)] = 1; }); } catch (e) {}
+    Object.keys(meses).sort().forEach(function (m) { if (m < prev && (S.mesCerr || []).indexOf(m) < 0) L.push(m); });
+    return L.slice(-12);
+  } catch (e) { return []; }
+}
+function mesNom86(m) { try { return new Date(+m.slice(0, 4), +m.slice(5, 7) - 1, 15).toLocaleDateString('es-MX', { month: 'long', year: 'numeric' }); } catch (e) { return m; } }
+var _mC86 = mesCardHTML;
+mesCardHTML = function () {
+  var h = _mC86.apply(this, arguments);
+  try {
+    if (!h) return h; var L = mesAbiertos86(); if (!L.length) return h;
+    var add = '<div class="card alert" style="margin-top:8px;padding:10px 12px"><b>⚠️ Meses de antes sin cerrar (' + L.length + ')</b>' + L.map(function (m) { return '<div class="row" style="margin-top:6px"><span>' + esc(mesNom86(m)) + '</span><button class="btn ghost" style="min-height:44px;width:auto;padding:0 14px" data-act="mescierra" data-m="' + m + '">Cerrar</button></div>'; }).join('') + '</div>';
+    var i = h.lastIndexOf('</div>'); h = h.slice(0, i) + add + h.slice(i);
+  } catch (e) {}
+  return h;
+};
+try {
+  var _mes86 = WZ.mes.pasos[0].html;
+  WZ.mes.pasos[0].html = function (d) {
+    var h = _mes86.apply(this, arguments);
+    try {
+      var F = []; fijoAvisos(F); F = F.filter(function (x) { return /^Falta pagar/.test(x); });
+      if (F.length) { var box = '<div class="card alert"><b>⚠️ Gastos fijos sin pagar</b>' + F.map(function (x) { return '<div class="lbl" style="margin-top:4px">' + esc(x) + '</div>'; }).join('') + '</div>';
+        h = h.replace('<div class="card"><div class="lbl">✓ No hay cierres sin recibir ni sueldos atrasados.</div></div>', '') ; h = box + h; }
+    } catch (e) {}
+    return h;
+  };
+} catch (e) {}

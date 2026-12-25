@@ -1105,3 +1105,36 @@ window.addEventListener('click', function (e) {
     avUno86('URGENTE: ' + chofN(S.chofHoy) + ' salió a otra vuelta (' + fCorta91(iso(TODAY)) + ' ' + hhmm() + ') con ' + v.cajas + ' caja' + (v.cajas === 1 ? '' : 's') + (v.kg ? ' y ' + n65(v.kg) + ' kg' : '') + ': ' + (v.gana < 0 ? 'sale con pérdida (' + money(v.gana) + ').' : 'casi no deja ganancia (solo ' + money(v.gana) + ').') + (v.min != null ? ' Para ' + (v.gana < 0 ? 'no perder hacían falta ' + v.min : 'ganar algo hacían falta ' + v.minG) + ' cajas.' : ''));
   } catch (er) {}
 }, true);
+
+/* 53) URGENTE (0629 #1, 0647 chofer y dueño): con señal, si la app se cerraba 1 a 3 segundos después de guardar, se perdía la venta o el
+       abono se descontaba dos veces o ninguna. Causa: al abrir, "la nube manda" y reemplazaba todo lo del celular, aunque el celular tuviera
+       cambios que todavía no subía; y lo del celular se guardaba hasta 0.7 s después.
+       Ahora:
+       - el celular guarda junto (en un solo paso) sus datos y "lo último que sabe de la nube" (NB.C), justo después de cada envío;
+       - al abrir el mismo día, junta la nube con lo del celular igual que mientras trabaja: lo que el celular cambió y no estaba en la
+         nube se queda (y se vuelve a subir); los contadores (deudas, inventario) suman solo la diferencia que la nube no tiene;
+       - guarda más rápido (0.25 s). */
+var NBC86 = { k: 'NBC86', ult: '', C0: null, cargando: !!(typeof PN_GUARDA !== 'undefined' && PN_GUARDA), prim: false };
+if (NBC86.cargando) { try { idbGet(NBC86.k, function (t) { try { NBC86.C0 = t ? JSON.parse(t) : null; } catch (e) { NBC86.C0 = null; } NBC86.cargando = false; }); } catch (e) { NBC86.cargando = false; } }
+function nbcTxt86() { try { if (typeof NB === 'undefined' || !NB.on || !NB.listo || !NB.user) return null; return JSON.stringify({ u: NB.user.uid, dia: iso(TODAY), C: NB.C }); } catch (e) { return null; } }
+var _gY86 = guardarYa;
+guardarYa = function () {
+  if (window._noGuardar77) return;
+  if (typeof PN_GUARDA === 'undefined' || !PN_GUARDA || !_cargado) return _gY86.apply(this, arguments);
+  try {
+    var t = estadoTxt(), c = nbcTxt86(); _gUlt = t; if (c != null) NBC86.ult = c;
+    idbAbrir(function (db) { if (!db) return; try { var tx = db.transaction('kv', 'readwrite'), st = tx.objectStore('kv'); st.put(t, 'S'); if (c != null) st.put(c, NBC86.k); } catch (e) { console.error('guardar', e); } });
+  } catch (e) { console.error('guardar', e); }
+};
+guardarLuego = function () { if (typeof PN_GUARDA === 'undefined' || !PN_GUARDA || !_cargado) return; clearTimeout(_gT); _gT = setTimeout(function () { guardarYa(); }, 250); };
+var _nbE86 = nbEmpuja;
+nbEmpuja = function () { var r = _nbE86.apply(this, arguments); try { if (NB.on && NB.listo) guardarYa(); } catch (e) {} return r; };
+var _nbA86 = nbAplica;
+nbAplica = function (docs, primera) { if (primera && NBC86.prim) primera = false; return _nbA86.call(this, docs, primera); };
+var _nbP86 = nbPrimera;
+nbPrimera = function (docs) {
+  if (NBC86.cargando) { var a = arguments, self = this; setTimeout(function () { nbPrimera.apply(self, a); }, 60); return; }
+  var c0 = NBC86.C0; NBC86.C0 = null;
+  try { if (c0 && c0.C && NB.user && c0.u === NB.user.uid && c0.dia === iso(TODAY) && S.diaNube === iso(TODAY) && (docs || []).some(function (x) { return !x.removed; })) { NB.C = c0.C; NBC86.prim = true; } } catch (e) {}
+  try { return _nbP86.apply(this, arguments); } finally { NBC86.prim = false; }
+};

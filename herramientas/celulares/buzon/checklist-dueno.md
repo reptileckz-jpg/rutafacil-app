@@ -72,7 +72,7 @@
 - ✅ Transferencia que sí llegó (0812)
 - ⚠️ Pasar al banco y retiro en efectivo bien; por transferencia ya baja el banco, con tarjeta no (1424); aportes sin botón a la vista (1245)
 - ⚠️ Cierre de caja: no ajusta el faltante (0912)
-- ⚠️ Cerrar el mes: suma bien y protege el mes, pero no avisa del cierre del dueño sin recibir (1839)
+- ⚠️ Cerrar el mes: avisa bien si el cierre atrasado ya salió; si está escondido, dice que no falta nada (1854)
 - ⚠️ Descuento de taras al sueldo: avisa que lo hizo, pero no lo descuenta (1806)
 - ⚠️ Adelantos: anular o corregir no cambia el descuento, y deja la caja en negativo sin avisar (1823)
 - ⚠️ Extras (bonos): se suman bien, pero no se pueden quitar después (1826)
@@ -105,6 +105,7 @@
 ## Diseño
 - ⚠️ Textos y botones que no caben: Gastos fijos, Gastos, Vehículos, Cargas, Bodega (1736)
 - ⚠️ Diseño en pantallas de reparto, vistas con el dueño repartiendo (1748)
-- ⬜ Diseño con la cuenta del chofer
-- ⚠️ El dueño sale a repartir: su cierre no salió en 2 de 3 rutas; se guarda, pero cuesta recibirlo (1834)
+- ⚠️ Diseño con la cuenta del chofer: 4 pestañas antes de iniciar el día, sin textos cortados pero desiguales; falta verlo en ruta (1854)
+- ⚠️ Diseño con el celular acostado: botones que tapan y poco espacio (1854)
+- ⚠️ El dueño sale a repartir: su cierre no sale si `chofHoy` ya era el dueño; causa confirmada (1854)
 - ⚠️ Venta rápida: cobra bien, pero la caja vacía que no regresan se pierde (1815)

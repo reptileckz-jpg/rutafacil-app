@@ -379,3 +379,19 @@ render = function () {
   } catch (e) {}
   return _rdF85.apply(this, arguments);
 };
+
+/* 24) Bloque 1541/1547:
+   - Contar bodega: si SOBRA fruta ya se puede escoger "Regresó de una ruta y no se anotó".
+   - Cerrar el mes: el primer paso avisa de cierres sin recibir y sueldos sin pagar antes de cerrar.
+*/
+try { if (typeof MOT82 !== 'undefined' && MOT82.indexOf('Regresó de una ruta y no se anotó') < 0) MOT82.splice(MOT82.length - 1, 0, 'Regresó de una ruta y no se anotó', 'Sobró: se contó mal antes'); } catch (e) {}
+try {
+  var _mes85 = WZ.mes.pasos[0].html;
+  WZ.mes.pasos[0].html = function (d) {
+    var h = _mes85.apply(this, arguments), L = [];
+    try { var A = atrasLista93(); if (A.length) L.push('Hay ' + A.length + ' cierre' + (A.length === 1 ? '' : 's') + ' sin recibir (' + money(A.reduce(function (s, x) { return s + num(x.ef); }, 0)) + ' en efectivo). Recíbelo' + (A.length === 1 ? '' : 's') + ' en Rutas.'); } catch (e) {}
+    try { var Z = szAtr85(); if (Z.length) L.push('Debes sueldos a ' + Z.length + ' persona' + (Z.length === 1 ? '' : 's') + '. Págalos en Personal.'); } catch (e) {}
+    return (L.length ? '<div class="card alert"><b>⚠️ Antes de cerrar</b>' + L.map(function (x) { return '<div class="lbl" style="margin-top:4px">' + esc(x) + '</div>'; }).join('') + '</div>' : '<div class="card"><div class="lbl">✓ No hay cierres sin recibir ni sueldos atrasados.</div></div>') + h;
+  };
+} catch (e) {}
+/* (el aviso del cierre atrasado ya existía en avisos) */

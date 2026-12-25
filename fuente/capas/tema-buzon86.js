@@ -1084,3 +1084,24 @@ toast = function (m) {
   } catch (e) {}
   var a = Array.prototype.slice.call(arguments); a[0] = m; return _toast86L.apply(this, a);
 };
+
+/* 52) (0545 #3, 0601 #5, 0603 #2) HUECO · la segunda vuelta no revisaba si salía a perder: viaje160 se salta las rutas que ya tienen
+       ventas. Al tocar "Iniciar otra vuelta" se calcula solo con lo que lleva en el camión y los clientes que faltan; si pierde o deja
+       poco, se le pregunta al chofer y al dueño le llega URGENTE. */
+function perdV2_86() {
+  if (S.role !== 'rep' || !S.salida || !S.salida.ok) return null;
+  var L = S.log, St = S.stops, sv = S.sv || [];
+  try {
+    S.log = []; S.stops = (St || []).filter(function (s) { return s && !s.done; }).concat(sv.map(function (id) { return { c: id }; }));
+    return viaje160(S.chofHoy);
+  } catch (e) { return null; } finally { S.log = L; S.stops = St; }
+}
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="sviniciar"]'); if (!b) return;
+  var v = null; try { v = perdV2_86(); } catch (er) {}
+  if (!v || !v.malo) return;
+  if (!confirm('⚠️ ' + perdTit86(v) + ' (otra vuelta).\n\n' + perdTxt86(v) + '\n\nAceptar = salgo así (le llega aviso al administrador)\nCancelar = cargo más')) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+  try {
+    avUno86('URGENTE: ' + chofN(S.chofHoy) + ' salió a otra vuelta (' + fCorta91(iso(TODAY)) + ' ' + hhmm() + ') con ' + v.cajas + ' caja' + (v.cajas === 1 ? '' : 's') + (v.kg ? ' y ' + n65(v.kg) + ' kg' : '') + ': ' + (v.gana < 0 ? 'sale con pérdida (' + money(v.gana) + ').' : 'casi no deja ganancia (solo ' + money(v.gana) + ').') + (v.min != null ? ' Para ' + (v.gana < 0 ? 'no perder hacían falta ' + v.min : 'ganar algo hacían falta ' + v.minG) + ' cajas.' : ''));
+  } catch (er) {}
+}, true);

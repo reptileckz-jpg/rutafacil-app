@@ -2630,3 +2630,64 @@ cmObj = function () {
 };
 var _cvL86 = cvListo;
 cvListo = function (c) { try { if (c && (c.quien86 === 'prov' || c.quien86 === 'flete') && !faltaPk(c)) return true; } catch (e) {} return _cvL86.apply(this, arguments); };
+
+/* 122) (1159 #8, 1201 #2) Si el chofer escribe más vacías de las que el cliente puede regresar, el número bajaba solo con un aviso que
+         se iba en un segundo. Ahora queda escrito abajo del número por qué se bajó, y qué hacer si el cliente sí regresó cajas de más. */
+var _t5A86 = tope5Aplica;
+tope5Aplica = function (avisa) {
+  var r = _t5A86.apply(this, arguments);
+  try { if (r && S.d) { var t = tope5(S.d); S.d.tope86 = t ? tope5Txt(t) : ''; } } catch (e) {}
+  return r;
+};
+var _rdT86 = render;
+render = function () {
+  var r = _rdT86.apply(this, arguments);
+  try {
+    if (S.role === 'rep' && S.d && S.d.tope86) {
+      var el = document.getElementById('dV'); if (el && !document.getElementById('tope86')) {
+        var box = el.closest('.field') || el.parentElement, n = document.createElement('div'); n.id = 'tope86'; n.className = 'lbl'; n.style.cssText = 'color:var(--danger);font-weight:700;margin-top:4px';
+        n.textContent = 'Se bajó a ' + num(S.d.V) + '. ' + S.d.tope86 + '. Si el cliente te dio más cajas, anótalo en una nota para el administrador.';
+        box.after(n);
+      }
+    }
+  } catch (e) {}
+  return r;
+};
+
+/* 123) (1159 #7, 1201 #3) Entrega empezada y la app se cerró antes de guardar: al volver salía en blanco y no avisaba. Ahora la app
+         recuerda lo que el chofer iba escribiendo (en el celular) y, al volver a esa entrega, ofrece "Seguir donde te quedaste". */
+var DR86 = 'pnDraft86';
+function dr86Key() { try { var c = curCli(); return c ? iso(TODAY) + '|' + S.chofHoy + '|' + c.id : ''; } catch (e) { return ''; } }
+function dr86Guarda() {
+  try { if (S.role !== 'rep' || !S.tab || S.tab.rep !== 'entrega' || !S.d) return; var k = dr86Key(); if (!k) return;
+    localStorage.setItem(DR86, JSON.stringify({ k: k, d: S.d, t: Date.now() })); } catch (e) {}
+}
+function dr86Lee() { try { var x = JSON.parse(localStorage.getItem(DR86) || 'null'); return x && x.k === dr86Key() ? x : null; } catch (e) { return null; } }
+function dr86Borra() { try { localStorage.removeItem(DR86); } catch (e) {} }
+document.addEventListener('input', function () { setTimeout(dr86Guarda, 0); }, true);
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act]'); if (!b) return;
+  var a = b.dataset.act;
+  if (a === 'dr86si') { var x = dr86Lee(); if (x && x.d) { S.d = x.d; S.dr86No = dr86Key(); render(); toast('Listo: sigue donde te quedaste'); } e.stopImmediatePropagation(); return; }
+  if (a === 'dr86no') { dr86Borra(); S.dr86No = dr86Key(); render(); e.stopImmediatePropagation(); return; }
+  if (S.role === 'rep' && S.tab && S.tab.rep === 'entrega') setTimeout(dr86Guarda, 0);
+}, true);
+var _rdDr86 = render;
+render = function () {
+  var r = _rdDr86.apply(this, arguments);
+  try {
+    if (S.role !== 'rep' || !S.tab || S.tab.rep !== 'entrega' || !S.d || document.getElementById('dr86')) return r;
+    var x = dr86Lee(); if (!x || S.dr86No === x.k) return r;
+    if (JSON.stringify(x.d) === JSON.stringify(S.d)) { S.dr86No = x.k; return r; }
+    if (Date.now() - num(x.t) < 4000) return r; /* lo que acaba de escribir en esta misma sesión */
+    var m = document.querySelector('main'); if (!m) return r;
+    var c = document.createElement('div'); c.id = 'dr86'; c.className = 'card alert'; c.style.cssText = 'padding:12px 14px';
+    c.innerHTML = '<b>Esta entrega se quedó a medias</b><div style="font-size:15px">La app se cerró antes de guardar. Tenías: ' + num(x.d.R) + ' cajas de roatán, ' + num(x.d.M) + ' kg de macho' + (num(x.d.abono) ? ', abono ' + money(num(x.d.abono)) : '') + '.</div>'
+      + '<div style="display:flex;gap:8px;margin-top:8px"><button class="btn" data-act="dr86si" style="min-height:52px">Seguir donde te quedaste</button><button class="btn ghost" data-act="dr86no" style="min-height:52px">Empezar de nuevo</button></div>';
+    m.insertBefore(c, m.firstChild);
+  } catch (e) {}
+  return r;
+};
+/* al guardar la entrega se borra */
+var _eG86d = typeof entGuardar === 'function' ? entGuardar : null;
+window.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-act="confok"],[data-act="entok"],[data-act="guardar"]'); if (b && S.role === 'rep') setTimeout(function () { if (!S.tab || S.tab.rep !== 'entrega') dr86Borra(); }, 50); }, true);

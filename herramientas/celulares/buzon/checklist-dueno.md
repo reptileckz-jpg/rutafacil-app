@@ -185,3 +185,7 @@
 - ✅ Pagar varias semanas atrasadas con adelanto y arrastre (0755)
 - ⚠️ Cliente "Cerrado" que debe pasar a la ruta de mañana: no pasó (0755)
 - ⚠️ Cerrar la app a la fuerza después de un abono: 4 de 8 mal en la 1.0.125 (0808)
+- ⚠️ Cerrar la app del chofer después de vender: 4 de 7 ventas perdidas en la 1.0.125 (0839)
+- ⚠️ Recibir un cierre con dinero de más y cajas de menos: solo ofrece culpar al chofer o merma (0839)
+- ⚠️ Cobrarle a un empleado con "Extra" y signo menos: se lo suma (0839)
+- ✅ Pagar la semana después de recibir el último cierre (0839)

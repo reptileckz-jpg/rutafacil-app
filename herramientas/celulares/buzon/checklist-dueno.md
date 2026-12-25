@@ -159,3 +159,6 @@
 - ✅ Encargado: no puede pagarse, quitarse faltantes, retirar ni ver Cuadre y Estadísticas (0159)
 - ⚠️ URGENTE Segunda vuelta sin recibir: al cambiar de día se marca recibida y pierde su venta (0256)
 - ✅ Dos vueltas recibidas el mismo día: caja y bodega exactas (0247)
+- ✅ Dos vueltas sin recibir ninguna: se juntan en un cierre y se reciben atrasadas exactas (0328)
+- ✅ Cerrar y abrir la app el mismo día con una vuelta sin recibir (0328)
+- ⚠️ Faltante que pasa a la otra semana: sin texto ni desglose completo para el chofer (0328)

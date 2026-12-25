@@ -2978,3 +2978,23 @@ render = function () {
   } catch (e) {}
   return r;
 };
+
+/* 141) (1128 #2) La respuesta del dueño a una petición de mayoreo se perdía: la contestó "No" y días después decía "se acabó el
+         tiempo" (una copia vieja del celular del chofer pisaba la respuesta). Ahora el celular del dueño recuerda sus respuestas y, si
+         una petición regresa a "esperando" o "se acabó el tiempo", la deja otra vez como la contestó. */
+var MR86 = 'pnMayResp86';
+function mr86() { try { return JSON.parse(localStorage.getItem(MR86) || '{}'); } catch (e) { return {}; } }
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="mayok"],[data-act="mayno"]'); if (!b || S.role !== 'admin') return;
+  var L0 = (S.mayPide || []).map(function (p) { return p && p.est; });
+  setTimeout(function () {
+    try { var M = mr86(); (S.mayPide || []).forEach(function (p, i) { if (p && (p.est === 'ok' || p.est === 'no') && L0[i] !== p.est) M[p.c + '|' + p.t] = p.est; }); localStorage.setItem(MR86, JSON.stringify(M)); } catch (er) {}
+  }, 0);
+}, true);
+var _rdMr86 = render;
+render = function () {
+  try {
+    if (S.role === 'admin') { var M = mr86(), ch = false; (S.mayPide || []).forEach(function (p) { var k = p && (p.c + '|' + p.t); if (k && M[k] && p.est !== M[k] && (p.est === 'pend' || p.est === 'tiempo')) { p.est = M[k]; ch = true; } }); }
+  } catch (e) {}
+  return _rdMr86.apply(this, arguments);
+};

@@ -182,3 +182,5 @@
 - ✅ Bajar el kilometraje de un vehículo: al chofer le sugiere el corregido (0740)
 - ⚠️ Aviso de salir a perder: bien en la primera vuelta; en la segunda no avisa (0740)
 - ⚠️ Ficha del cliente: "Pagos de hoy" muestra pagos de otros días (0740)
+- ✅ Pagar varias semanas atrasadas con adelanto y arrastre (0755)
+- ⚠️ Cliente "Cerrado" que debe pasar a la ruta de mañana: no pasó (0755)

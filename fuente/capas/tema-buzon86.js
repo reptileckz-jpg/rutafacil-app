@@ -82,3 +82,26 @@ anularHaz = function () {
 /* 6) Avisos de sueldos atrasados viejos (1736 #6): los que guardó la versión anterior en la lista de avisos se quitan; ahora se calculan al momento. */
 var _rdV86 = render;
 render = function () { try { if (S.avPrecio && S.avPrecio.length) { var n = S.avPrecio.length; S.avPrecio = S.avPrecio.filter(function (a) { return !(typeof a === 'string' && /de sueldo a .*no se le paga desde/.test(a)); }); } } catch (e) {} return _rdV86.apply(this, arguments); };
+
+/* 7) Encargado (1756 #2, #3, #4):
+      - sin permiso de pagos: no ve los sueldos en "Lo que va a salir", ni "Quitar"/"Ya lo pagué" de los gastos fijos;
+      - en Inicio no ve el neto, la ganancia ni el costo de la fruta. */
+var _rdE86 = render;
+render = function () {
+  var r = _rdE86.apply(this, arguments);
+  try {
+    if (S.role === 'admin' && typeof enc83 === 'function' && enc83()) {
+      var m = document.querySelector('main'); if (!m) return r; var pag = encP83('pagos');
+      if (!pag) {
+        m.querySelectorAll('[data-act="fijodel"],[data-act="fijodespagar"],[data-act="fijopag"],[data-act="fijopag84b"]').forEach(function (b) { b.style.display = 'none'; });
+        m.querySelectorAll('[data-act="salirgo"]').forEach(function (b) { if (/sueldo|aguinaldo|finiquito|nómina/i.test(b.textContent || '')) b.style.display = 'none'; });
+        m.querySelectorAll('.row').forEach(function (x) { if (/^\s*(Sueldos?|Nómina|Aguinaldo)/i.test(x.textContent || '') && !x.querySelector('button')) x.style.display = 'none'; });
+      }
+      if (S.tab && S.tab.admin === 'inicio') m.querySelectorAll('.card,.row,.kpi,[data-x]').forEach(function (x) {
+        if (x.closest('[data-x="atr93c"]')) return;
+        if (/\bNeto\b|Ganancia|ganancia del día|ganaste|Costo de la fruta|cuesta la fruta|costó la fruta/i.test(x.textContent || '') && (x.textContent || '').length < 400) x.style.display = 'none';
+      });
+    }
+  } catch (e) {}
+  return r;
+};

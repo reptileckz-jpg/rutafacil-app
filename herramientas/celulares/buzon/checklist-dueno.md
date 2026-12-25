@@ -135,3 +135,7 @@
 - ✅ Cierre de la ruta del dueño: ya no se borra ni se esconde al cambiar de chofer (2331)
 - ⚠️ Cerrar la app a media ruta: conserva ventas, pero deja 0 cajas y cambia el vehículo (2331)
 - ⚠️ Reparación de rutas repetidas: la caja queda bien, pero cambia de fecha una venta real (2341)
+- ⚠️ Anular gasolina falsa el mismo día: no se la cobra al chofer (2348)
+- ✅ Nómina: pregunta por días sin ruta, faltas y arrastre de faltantes (2348)
+- ⚠️ Odómetro mal puesto: el chofer no puede corregirlo y al dueño le cuesta encontrarlo (2348)
+- ✅ Tarjeta que no llegó: se le cobra completa al chofer (2348)

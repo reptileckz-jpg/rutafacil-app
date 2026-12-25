@@ -2040,3 +2040,49 @@ window.addEventListener('click', function (e) {
     } else { render(); }
   } catch (er) { console.error('88', er); }
 }, true);
+
+/* 89) (1214 #1-#4) Estadísticas contra Cuadre:
+       - Los abonos cobrados en la bodega (S.cobros) no entraban en Estadísticas: ahora sí, igual que en el Cuadre.
+       - "Gastos fijos de 24 días": contaba solo los días con movimiento. Ahora cuenta los días del periodo (el mes completo, o hasta hoy
+         si es el mes en curso), igual que el Cuadre.
+       - "Compras (fruta)" era el costo de lo vendido: ahora dice "Costo de la fruta vendida". */
+var _h82_86 = hist82;
+hist82 = function () {
+  var L = _h82_86.apply(this, arguments);
+  try {
+    var by = {}; L.forEach(function (r) { by[r.d] = r; });
+    (S.cobros || []).forEach(function (x) {
+      if (!x || !x.f || +x.c === 0 || x.n === 'viaje' || x.n === 'Venta local' || x.f > iso(TODAY)) return;
+      var r = by[x.f]; if (!r) { r = by[x.f] = { d: x.f, R: 0, M: 0, iR: 0, iM: 0, gR: 0, gM: 0, gc: 0, gk: 0, gv: 0, gm: 0, go: 0, mR: 0, mM: 0, mv: 0, cr: 0, ab: 0, pp: 0, ing: 0, gan: 0, gt: 0 }; L.push(r); }
+      r.ab = Math.round(num(r.ab) + num(x.m));
+    });
+    L.sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
+  } catch (e) {}
+  return L;
+};
+function diasAn86() {
+  var an = S.an || {}, hoy = iso(TODAY);
+  try {
+    if (an.tipo === 'dia') return 1;
+    if (an.tipo === 'mes') { var y = +an.mes.slice(0, 4), m = +an.mes.slice(5, 7), dm = new Date(y, m, 0).getDate(); return an.mes === hoy.slice(0, 7) ? +hoy.slice(8, 10) : (an.mes > hoy.slice(0, 7) ? 0 : dm); }
+    var yy = +an.anio; if (String(yy) === hoy.slice(0, 4)) { return Math.round((dOf(hoy) - new Date(yy, 0, 1)) / 864e5) + 1; } return (yy % 4 === 0 ? 366 : 365);
+  } catch (e) { return 30; }
+}
+var _rsH86 = resumenHTML;
+resumenHTML = function () {
+  var rows = filtroRows(); if (!rows.length) return _rsH86.apply(this, arguments);
+  var h = _rsH86.apply(this, arguments);
+  try {
+    var n = rows.length, dd = diasAn86(); if (!dd || dd === n) return h.replace('>Compras (fruta)<', '>Costo de la fruta vendida<');
+    var fj0 = Math.round(fijoMes() * n / 30.4), fj1 = Math.round(fijoMes() * dd / 30.4), df = fj1 - fj0;
+    h = h.replace('Gastos fijos de ' + n + ' días', 'Gastos fijos de ' + dd + ' días').replace('−' + money(fj0), '−' + money(fj1));
+    var t = { ing: 0, gan: 0, gt: 0, mv: 0, cr: 0, ab: 0, pp: 0 }; rows.forEach(function (r) { for (var k in t) t[k] += num(r[k]); });
+    var c0 = t.gan - t.gt - t.mv - fj0, c1 = c0 - df, e0 = c0 - t.cr + t.ab + t.pp, e1 = e0 - df;
+    h = h.replace(money(c0), money(c1)).replace(money(e0), money(e1));
+    return h.replace('>Compras (fruta)<', '>Costo de la fruta vendida<');
+  } catch (e) { return h; }
+};
+
+/* 90) (1214 #8) La meta decía "-459% de ganancia": si el mes va en pérdida, ahora dice "vas en pérdida". */
+var _mL86 = metaLinea;
+metaLinea = function () { var h = _mL86.apply(this, arguments); try { h = h.replace(/-\d+% de ganancia/, 'vas en pérdida'); } catch (e) {} return h; };

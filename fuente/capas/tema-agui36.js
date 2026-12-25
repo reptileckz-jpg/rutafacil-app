@@ -103,11 +103,12 @@ hoyTareas = function () {
 };
 /* ---------- recibo de pago ---------- */
 function rec36Img(tit, c, lineas, total) {
-  var W = 460, H = 150 + lineas.length * 30, cv = document.createElement('canvas'); cv.width = W; cv.height = H; var x = cv.getContext('2d');
+  var W = 460, H = 170 + lineas.length * 30 + sum(lineas, function (l) { return Math.floor(String(l[0]).length / 34) * 20; }), cv = document.createElement('canvas'); cv.width = W; cv.height = H; var x = cv.getContext('2d');
   x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.fillStyle = '#1E2A1A'; x.font = 'bold 22px sans-serif'; x.fillText(String((S.cfg || {}).nombre || 'Plátanos Nietos'), 20, 36);
   x.font = '15px sans-serif'; x.fillStyle = '#555'; x.fillText('Recibo de pago · ' + fmtF(iso(TODAY)) + ' ' + hhmm(), 20, 58);
   x.fillStyle = '#111'; x.font = 'bold 18px sans-serif'; x.fillText(String(c.n || ''), 20, 88); x.font = '15px sans-serif'; x.fillText(tit, 20, 108);
-  var y = 138; lineas.forEach(function (l) { x.fillStyle = '#333'; x.font = '15px sans-serif'; x.fillText(String(l[0]).slice(0, 40), 20, y); x.textAlign = 'right'; x.fillText(String(l[1]), W - 20, y); x.textAlign = 'left'; y += 28; });
+  /* 86 (1214 #5): el texto largo pasa a otra línea en vez de cortarse */
+  var y = 138; lineas.forEach(function (l) { x.fillStyle = '#333'; x.font = '15px sans-serif'; var v = String(l[1]), vw = x.measureText(v).width, mx = W - 50 - vw, ws = String(l[0]).split(' '), ln = '', LN = []; ws.forEach(function (w) { var t = ln ? ln + ' ' + w : w; if (x.measureText(t).width > mx && ln) { LN.push(ln); ln = w; } else ln = t; }); if (ln) LN.push(ln); LN.forEach(function (t, i) { x.fillText(t, 20, y); if (i === 0) { x.textAlign = 'right'; x.fillText(v, W - 20, y); x.textAlign = 'left'; } y += i < LN.length - 1 ? 20 : 28; }); });
   x.strokeStyle = '#ccc'; x.beginPath(); x.moveTo(20, y - 16); x.lineTo(W - 20, y - 16); x.stroke();
   x.font = 'bold 20px sans-serif'; x.fillStyle = '#111'; x.fillText('Total pagado', 20, y + 8); x.textAlign = 'right'; x.fillText(money(total), W - 20, y + 8); x.textAlign = 'left';
   return cv.toDataURL('image/png');
@@ -130,7 +131,7 @@ var REC36 = {};
 window.addEventListener('click', function (e) {
   var b = e.target.closest && e.target.closest('[data-act="pagarsz"]'); if (!b || S.role !== 'admin') return;
   var c = chById118(b.dataset.id); if (!c) return;
-  var lineas = []; try { var d = document.createElement('div'); d.innerHTML = szDesg(c); Array.prototype.forEach.call(d.querySelectorAll('.row'), function (r) { var ch = r.children; if (ch.length >= 2) lineas.push([ch[0].textContent.trim(), ch[ch.length - 1].textContent.trim()]); }); } catch (er) {}
+  var lineas = []; try { var d = document.createElement('div'); d.innerHTML = szDesg(c); var fin86 = false; Array.prototype.forEach.call(d.querySelectorAll('.row'), function (r) { if (fin86) return; var ch = Array.prototype.filter.call(r.children, function (z) { return z.tagName !== 'BUTTON'; }); if (ch.length < 2) return; var tx = function (z) { return Array.prototype.map.call(z.childNodes, function (n) { return n.textContent; }).join(' ').replace(/\s+/g, ' ').trim(); }; var l0 = tx(ch[0]), l1 = tx(ch[ch.length - 1]); lineas.push([l0, l1]); if (/^(Total|A pagar|Le pagas|Toca pagarle|Pagar)/i.test(l0)) fin86 = true; }); /* 86 (1214 #5): sin el botón Quitar, sin texto pegado y nada después del total */ } catch (er) {}
   REC36 = { id: c.id, n0: (S.pagosSueldo || []).length, lineas: lineas };
-  setTimeout(function () { try { var L = S.pagosSueldo || []; if (L.length > REC36.n0) { var p = L[L.length - 1]; if (+p.ch === +REC36.id) { rec36Abre(c, p.n || 'Pago de la semana', REC36.lineas.slice(0, 12), num(p.m)); render(); } } } catch (er) {} }, 60);
+  setTimeout(function () { try { var L = S.pagosSueldo || []; if (L.length > REC36.n0) { var p = L[L.length - 1]; if (+p.ch === +REC36.id) { var LL = REC36.lineas.slice(0, 14); try { var q = p.det86 && num(p.det86.queda); if (q > 0.005) LL.push(['Queda debiendo para la otra semana', money(q)]); } catch (er) {} rec36Abre(c, p.n || 'Pago de la semana', LL, num(p.m)); render(); } } } catch (er) {} }, 60);
 }, true);

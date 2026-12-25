@@ -154,8 +154,9 @@
 - ✅ Transferencia que no llegó: se le cobra al chofer (0106)
 - ⚠️ Recibir cierre: no enseña lo cobrado por transferencia ni lo fiado (0106)
 - ✅ Kilos vendidos sin anotar: se descubren al pesar (0106)
-- ⚠️ Encargado: los avisos falsos viejos no se limpian (0358); falta repetir límite por día, pagos a proveedor y merma en 1.0.121
-- ⚠️ Regreso de vacaciones: no enseña lo que gastó el encargado ni pide cuentas del efectivo (0159)
+- ✅ Encargado en 1.0.121: límite por día, avisos de pagos, merma y anulación de gastos (0422)
+- ⚠️ Encargado: los avisos falsos viejos no se limpian (0355) y descuenta fruta con "Ya no está" (0422)
+- ⚠️ Regreso de vacaciones: cuenta 266 cosas falsas y no pide cuentas del efectivo (0422)
 - ✅ Encargado: no puede pagarse, quitarse faltantes, retirar ni ver Cuadre y Estadísticas (0159)
 - ⚠️ URGENTE Segunda vuelta sin recibir: ya no copia dinero, pero desaparece de pendientes y no se puede recibir (0357)
 - ✅ Dos vueltas recibidas el mismo día: caja y bodega exactas (0247)
@@ -163,3 +164,4 @@
 - ✅ Cerrar y abrir la app el mismo día con una vuelta sin recibir (0328)
 - ⚠️ Faltante que pasa a la otra semana: sin texto ni desglose completo para el chofer (0328)
 - ⚠️ Estadísticas, "Hoy por canal": no cuenta la primera vuelta (0347)
+- ✅ Reparación de vueltas dañadas: caja, venta, fruta y comisión exactas; falta que corra sola en el celular del dueño (0422)

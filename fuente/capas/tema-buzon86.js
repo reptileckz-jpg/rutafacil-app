@@ -2569,3 +2569,45 @@ render = function () {
   } catch (e) {}
   return r;
 };
+
+/* 117) (1111 #1) Fruta verde de hace 147 días sin ningún aviso: la bodega decía 65 cajas y 3,270 kg verdes y el pronóstico las
+         contaba. Ahora, si hay fruta verde y la última carga llegó hace más de 15 días, sale un aviso para contar la bodega. */
+function verdeVieja86() {
+  try {
+    var I = S.inv || {}, R = num(I.verdes), M = num(I.kgVerde); if (!(R > 0 || M > 0)) return null;
+    var f = (S.cargas || []).map(function (c) { return c && c.fecha; }).filter(function (x) { return x && fechaOk118(String(x).slice(0, 10)); }).sort().slice(-1)[0];
+    if (!f) return null; var d = Math.round((TODAY - dOf(String(f).slice(0, 10))) / 864e5); if (d <= 15) return null;
+    return { R: R, M: M, d: d };
+  } catch (e) { return null; }
+}
+var _av86vv = avisos;
+avisos = function () {
+  var a = _av86vv.apply(this, arguments);
+  try { if (S.role === 'admin') { var v = verdeVieja86(); if (v) a.push('Bodega: la app tiene ' + [v.R ? v.R + ' cajas de roatán' : '', v.M ? n65(v.M) + ' kg de macho' : ''].filter(Boolean).join(' y ') + ' verdes, y la última carga llegó hace ' + v.d + ' días. Cuenta la bodega para que el pronóstico no las cuente si ya no están.'); } } catch (e) {}
+  return a;
+};
+
+/* 118) (1112 #1) Fruta mala: el cierre del chofer recordaba "Fruta mala que debes traer: 1 caja" pero dejaba mandar sin contestar.
+         Ahora, al mandar el cierre, pregunta si la trae. Si dice que no, al dueño le llega URGENTE (al recibir se le pide contarla). */
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="enviar"]'); if (!b || S.role !== 'rep' || !S.cierre || S.cierre.sent || S.cierre.fmOk86) return;
+  try {
+    var n = typeof fm66N === 'function' ? fm66N(S.chofHoy) : 0; if (!(n > 0)) return;
+    var si = confirm('¿Traes en el camión las ' + n + ' caja' + (n === 1 ? '' : 's') + ' con fruta mala del cambio?\n\nAceptar = sí, las traigo\nCancelar = no las traigo');
+    S.cierre.fmOk86 = si ? 'si' : 'no';
+    if (!si) { S.avPrecio = S.avPrecio || []; S.avPrecio.push('URGENTE: ' + chofN(S.chofHoy) + ' dice que NO trae ' + n + ' caja' + (n === 1 ? '' : 's') + ' con fruta mala del cambio a cliente. Pregúntale qué pasó.'); }
+  } catch (er) {}
+}, true);
+
+/* 119) (1112 #3) Bloqueado para fiar aunque en la misma entrega liquida lo que debía: El Jarocho debía $82 viejos, pagaba con
+         "Liquidar" y seguía "solo de contado". Si en esta entrega abona todo lo que debía, ya no cuenta la deuda vieja para bloquear. */
+var _cB86 = credBloq;
+credBloq = function (c) {
+  var r = _cB86.apply(this, arguments);
+  try {
+    if (!r || !c || !S.d || S.role !== 'rep' || !/deuda de hace|moroso|ya debe/.test(r)) return r;
+    var st = S.stops && S.stops[S.cur]; if (!st || +st.c !== +c.id) return r;
+    if (num(c.cred) > 0.005 && num(S.d.abono) >= num(c.cred) - 0.005) return '';
+  } catch (e) {}
+  return r;
+};

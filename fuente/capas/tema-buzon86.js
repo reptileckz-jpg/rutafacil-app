@@ -2251,3 +2251,34 @@ anularPide = function (tipo) {
   try { if (tipo === 'g' && S.role === 'admin' && typeof enc83 === 'function' && enc83()) { toast('El encargado no puede anular gastos. Pídeselo al dueño.'); return; } } catch (e) {}
   return _aP86.apply(this, arguments);
 };
+
+/* 102) (0859 #4) El estado de cuenta del proveedor no cuadraba: cargas $21,100 menos pagos listados $18,000 daba $3,100, pero el
+        saldo decía $2,540.43. Lo pagado al registrar la carga (sin renglón de pago) no salía en la lista. Ahora sale como
+        "pagado al registrar la carga", y lo que se comparte por WhatsApp también lo trae. No cambia ningún saldo. */
+function provSuelto86(n) {
+  var L = [];
+  try {
+    (S.cargas || []).forEach(function (c) {
+      var x = provDeCarga(c, n); if (!x) return;
+      var lis = sum((c.pagos || []).filter(function (p) { return p.prov === n; }), function (p) { return num(p.m); });
+      var d = r2(num(x.pag) - lis); if (d > 0.005) L.push({ f: c.fecha, m: d });
+    });
+  } catch (e) {}
+  return L;
+}
+var _pE86 = provEstadoHTML;
+provEstadoHTML = function (n) {
+  var h = _pE86.apply(this, arguments);
+  try {
+    var L = provSuelto86(n); if (!h || !L.length || h.indexOf('data-x="psu86"') > -1) return h;
+    var add = '<div class="lbl" data-x="psu86" style="margin-top:6px"><b>Pagado al registrar la carga</b></div>' + L.slice().reverse().map(function (p) { return rw(fmtF(p.f), money(p.m)); }).join('');
+    var k = '<div class="row" style="min-height:48px"><b>Saldo</b>', i = h.indexOf(k);
+    return i > -1 ? h.slice(0, i) + add + h.slice(i) : h;
+  } catch (e) { return h; }
+};
+var _pT86 = provEdoTxt;
+provEdoTxt = function (n) {
+  var t = _pT86.apply(this, arguments);
+  try { var L = provSuelto86(n); if (L.length) t += '\nPagado al registrar la carga: ' + L.map(function (p) { return fmtF(p.f) + ' ' + money(p.m); }).join(', '); } catch (e) {}
+  return t;
+};

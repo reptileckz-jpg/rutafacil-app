@@ -2282,3 +2282,22 @@ provEdoTxt = function (n) {
   try { var L = provSuelto86(n); if (L.length) t += '\nPagado al registrar la carga: ' + L.map(function (p) { return fmtF(p.f) + ' ' + money(p.m); }).join(', '); } catch (e) {}
   return t;
 };
+
+/* 103) (0859 #11) Estadísticas → Gastos → "Registrado hoy" sumaba todo el historial (sueldos $6,223.78, mensualidad $12,160).
+        Ahora solo cuenta los gastos con fecha de hoy y que no están anulados. */
+var _rdRH86 = render;
+render = function () {
+  var r = _rdRH86.apply(this, arguments);
+  try {
+    if (S.role !== 'admin') return r;
+    var t = Array.prototype.filter.call(document.querySelectorAll('main .card'), function (c) { var b = c.querySelector('b'); return b && b.textContent === 'Registrado hoy' && !c.dataset.rh86; })[0];
+    if (!t) return r;
+    var hoy = iso(TODAY), o = {};
+    (S.gastos || []).forEach(function (g) { if (g && !g.anul && !g.tmp && (g.f || g.f82) === hoy) o[g.t] = r2((o[g.t] || 0) + num(g.m)); });
+    var btn = t.querySelector('button'), ks = Object.keys(o);
+    t.dataset.rh86 = 1;
+    t.innerHTML = '<b>Registrado hoy</b>' + (ks.length ? ks.map(function (k) { return rw(esc(k), money(o[k])); }).join('') : '<div class="lbl">Todavía no hay gastos nuevos hoy.</div>');
+    if (btn) t.appendChild(btn);
+  } catch (e) {}
+  return r;
+};

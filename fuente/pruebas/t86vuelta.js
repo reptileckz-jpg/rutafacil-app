@@ -7,4 +7,6 @@ let r=await p.evaluate(()=>{S.role='rep';S.chofHoy=S.choferes.filter(c=>c.puesto
 if(!r.inp){r=await p.evaluate(()=>{for(let i=0;i<8&&!document.getElementById('salR');i++){S.salida.paso=i;render()}var inp=document.getElementById('salR');var n=document.getElementById('ot86');return {inp:!!inp,paso:S.salida.paso,nota:n&&n.textContent,lab:document.querySelector('label[for=salR]').textContent}})}
 ok(r.inp&&/Ya llevas 1 caja/.test(r.nota||''),'avisa que ya trae 1 caja',r);ok(/SUBES de más/.test(r.lab||''),'el campo dice "que SUBES de más"',r);
 r=await p.evaluate(()=>{S.inv.reparto=0;render();return !!document.getElementById('ot86')});ok(!r,'sin fruta en el camión no sale el aviso');
+r=await p.evaluate(()=>{S.inv.reparto=2;S.salida.R=0;salPon124(6);render();var rs=document.querySelector('main .card.good');return rs&&rs.textContent});
+ok(/2 \(ya traías 2\)/.test(r||''),'"Revisa antes de salir" cuenta lo que ya trae',r&&r.slice(0,200));
 ok(!errs.length,'sin errores',errs);console.log(nOK+' OK · '+nF+' FAIL');await b.close()})();

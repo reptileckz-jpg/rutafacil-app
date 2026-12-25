@@ -186,6 +186,7 @@ render = function () {
     var inp = document.getElementById('salR'); if (!inp) return r;
     var st = inp.closest('.field') || inp.parentElement; if (!st) return r;
     ['salR', 'salM'].forEach(function (id) { var lb = document.querySelector('label[for="' + id + '"]'); if (lb && /que cargas/.test(lb.textContent)) lb.textContent = lb.textContent.replace('que cargas', 'que SUBES de más'); });
+    try { if (salPaso124() === SAL_K124.fin) { var rs = document.querySelector('main .card.good'); if (rs && !rs.dataset.ot86) { rs.dataset.ot86 = 1; Array.prototype.forEach.call(rs.querySelectorAll('.row'), function (rw) { var t = rw.children[0] && rw.children[0].textContent || ''; var v = rw.children[rw.children.length - 1]; if (/Cajas de roatán/.test(t) && v) v.textContent = (num(S.inv.reparto) + num(S.salida.R)) + ' (ya traías ' + Math.round(num(S.inv.reparto)) + ')'; if (/Kilos de macho/.test(t) && v) v.textContent = r2(num(S.inv.repartoKg) + num(S.salida.M)) + ' (ya traías ' + r2(num(S.inv.repartoKg)) + ')'; }); } } } catch (e2) {}
     if (!document.getElementById('ot86')) {
       var d = document.createElement('div'); d.id = 'ot86'; d.className = 'card'; d.style.cssText = 'background:#fff7e0;border:1px solid #e0b040;padding:10px;margin:6px 0;font-weight:600';
       d.textContent = '🚚 Ya llevas ' + Math.round(num(S.inv.reparto)) + ' caja' + (Math.round(num(S.inv.reparto)) === 1 ? '' : 's') + ' y ' + r2(num(S.inv.repartoKg)) + ' kg en el camión (los subiste en "Iniciar otra vuelta"). Escribe abajo solo lo que subes de MÁS; si no subes nada, deja 0.';

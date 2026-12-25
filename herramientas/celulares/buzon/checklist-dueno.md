@@ -93,7 +93,7 @@
 - ⚠️ Pendientes y avisos urgentes (0812, 0841)
 - ✅ Menú y "Así se hace" (1230)
 - ⚠️ Letra grande y modo oscuro: poco contraste en unos textos (0912)
-- ✅ Precios; Ajustes rechaza valores imposibles (1736)
+- ⚠️ Precios: uno escrito sin confirmar ya se cobra (2024); Ajustes rechaza valores imposibles (1736)
 ## El dueño reparte
 - ✅ Armar su ruta con su propio cliente (1522); el conteo sale doble
 - ✅ Entrega fiada y cierre del mismo día (1306)
@@ -109,5 +109,6 @@
 - ⚠️ Diseño en pantallas de reparto, vistas con el dueño repartiendo (1748)
 - ⚠️ Diseño con la cuenta del chofer: 4 pestañas antes de iniciar el día, sin textos cortados pero desiguales; falta verlo en ruta (1854)
 - ⚠️ Diseño con el celular acostado: botones que tapan y poco espacio (1854)
-- ⚠️ El dueño sale a repartir: en la 1.0.114 su cierre sigue sin salir; causa exacta en el reporte (1929)
+- ⚠️ El dueño sale a repartir: en la 1.0.115 su cierre sale y cuadra, falta repetirlo con el dueño como último repartidor (2024)
+- ✅ Dueño y chofer reparten el mismo día: caja, bodega y Cuadre exactos (2024)
 - ⚠️ Venta rápida: cobra bien, pero la caja vacía que no regresan se pierde (1815)

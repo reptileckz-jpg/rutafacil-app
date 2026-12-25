@@ -15,7 +15,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   try{window.open('https://wa.me/52'+t+'?text='+encodeURIComponent(notaTxt(n)),'_blank')}catch(er){}
   n.waOk=true;if(imprOk())tkImprimir(n);toast(imprOk()?'Ticket enviado e impreso':'Ticket enviado por WhatsApp');render();return}
  if(a==='tknowa'){e.stopImmediatePropagation();n.sinTk=true;if(imprOk()){tkImprimir(n);toast('Se le imprimió su ticket')}
-  else{S.avPrecio.push('URGENTE: '+n.cli+' quedó con deuda de '+money(n.cred)+' y se fue SIN ticket (no tiene WhatsApp) · entregó '+chofN(S.chofHoy));toast('Se le avisó al administrador')}render();return}
+  else{S.avPrecio.push('URGENTE: '+n.cli+' quedó con deuda de '+money(n.cred)+(num(n.abono)>0?' (abonó '+money(num(n.abono))+', antes debía '+money(r2(num(n.cred)+num(n.abono)-(num(n.total)-num(n.pago))))+')':'')+' y se fue SIN ticket (no tiene WhatsApp): confírmalo con el cliente · entregó '+chofN(S.chofHoy));toast('Se le avisó al administrador')}render();return}
  if(a==='tkprint'){e.stopImmediatePropagation();tkImprimir(n);toast('Ticket impreso');render();return}
  if(a==='imprdemo'){e.stopImmediatePropagation();S.impr=S.impr||{papel:'58',auto:false};S.impr.con=!S.impr.con;toast(S.impr.con?'Impresora de prueba conectada':'Impresora desconectada');render();return}},true);
 /* en Ajustes: en la demo se puede simular una impresora conectada */

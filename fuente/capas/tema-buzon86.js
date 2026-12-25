@@ -2107,3 +2107,25 @@ window.addEventListener('click', function (e) {
     setTimeout(function () { try { alert('El precio de hoy NO quedó fijo: se siguen cobrando ' + money(num(S.precio.R)) + ' la caja y ' + money(num(S.precio.M)) + ' el kilo (el último confirmado).\n\nPara cambiarlo, escribe el precio y toca "Usar estos precios hoy" y guarda el mayoreo.'); } catch (er) {} }, 30);
   } catch (er) {}
 }, true);
+
+/* 93) (0106 #2, 2024 #1) "Todo cuadra ✓ · Recibiste $54" no decía lo que no fue efectivo: $450 por transferencia y $450 fiados.
+       Ahora, en el último paso de recibir el cierre, sale "Además (no es efectivo)": transferencias, tarjeta, fiado y abonos del día,
+       con cliente y monto. El aviso de "se fue SIN ticket" ya dice cuánto abonó y cuánto debía. */
+function rcNoEfe86() {
+  var L = S.log || [], tr = [], tj = [], fi = [], ab = [];
+  L.forEach(function (l) {
+    if (!l || l.anul) return; var c = cl(l.c), n = c ? c.n : 'Cliente';
+    if (num(l.trans) > 0) tr.push([n, num(l.trans)]); if (num(l.tarj) > 0) tj.push([n, num(l.tarj)]);
+    var f = r2(num(l.total) - num(l.pago)); if (f > 0.005) fi.push([n, f]);
+    if (num(l.abono) > 0) ab.push([n, num(l.abono), 0]);
+  });
+  var row = function (t, A, x) { if (!A.length) return ''; return '<div style="margin-top:6px"><b>' + t + ': ' + money(sum(A, function (a) { return a[1]; })) + '</b>' + A.map(function (a) { return '<div class="lbl">' + esc(a[0]) + ' · ' + money(a[1]) + '</div>'; }).join('') + '</div>'; };
+  var h = row('Por transferencia', tr) + row('Con tarjeta', tj) + row('Fiado', fi) + row('Abonos a deudas', ab, 1);
+  return h ? '<div class="card note" data-x="rcne86" style="padding:10px 12px;margin-top:8px"><b>Además (no es efectivo)</b>' + h + '</div>' : '';
+}
+var _rcH86 = rcHTML;
+rcHTML = function () {
+  var h = _rcH86.apply(this, arguments);
+  try { if (h && S.rcv && S.rcv.p === 3 && h.indexOf('data-x="rcne86"') < 0) { var x = rcNoEfe86(); if (x) { var i = h.indexOf('<div style="margin-top:auto'); h = i > 0 ? h.slice(0, i) + x + h.slice(i) : h + x; } } } catch (e) {}
+  return h;
+};

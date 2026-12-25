@@ -1677,3 +1677,23 @@ pagoCard86 = function () {
   } catch (e) {}
   return h;
 };
+
+/* 76) (1159 #3) "No llegó" una transferencia solo se le podía cargar al chofer. Ahora pregunta quién no pagó: si fue el cliente, queda
+       como deuda del cliente (no se le cobra al chofer); si no, se le cobra al chofer como antes. */
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="tr79no"]'); if (!b || S.role !== 'admin') return;
+  try {
+    var x = (S.bancoMov || [])[+b.dataset.i]; if (!x || x.falt81 || x.cli86 || !(x.pend79 === 1 || x.pend79 === 'no')) return;
+    var q = String(x.n || '').split(' · '), cn = q[0], chn = q[q.length - 1];
+    var c = (S.cli || []).filter(function (z) { return z && z.n === cn; })[0]; if (!c) return;
+    var cli = confirm('La transferencia de ' + money(num(x.m)) + ' de ' + cn + ' no llegó.\n\n¿Quién no pagó?\nAceptar = el cliente no pagó (le queda de deuda a ' + cn + ')\nCancelar = se le cobra a ' + chn);
+    if (!cli) return;
+    x.cli86 = 1; x.falt81 = 1;
+    if (!(num(c.cred) > 0)) c.credDesde = iso(TODAY);
+    c.cred = r2(num(c.cred) + num(x.m));
+    S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'La transferencia de ' + money(num(x.m)) + ' de ' + cn + ' no llegó: queda como deuda del cliente' });
+    var ch = (S.choferes || []).filter(function (z) { return z && z.n === chn; })[0];
+    if (ch) { S.rutaAv = S.rutaAv || {}; S.rutaAv[ch.id] = (S.rutaAv[ch.id] || []).concat(['La transferencia de ' + cn + ' (' + money(num(x.m)) + ') no llegó: quedó como deuda del cliente. Cóbrasela en tu próxima visita.']); }
+    toast('Quedó como deuda de ' + cn);
+  } catch (er) {}
+}, true);

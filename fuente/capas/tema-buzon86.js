@@ -3094,3 +3094,18 @@ render = function () {
   } catch (e) {}
   return _rdTq86.apply(this, arguments);
 };
+
+/* 149) (0912 #12) En Personal (y otras secciones) salía "🔔 50 pendientes" con los 50 renglones antes de la lista de empleados. Ahora
+         salen los 3 más importantes (primero los urgentes) y un botón "Ver los otros N"; la lista de la sección queda a la vista. */
+var _pC86 = pendCard86;
+pendCard86 = function () {
+  var r = _pC86.apply(this, arguments);
+  try {
+    var d = document.querySelector('[data-x="pnd86"]'); if (!d || d.dataset.c86) return r; d.dataset.c86 = 1;
+    var it = d.querySelectorAll('button.it[data-act="avgo"]'); if (it.length <= 4 || S.pnd86all) return r;
+    for (var i = 3; i < it.length; i++) it[i].style.display = 'none';
+    var b = document.createElement('button'); b.className = 'btn sec'; b.style.cssText = 'width:100%;margin-top:8px'; b.dataset.act = 'pnd86all'; b.textContent = 'Ver los otros ' + (it.length - 3) + ' pendientes'; d.appendChild(b);
+  } catch (e) {}
+  return r;
+};
+window.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-act="pnd86all"]'); if (!b) return; e.stopImmediatePropagation(); var d = b.closest('[data-x="pnd86"]'); if (d) { d.querySelectorAll('button.it').forEach(function (x) { x.style.display = ''; }); b.remove(); } }, true);

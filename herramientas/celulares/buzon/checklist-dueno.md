@@ -139,3 +139,7 @@
 - ✅ Nómina: pregunta por días sin ruta, faltas y arrastre de faltantes (2348)
 - ⚠️ Odómetro mal puesto: el chofer no puede corregirlo y al dueño le cuesta encontrarlo (2348)
 - ✅ Tarjeta que no llegó: se le cobra completa al chofer (2348)
+- ✅ Cierre no recibido el mismo día: se guarda y se recibe después (0014)
+- ✅ Cobrar y cancelar: pregunta y cobra el faltante (0014)
+- ⚠️ Avisos repetidos: si el texto es igual, no llega uno nuevo (0014)
+- ✅ Pendientes enseña todos los avisos (0014)

@@ -358,3 +358,42 @@ window.addEventListener('click', function (e) {
 }, true);
 var _mjL86 = mjLlegaHTML;
 mjLlegaHTML = function () { try { if (S.mjLlega && mjK86(S.mjLlega) < 0) { S.mjLlega = null; return ''; } } catch (e) {} return _mjL86.apply(this, arguments); };
+
+/* 20) Salir a perder (1954, 1958 #1, 1945 chofer #2): el cálculo de la vuelta se hace ANTES de iniciar, con lo que va a cargar.
+       Si sale con pérdida: en "Revisa antes de salir" se le dice al chofer cuántas cajas hacen falta, al tocar Iniciar se le pregunta,
+       y si sale así, al dueño le llega URGENTE. */
+function perd86(R) {
+  try {
+    if (S.role !== 'rep' || !S.salida || S.salida.ok) return null;
+    var sl = S.salida, o = { ok: sl.ok }, inv0 = num(S.inv.reparto);
+    sl.ok = true; S.inv.reparto = inv0 + (R == null ? num(sl.R) : R);
+    var v = null; try { v = viaje160(S.chofHoy); } catch (e) {}
+    sl.ok = o.ok; S.inv.reparto = inv0;
+    return v && v.malo ? v : null;
+  } catch (e) { return null; }
+}
+function perdTxt86(v) { return v.min == null ? 'Hoy cada caja deja ' + money(v.deja) + ': con este precio se pierde dinero en cada venta.' : 'Con ' + v.cajas + ' caja' + (v.cajas === 1 ? '' : 's') + ' esta vuelta no sale (para no perder hacen falta ' + v.min + ' cajas; para ganar algo, ' + v.minG + ').'; }
+var _rdP86 = render;
+render = function () {
+  var r = _rdP86.apply(this, arguments);
+  try {
+    if (S.role !== 'rep' || !S.salida || S.salida.ok || typeof salPaso124 !== 'function' || salPaso124() !== SAL_K124.fin) return r;
+    var v = perd86(); if (!v || document.getElementById('perd86')) return r;
+    var c = document.querySelector('main .card.good'); if (!c) return r;
+    var d = document.createElement('div'); d.id = 'perd86'; d.className = 'card alert'; d.style.margin = '8px 0'; d.innerHTML = '<b>⚠️ Esta salida deja pérdida</b><div style="margin-top:4px">' + esc(perdTxt86(v)) + ' Si sales así, al administrador le llega un aviso.</div>';
+    c.after(d);
+  } catch (e) {}
+  return r;
+};
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="iniciar"]'); if (!b || S.role !== 'rep' || !S.salida || S.salida.ok) return;
+  var v = perd86();
+  if (v && !b.dataset.perd86) { if (!confirm('⚠️ Esta salida deja pérdida.\n\n' + perdTxt86(v) + '\n\nAceptar = salgo así (le llega aviso al administrador)\nCancelar = cargo más')) { e.preventDefault(); e.stopImmediatePropagation(); return; } }
+  setTimeout(function () {
+    try {
+      if (!S.salida.ok || !v || S.salida.perd86) return; S.salida.perd86 = 1;
+      S.avPrecio.push('URGENTE · ' + chofN(S.chofHoy) + ' salió con ' + v.cajas + ' caja' + (v.cajas === 1 ? '' : 's') + ': la vuelta sale con pérdida (' + money(v.gana) + '). ' + (v.min == null ? 'El precio de hoy (' + money(v.pv) + ') no cubre lo que cuesta la caja (' + money(v.cc) + ').' : 'Para no perder hacían falta ' + v.min + ' cajas.'));
+      render();
+    } catch (er) {}
+  }, 30);
+}, true);

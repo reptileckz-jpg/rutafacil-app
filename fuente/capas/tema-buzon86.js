@@ -1568,3 +1568,48 @@ render = function () {
   try { if (_cargado) j86Escribe(); } catch (e) {}
   return r;
 };
+
+/* 71) (1037 #2-3, 1038, 1053 b3) Día de pago en $0:
+       - el dueño veía "¿Pagarle $0? Sale del efectivo en caja": ahora dice que esta semana no recibe dinero y cuánto queda por descontar;
+       - el pago guarda su cuenta (ganó, descuentos, queda debiendo) y la tarjeta del chofer la muestra;
+       - lo que queda debiendo dice "Lo que faltó descontar de la semana al …" en lugar de "Faltante". */
+var _cfP86 = confMsg;
+confMsg = function (D) {
+  var r = _cfP86.apply(this, arguments);
+  try {
+    if (D && D.act === 'pagarsz' && r) {
+      var pz = S.choferes.filter(function (x) { return x.id === +D.id; })[0], k = szCalc(pz);
+      if (k.pagar <= 0 && k.br > 0) r = { t: 'Pagar semana', m: 'Esta semana ' + esc(pz.n) + ' no recibe dinero: ganó ' + money(k.br) + ' y se le descuentan ' + money(k.ad + k.fa) + '. Quedan ' + money(k.resto) + ' por descontarle la próxima semana. No sale nada de la caja. ¿Registrar el pago así?' };
+    }
+  } catch (e) {}
+  return r;
+};
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="pagarsz"],[data-act="confok"]'); if (!b || S.role !== 'admin') return;
+  var id = b.dataset.act === 'confok' ? (S.confirm && S.confirm.ds && S.confirm.ds.act === 'pagarsz' ? S.confirm.ds.id : null) : (b.dataset.ok ? b.dataset.id : null);
+  if (id == null) return;
+  try {
+    var pz = S.choferes.filter(function (x) { return x.id === +id; })[0]; if (!pz) return;
+    var k = szCalc(pz), n0 = (S.pagosSueldo || []).length, f0 = (S.faltantes || []).length, sem = 'Lo que faltó descontar de la semana al ' + fechaL(TODAY);
+    setTimeout(function () {
+      try {
+        var P = S.pagosSueldo || [], x = P[P.length - 1];
+        if (P.length > n0 && x && +x.ch === pz.id && !x.det86) x.det86 = { gano: r2(k.br), bo: r2(k.bo), ad: r2(k.ad), fa: r2(k.fa), queda: r2(k.resto) };
+        (S.faltantes || []).slice(f0).forEach(function (f) { if (f && f.arrastre && +f.ch === pz.id && !f.txt) f.txt = sem; });
+        render();
+      } catch (er) {}
+    }, 0);
+  } catch (er) {}
+}, true);
+var _pC86 = pagoCard86;
+pagoCard86 = function () {
+  var h = _pC86.apply(this, arguments);
+  try {
+    if (!h) return h;
+    var ch = +S.chofHoy, lim = addD121(iso(TODAY), -7), P = (S.pagosSueldo || []).filter(function (x) { return x && +x.ch === ch && x.f >= lim; }), x = P[P.length - 1];
+    if (!x || !x.det86) return h;
+    var d = x.det86, t = '<div style="margin-top:6px">Ganaste <b>' + money(d.gano) + '</b>' + (d.bo ? ' (incluye ' + money(d.bo) + ' de extras)' : '') + '.' + (d.ad + d.fa > 0 ? ' Se te descontaron <b>' + money(Math.min(d.gano, d.ad + d.fa)) + '</b>' + (d.ad ? ' (adelantos ' + money(d.ad) + ')' : '') + '.' : '') + (d.queda > 0 ? ' Quedas debiendo <b>' + money(d.queda) + '</b> para la próxima semana.' : '') + '</div>';
+    if (num(x.m) <= 0) h = h.replace(/<b>💵 Te pagaron [^<]*<\/b>/, '<b>💵 Esta semana no recibiste dinero</b>');
+    return h.replace(/(<div class="lbl">[^<]*<\/div>)/, '$1' + t);
+  } catch (e) { return h; }
+};

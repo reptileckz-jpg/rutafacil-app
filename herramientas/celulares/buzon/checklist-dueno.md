@@ -127,3 +127,4 @@
 - ⚠️ Nómina: no pregunta por los días sin ruta; las faltas marcadas a mano sí descuentan exacto (2253)
 - ⚠️ "Ya apareció ✓": quita el descuento, pero no regresa la caja a la bodega (2253)
 - ✅ Otra vuelta: ya no cuenta dos veces la fruta (2253)
+- ⚠️ Cambio de día: un cierre ya recibido se guardó dos veces y subió la caja; causa exacta en el reporte (2257)

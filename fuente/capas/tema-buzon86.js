@@ -419,3 +419,58 @@ rec54Revisa = function () {
   } catch (e) {}
   return _r54R86.apply(this, arguments);
 };
+
+/* 22) URGENTE (2214 #1, 2218): si la app se cerró a media ruta del dueño, su ruta viva quedaba "suelta" (chofHoy = dueño, en modo
+       administrador). "Mi ruta de hoy" abría una en blanco y, al cambiar de chofer, la ruta suelta pisaba la buena con su cierre.
+       Ahora:
+       - al entrar a su ruta se usa la que ya trae (la guardada o la suelta), nunca una en blanco si hay una de hoy;
+       - cambiar de chofer o volver a administrador nunca reemplaza una ruta con cierre mandado o con más ventas por una sin ellos:
+         se queda la buena y la otra se guarda aparte (S.rutaDup86) con aviso. */
+function ventas86(o) { return o ? (o.log || []).filter(function (l) { return l && !l.anul; }).length : 0; }
+function mejor86(a, b) { /* ¿a es mejor que b? */
+  if (!a) return false; if (!b) return true;
+  var hoy = iso(TODAY);
+  if ((a.rutaDia80 || '') !== (b.rutaDia80 || '')) return false;
+  var as = !!(a.cierre && a.cierre.sent), bs = !!(b.cierre && b.cierre.sent);
+  if (as && !bs) return true; if (bs && !as) return false;
+  /* solo una ruta en blanco (sin ventas ni salida) cuenta como peor: cancelar o anular ventas es legítimo */
+  return ventas86(a) > 0 && ventas86(b) === 0 && !(b.salida && b.salida.ok && (b.log || []).length);
+}
+function guardaDup86(o, id, por) { try { S.rutaDup86 = (S.rutaDup86 || []).concat([{ f: iso(TODAY), h: hhmm(), ch: +id, por: por, o: JSON.parse(JSON.stringify(o)) }]).slice(-20); } catch (e) {} }
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="arentrar"]'); if (!b || S.arOn || S.role !== 'admin') return;
+  try {
+    var hoy = iso(TODAY); S.chSt = S.chSt || {};
+    if (+S.chofHoy === +ADM85) {
+      var suelta = arPack(); suelta.rutaDia80 = S.rutaDia80 || suelta.rutaDia80;
+      var g = S.arSt || S.chSt[ADM85];
+      var ok = suelta && (suelta.rutaDia80 || hoy) === hoy && ((suelta.salida && suelta.salida.ok) || ventas86(suelta));
+      if (ok && (!g || g.rutaDia80 !== hoy || mejor86(suelta, g) || (!(g.salida && g.salida.ok) && !ventas86(g)))) { if (g && g.rutaDia80 === hoy && (ventas86(g) || (g.cierre && g.cierre.sent))) guardaDup86(g, ADM85, 'entrar'); S.arSt = suelta; S.chSt[ADM85] = suelta; }
+    }
+    if (!S.arSt && S.chSt[ADM85] && S.chSt[ADM85].rutaDia80 === hoy) S.arSt = S.chSt[ADM85];
+  } catch (er) {}
+}, true);
+var _chC86 = chCambiar;
+chCambiar = function (id) {
+  var prev = S.chofHoy, old = prev != null && S.chSt ? S.chSt[prev] : null, pk = null;
+  try { if (prev != null && +id !== +prev) { pk = arPack(); if (S.rutaDia80) pk.rutaDia80 = S.rutaDia80; } } catch (e) {}
+  var r = _chC86.apply(this, arguments);
+  try {
+    if (old && pk && mejor86(old, pk)) {
+      S.chSt[prev] = old; if (+prev === +ADM85 && S.arSt === pk) S.arSt = old;
+      guardaDup86(pk, prev, 'cambiar');
+      S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: 'La app', x: 'Se conservó la ruta de ' + chofN(+prev) + ' con ' + ((old.cierre && old.cierre.sent) ? 'su cierre mandado' : ventas86(old) + ' ventas') + ' (una copia vieja la iba a reemplazar)' });
+    }
+  } catch (e) {}
+  return r;
+};
+var _arS86 = arSalir;
+arSalir = function () {
+  var old = S.arSt || (S.chSt || {})[ADM85] || null; try { old = old ? JSON.parse(JSON.stringify(old)) : null; } catch (e) {}
+  var r = _arS86.apply(this, arguments);
+  try {
+    var nw = S.arSt;
+    if (old && nw && mejor86(old, nw)) { guardaDup86(nw, ADM85, 'salir'); S.arSt = old; S.chSt = S.chSt || {}; S.chSt[ADM85] = old; S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: 'La app', x: 'Se conservó tu ruta con ' + ((old.cierre && old.cierre.sent) ? 'tu cierre mandado' : ventas86(old) + ' ventas') }); }
+  } catch (e) {}
+  return r;
+};

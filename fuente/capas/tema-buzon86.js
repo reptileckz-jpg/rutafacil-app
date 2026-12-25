@@ -1508,12 +1508,21 @@ recAplicar = function (c, modo) {
   if (modo !== 'vendio86') return _rAp86.apply(this, arguments);
   var M0 = S.mermas, d = null; try { d = recDifs(S.cierre.res, c); } catch (e) {}
   S.mermas = [];
-  var r;
+  var r, h0 = (S.hist || []).length;
   try { r = _rAp86.call(this, c, 'vendio86'); } finally { S.mermas = M0; }
+  /* 85 (1143): sin la fila "como merma" que se contradecía */
+  try { S.hist = S.hist.slice(0, h0).concat(S.hist.slice(h0).filter(function (z) { return !/ como merma$/.test(z.x || ''); })); } catch (e) {}
   try {
     var R = d ? Math.max(0, -d.dR) : 0, Mk = d ? Math.max(0, -d.dM) : 0, pv = num(S.precio && S.precio.R), pk = num(S.precio && S.precio.M), v = r2(R * pv + Mk * pk);
-    S.ventaNoReg86 = (S.ventaNoReg86 || []).concat([{ ch: +S.chofHoy, f: iso(TODAY), R: R, M: Mk, valor: v, t: Date.now() }]);
-    S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'Recepción: ' + R + ' caja' + (R === 1 ? '' : 's') + (Mk ? ' y ' + n65(Mk) + ' kg' : '') + ' de ' + chofN(S.chofHoy) + ' se vendieron y la app no las guardó (unos ' + money(v) + '): no se le cobran' });
+    /* 85 (1143 #1): ¿a qué cliente? para que cuente como venta en el Cuadre y en el cliente */
+    var cn = '', cid = null;
+    try {
+      var nm = (typeof prompt === 'function' && !window.__pnTest) ? prompt('¿A qué cliente se le vendieron? (escribe el nombre; déjalo vacío si no sabes)', '') : (window.__vnr86cli || '');
+      var nz = function (q) { return String(q || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); }, k = nz(nm);
+      if (k) { var cc = (S.cli || []).filter(function (z) { return nz(z.n).indexOf(k) >= 0; })[0]; if (cc) { cid = cc.id; cn = cc.n; } else cn = String(nm).trim(); }
+    } catch (e) {}
+    S.ventaNoReg86 = (S.ventaNoReg86 || []).concat([{ ch: +S.chofHoy, f: iso(TODAY), R: R, M: Mk, valor: v, t: Date.now(), c: cid, cn: cn }]);
+    S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'Recepción: ' + R + ' caja' + (R === 1 ? '' : 's') + (Mk ? ' y ' + n65(Mk) + ' kg' : '') + ' de ' + chofN(S.chofHoy) + ' se vendieron' + (cn ? ' a ' + cn : '') + ' y la app no las guardó (unos ' + money(v) + '): no se le cobran y cuentan como venta' });
     if (S.recep) S.recep.como = 'vendio86';
   } catch (e) {}
   return r;
@@ -1687,7 +1696,7 @@ pagoCard86 = function () {
 window.addEventListener('click', function (e) {
   var b = e.target.closest && e.target.closest('[data-act="tr79no"]'); if (!b || S.role !== 'admin') return;
   try {
-    var x = (S.bancoMov || [])[+b.dataset.i]; if (!x || x.falt81 || x.cli86 || !(x.pend79 === 1 || x.pend79 === 'no')) return;
+    var x = (S.bancoMov || [])[+b.dataset.i]; if (!x || x.t !== 'Transferencia' || x.falt81 || x.cli86 || !(x.pend79 === 1 || x.pend79 === 'no')) return;
     var q = String(x.n || '').split(' · '), cn = q[0], chn = q[q.length - 1];
     var c = (S.cli || []).filter(function (z) { return z && z.n === cn; })[0]; if (!c) return;
     var cli = confirm('La transferencia de ' + money(num(x.m)) + ' de ' + cn + ' no llegó.\n\n¿Quién no pagó?\nAceptar = el cliente no pagó (le queda de deuda a ' + cn + ')\nCancelar = se le cobra a ' + chn);
@@ -1946,4 +1955,38 @@ entValida = function () {
   var c = null, q = false;
   try { c = curCli(); if (c && c.mayNo && c.mayRev && S.d && S.d.may && mayCubre86(c)) { c.mayNo = false; q = true; } } catch (e) {}
   try { return _eV86.apply(this, arguments); } finally { if (q) c.mayNo = true; }
+};
+
+/* 84) (1347 #2) El Cuadre contaba como cobrada una transferencia que no llegó y que se dejó como deuda del cliente.
+       Ahora ese día pasa de "contado" a "crédito" (en el total y en el chofer). Si se le cobró al chofer, sigue contada como cobrada
+       (el dinero lo debe el chofer, ya está en sus faltantes). */
+var _cD86 = cuadreDia121;
+cuadreDia121 = function (d) {
+  var T = _cD86.apply(this, arguments);
+  try {
+    if (T.resumen) return T;
+    (S.bancoMov || []).forEach(function (x) {
+      if (!x || x.f !== d || !x.cli86 || x.cu86x) return; var m = r2(num(x.m)); if (!(m > 0)) return;
+      var q = String(x.n || '').split(' · '), chn = q[q.length - 1], o = (T.ch || []).filter(function (z) { return z.n === chn; })[0];
+      T.contado = r2(T.contado - m); T.cred = r2(T.cred + m);
+      if (o) { o.contado = r2(o.contado - m); o.cred = r2(o.cred + m); (o.creditos = o.creditos || []).push({ n: q[0] + ' (transferencia que no llegó)', m: m, R: 0, M: 0 }); }
+    });
+  } catch (e) {}
+  return T;
+};
+
+/* 85) La venta que la app no guardó cuenta como venta de contado en el Cuadre de ese día (en el chofer y en el total). */
+var _cD86b = cuadreDia121;
+cuadreDia121 = function (d) {
+  var T = _cD86b.apply(this, arguments);
+  try {
+    if (T.resumen) return T;
+    (S.ventaNoReg86 || []).forEach(function (x) {
+      if (!x || x.f !== d) return; var v = r2(num(x.valor)); if (!(v > 0)) return;
+      var o = (T.ch || []).filter(function (z) { return +z.ch === +x.ch; })[0], g = r2(num(x.R) * (num(S.precio.R) - num(T.cR)) + num(x.M) * (num(S.precio.M) - num(T.cM)));
+      T.venta = r2(T.venta + v); T.contado = r2(T.contado + v); T.R += Math.round(num(x.R)); T.M = r2(T.M + num(x.M)); T.gan = r2(T.gan + g); T.neto = r2(T.neto + g);
+      if (o) { o.venta = r2(o.venta + v); o.contado = r2(o.contado + v); o.R += Math.round(num(x.R)); o.M = r2(o.M + num(x.M)); o.gan = r2(o.gan + g); }
+    });
+  } catch (e) {}
+  return T;
 };

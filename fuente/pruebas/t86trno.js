@@ -8,4 +8,6 @@ const caso=async()=>p.evaluate(async()=>{S.role='admin';var c=S.cli[0],ch=S.chof
  return {x:S.bancoMov[i],ft:S.faltantes.slice(f0),dc:r2(num(c.cred)-d0),fal:S.faltantes.slice(f0).filter(x=>x.ch===ch.id).map(x=>x.m)}});
 let r=await caso();ok(r.dc===225&&r.fal.length===0,'el cliente no pagó: deuda del cliente, sin faltante del chofer',r);
 resp=false;r=await caso();ok(r.dc===0&&r.fal[0]===225,'se le cobra al chofer como antes',r);
+r=await p.evaluate(()=>{var x=(S.bancoMov||[]).filter(z=>z.cli86)[0];if(!x)return null;var T=cuadreDia121(x.f);var x2=Object.assign({},x);var c1=T.contado;x.cli86=0;var T2=cuadreDia121(x.f);x.cli86=1;return {d:r2(T2.contado-c1),m:x.m}});
+ok(r&&Math.abs(r.d-r.m)<0.01,'el Cuadre la pasa de contado a crédito',r);
 ok(!errs.length,'sin errores',errs);console.log(nOK+' OK · '+nF+' FAIL');await b.close()})();

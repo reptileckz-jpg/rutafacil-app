@@ -450,7 +450,9 @@ window.addEventListener('click', function (e) {
   var b = e.target.closest && e.target.closest('[data-act="tr79no"]'); if (!b || S.role !== 'admin') return;
   var x = (S.bancoMov || [])[+b.dataset.i]; if (!x || x.pend79 !== 1) return;
   var q = String(x.n || '').split(' · '), chn = q[q.length - 1];
-  if (!confirm('¿Seguro que NO llegó el pago de ' + money(num(x.m)) + '? Se le anota como faltante a ' + chn + ' y se descuenta de su pago.')) { e.preventDefault(); e.stopImmediatePropagation(); }
+  /* 86 (1347 #4): con transferencia, la siguiente pregunta es si no pagó el cliente o se le cobra al chofer; aquí no se adelanta */
+  var msg = x.t === 'Transferencia' ? '¿Seguro que NO llegó la transferencia de ' + money(num(x.m)) + '? Después te pregunto si no pagó el cliente o se le cobra a ' + chn + '.' : '¿Seguro que NO llegó el pago de ' + money(num(x.m)) + '? Se le anota como faltante a ' + chn + ' y se descuenta de su pago.';
+  if (!confirm(msg)) { e.preventDefault(); e.stopImmediatePropagation(); }
 }, true);
 
 /* ---------- 18 · El cierre que recibe el dueño enseña solo los gastos de ESE chofer (0716 dueño #8) ----------

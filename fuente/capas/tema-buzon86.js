@@ -2353,3 +2353,22 @@ fiVeh = function (f) {
     return h.replace(k, '<div class="lbl neg" style="margin-bottom:6px">⚠ ' + esc(L.join(' · ')) + '</div>');
   } catch (e) { return h; }
 };
+
+/* 107) (0859 #17) Bienes no tenía depreciación: "Vale hoy" se escribía a mano y no cambiaba. Si no se escribió, ahora se calcula
+        solo con lo que costó y los años que tiene (celulares 3 años, lo demás 5; nunca menos del 10% de lo que costó) y dice
+        "aprox.". Si el dueño escribe "Vale hoy", se respeta ese número. */
+function vida86(b) { return b && b.tipo === 'tel' ? 3 : 5; }
+function valAuto86(b) {
+  try {
+    if (!b || num(b.valor) > 0 || !(num(b.costo) > 0) || !b.f || !fechaOk118(b.f)) return null;
+    var an = Math.max(0, (TODAY - dOf(b.f)) / (365.25 * 864e5)), c = num(b.costo);
+    return r2(Math.max(c * 0.1, c * (1 - an / vida86(b))));
+  } catch (e) { return null; }
+}
+function valB86(b) { var a = valAuto86(b); return a == null ? money(num(b.valor)) : money(a) + ' <span class="lbl">aprox.</span>'; }
+var _bV86 = bienesValor;
+bienesValor = function () {
+  var t = _bV86.apply(this, arguments);
+  try { (S.bienes || []).forEach(function (b) { if (b.est === 'Dado de baja' || b.est === 'Perdido') return; var a = valAuto86(b); if (a != null) t += a; }); } catch (e) {}
+  return t;
+};

@@ -2322,3 +2322,34 @@ bienFijo = function (b) {
   } catch (e) {}
   return r;
 };
+
+/* 106) (0859 #16) "✓ Todo al día" salía en vehículos sin seguro, sin tarjeta de circulación ni verificación anotados, y en la
+        Tornado que sí debía verificar ("Le toca verificar a …" no empieza con el nombre y no se veía en su tarjeta). */
+function vehFalta86(v) {
+  var L = []; try {
+    if (!v || v.baja) return L;
+    if (!v.segVence) L.push('Falta anotar el seguro');
+    if (!v.tcVence) L.push('Falta anotar la tarjeta de circulación');
+  } catch (e) {} return L;
+}
+var _vA86 = vehAvisos43;
+vehAvisos43 = function (v) {
+  var A = _vA86.apply(this, arguments) || [];
+  try {
+    var ya = A.map(function (x) { return x.t; });
+    (avisos() || []).forEach(function (x) { if (typeof x === 'string' && x.indexOf(v.n) > 0 && /verific/i.test(x)) { var t = x.replace(/^URGENTE: /, ''); if (ya.indexOf(t) < 0) A.push({ t: t, c: /URGENTE/.test(x) ? 'r' : 'a' }); } });
+    vehFalta86(v).forEach(function (t) { A.push({ t: t, c: 'a' }); });
+    A.sort(function (a, b) { return 'rab'.indexOf(a.c) - 'rab'.indexOf(b.c); });
+  } catch (e) {}
+  return A;
+};
+var _fV86 = fiVeh;
+fiVeh = function (f) {
+  var h = _fV86.apply(this, arguments);
+  try {
+    var k = '<div class="lbl" style="color:var(--accent);font-weight:700;margin-bottom:6px">✓ Todo al día</div>';
+    if (h.indexOf(k) < 0) return h;
+    var v = (S.veh || []).filter(function (x) { return x.id === f.id; })[0], L = vehFalta86(v); if (!L.length) return h;
+    return h.replace(k, '<div class="lbl neg" style="margin-bottom:6px">⚠ ' + esc(L.join(' · ')) + '</div>');
+  } catch (e) { return h; }
+};

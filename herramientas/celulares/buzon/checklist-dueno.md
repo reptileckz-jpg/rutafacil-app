@@ -261,3 +261,12 @@
 - ⚠️ Folio de transferencia: acepta letras y repetidos (0017)
 - ⚠️ Estadísticas no abre en hoy (0017)
 - ⚠️ Aviso falso de gasolina después de un viaje (0017)
+
+## Repaso 1.0.132, 13 de agosto
+- ⚠️ GRAVE Recibir cajas cuando hubo fruta mala: el conteo no se guarda (0039)
+- ⚠️ "Compra en 30 días" nunca baja (0039)
+- ⚠️ Mayoreo en revisión: bloquea aunque el dueño autorizó, y está escondido (0039)
+- ⚠️ Gasto con foto negra: dos urgentes (0039)
+- ✅ Pedir la caja con fruta mala al recibir (0039)
+- ✅ Pedir la vacía de venta rápida (0039)
+- ✅ Mayoreo autorizado sin aviso falso (0039)

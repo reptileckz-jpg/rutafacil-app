@@ -211,9 +211,10 @@ window.addEventListener('click', function (e) {
   if (a === 'climay') { var c0 = cl(+b.dataset.id); setTimeout(function () { try { encAv86((c0.mayoreo ? 'le dio precio de mayoreo para siempre a ' : 'le quitó el mayoreo a ') + c0.n + '.'); } catch (er) {} }, 0); }
   if (a === 'cesave') {
     var cy = cl(S.cliEdit), e9 = S.ce || {};
-    if (cy && num(e9.lim) !== num(cy.lim)) {
-      if (!encP83('fiar')) { e9.lim = cy.lim; e.preventDefault(); e.stopImmediatePropagation(); toast('El límite de crédito solo lo cambia el administrador. No se guardó.'); render(); return; }
-      var l0 = num(cy.lim), l1 = num(e9.lim); setTimeout(function () { encAv86('cambió el límite de crédito de ' + cy.n + ': ' + money(l0) + ' → ' + money(l1) + '.'); }, 0);
+    var lb86 = cy ? (typeof limBase === 'function' ? limBase(cy) : num(cy.lim)) : 0; /* 211 (dueño 106 #1, chofer 0541 #4) se compara con la excepción del dueño, no con el límite rebajado */
+    if (cy && num(e9.lim) !== num(lb86)) {
+      if (!encP83('fiar')) { e9.lim = String(lb86); e.preventDefault(); e.stopImmediatePropagation(); toast('El límite de crédito solo lo cambia el administrador. No se guardó.'); render(); return; }
+      var l0 = num(lb86), l1 = num(e9.lim); setTimeout(function () { encAv86('cambió el límite de crédito de ' + cy.n + ': ' + money(l0) + ' → ' + money(l1) + '.'); }, 0);
     }
   }
   if (a === 'desc6ok' || a === 'desc6aj') {
@@ -3777,3 +3778,22 @@ render = function () {
   } catch (e) {}
   return _rdPf86.apply(this, arguments);
 };
+
+/* 212) (dueño 107 #1 y #5, chofer 0604 #1 y #3) El encargado, con solo "Recibir los cierres", podía tocar "Pagó todo" o "Registrar
+         abono": la deuda se borraba, la caja subía con dinero que no existe y al dueño no le llegaba nada. También quitaba el
+         "No se le da mayoreo". Ahora cobrar deudas y quitar ese bloqueo necesitan el permiso "Autorizar fiados"; con permiso, cada
+         cobro le llega al dueño como URGENTE con cliente y monto. */
+window.addEventListener('click', function (e) {
+  if (typeof enc83 !== 'function' || !enc83()) return;
+  var b = e.target.closest && e.target.closest('[data-act="cobrartodo"],[data-act="cobrar"],[data-act="maysi"]'); if (!b) return;
+  var a = b.dataset.act, c = cl(+b.dataset.id);
+  if (!encP83('fiar')) { e.preventDefault(); e.stopImmediatePropagation(); toast(a === 'maysi' ? 'Quitar ese bloqueo solo lo hace el administrador.' : 'Tu permiso no incluye cobrar deudas. Si el cliente quiere pagar, avísale al administrador.'); return; }
+  if (!c) return; var d0 = num(c.cred), n0 = (S.cobros || []).length;
+  setTimeout(function () {
+    try {
+      var cob = (S.cobros || []).slice(n0), m = r2(sum(cob, function (x) { return num(x.m); })) || r2(d0 - num(c.cred));
+      if (a === 'maysi') { encAv86('le volvió a permitir el mayoreo a ' + c.n + '.'); return; }
+      if (m > 0) S.avPrecio.push('URGENTE: ' + chofN(+S.enc.ch) + ' (encargado) cobró ' + money(m) + ' de la deuda de ' + c.n + ' (' + fCorta91(iso(TODAY)) + '). Confírmalo con el cliente y pídele ese dinero.');
+    } catch (er) {}
+  }, 400);
+}, true);

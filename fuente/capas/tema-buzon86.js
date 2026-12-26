@@ -3692,3 +3692,30 @@ function logI86() {
 }
 var _rdLi86 = render;
 render = function () { try { if (S.role === 'rep') logI86(); } catch (e) {} return _rdLi86.apply(this, arguments); };
+
+/* 206) (dueño 104 #1, chofer 0503 #1 y 0440 #3) "Corregir" una entrega de la vuelta 1 cambiaba la venta de OTRO cliente: la corrección
+         guardaba solo la posición en la lista (logI) y la lista empieza de nuevo en cada vuelta. Ahora la corrección guarda el número
+         interno de la venta y su cliente; al aprobar se busca por ese número y, si no está o es de otro cliente, no se aplica. */
+function corr86Log(x) {
+  var L = S.log || [], j = -1;
+  if (x && x.lid) L.forEach(function (l, k) { if (l && l.id === x.lid) j = k; });
+  else if (x && x.logI != null && L[x.logI] && +L[x.logI].c === +x.c) j = x.logI;
+  return j > -1 && +L[j].c === +x.c ? j : -1;
+}
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="corrnew"],[data-act="corrsend"],[data-act="corrok"]'); if (!b) return;
+  try {
+    var a = b.dataset.act;
+    if (a === 'corrnew' || a === 'corrsend') {
+      var st = a === 'corrnew' ? S.stops[+b.dataset.i] : (S.corr && S.stops[S.corr.i]), l = st && st.logI != null ? (S.log || [])[st.logI] : null;
+      if (!st || !l || +l.c !== +st.c) { e.preventDefault(); e.stopImmediatePropagation(); S.corr = null; toast('Esta entrega es de una vuelta que ya se cerró. Pídele al administrador que la corrija al revisar ese cierre.'); render(); return; }
+      if (a === 'corrsend') { if (!l.id) l.id = 'e' + Date.now().toString(36); var n0 = (S.corrs || []).length, lid = l.id;
+        setTimeout(function () { try { (S.corrs || []).slice(n0).forEach(function (x) { if (x && !x.lid) x.lid = lid; }); } catch (er) {} }, 0); }
+      return;
+    }
+    var x = (S.corrs || [])[+b.dataset.i]; if (!x) return;
+    var j = corr86Log(x);
+    if (j < 0) { e.preventDefault(); e.stopImmediatePropagation(); x.est = 'no'; x.no86 = 1; toast('No apliqué la corrección: esa venta de ' + ((cl(+x.c) || {}).n || 'ese cliente') + ' ya no está en la ruta de hoy (es de otra vuelta). Revísala en su cierre.'); render(); return; }
+    x.logI = j;
+  } catch (er) {}
+}, true);

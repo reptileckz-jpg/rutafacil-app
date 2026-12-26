@@ -2678,10 +2678,11 @@ render = function () {
 /* 123) (1159 #7, 1201 #3) Entrega empezada y la app se cerró antes de guardar: al volver salía en blanco y no avisaba. Ahora la app
          recuerda lo que el chofer iba escribiendo (en el celular) y, al volver a esa entrega, ofrece "Seguir donde te quedaste". */
 var DR86 = 'pnDraft86';
+var DR86S = String(Date.now()) + Math.random(); /* 178 (chofer 0017 #3) esta vez que se abrió la app */
 function dr86Key() { try { var c = curCli(); return c ? iso(TODAY) + '|' + S.chofHoy + '|' + c.id : ''; } catch (e) { return ''; } }
 function dr86Guarda() {
   try { if (S.role !== 'rep' || !S.tab || S.tab.rep !== 'entrega' || !S.d) return; var k = dr86Key(); if (!k) return;
-    localStorage.setItem(DR86, JSON.stringify({ k: k, d: S.d, t: Date.now() })); } catch (e) {}
+    localStorage.setItem(DR86, JSON.stringify({ k: k, d: S.d, t: Date.now(), s: DR86S })); } catch (e) {}
 }
 function dr86Lee() { try { var x = JSON.parse(localStorage.getItem(DR86) || 'null'); return x && x.k === dr86Key() ? x : null; } catch (e) { return null; } }
 function dr86Borra() { try { localStorage.removeItem(DR86); } catch (e) {} }
@@ -2701,6 +2702,7 @@ render = function () {
     var x = dr86Lee(); if (!x || S.dr86No === x.k) return r;
     if (JSON.stringify(x.d) === JSON.stringify(S.d)) { S.dr86No = x.k; return r; }
     if (Date.now() - num(x.t) < 4000) return r; /* lo que acaba de escribir en esta misma sesión */
+    if (x.s === DR86S) return r; /* 178 · lo escrito desde que se abrió la app: no se cerró, solo cambió de paso */
     var m = document.querySelector('main'); if (!m) return r;
     var c = document.createElement('div'); c.id = 'dr86'; c.className = 'card alert'; c.style.cssText = 'padding:12px 14px';
     c.innerHTML = '<b>Esta entrega se quedó a medias</b><div style="font-size:15px">La app se cerró antes de guardar. Tenías: ' + num(x.d.R) + ' cajas de roatán, ' + num(x.d.M) + ' kg de macho' + (num(x.d.abono) ? ', abono ' + money(num(x.d.abono)) : '') + '.</div>'

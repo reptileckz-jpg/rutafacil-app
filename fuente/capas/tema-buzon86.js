@@ -2192,7 +2192,7 @@ render = function () {
        Los renglones ya pueden partir el texto, el monto no se corta y los botones de texto miden por lo menos 44×44. */
 (function () { try { var st = document.createElement('style'); st.textContent = [
   '.row>span:first-child,.row>.grow{min-width:0;overflow-wrap:anywhere}',
-  '.row>b:last-child,.row>.mid:last-child{flex:none;white-space:nowrap}',
+  '.row>b:last-child,.row>.mid:last-child{flex:0 1 auto;min-width:0;text-align:right;overflow-wrap:normal}',
   'button.link{min-width:44px;min-height:44px;padding:6px 8px}',
   '.card{max-width:100%;overflow-wrap:anywhere}' + '.pop68 .cu>div:not(.ic){min-width:0;flex:1 1 auto;overflow-wrap:break-word}[role="dialog"]{max-width:100%;box-sizing:border-box}[role="dialog"] b,[role="dialog"] span,[role="dialog"] div{overflow-wrap:break-word}@media (max-width:360px){.pop68 .cu .ic{width:44px;height:44px}.pop68 .cu .ic svg{width:26px;height:26px}.pop68 .cu{gap:10px;padding:12px}}'
 ].join('\n'); document.head.appendChild(st); } catch (e) {} })();
@@ -3068,7 +3068,7 @@ render = function () {
   try {
     var st = document.createElement('style'); st.textContent = 'body.kb86 .entbar,body.kb86 nav.floating-nav{display:none!important}'; document.head.appendChild(st);
     var vv = window.visualViewport; if (!vv) return;
-    var f = function () { try { var kb = (window.innerHeight - vv.height) > 140 && document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName); document.body.classList.toggle('kb86', !!kb); } catch (e) {} };
+    var f = function () { try { var ae = document.activeElement, kb = (window.innerHeight - vv.height) > 140 && ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName) && !ae.closest('.entbar,nav.floating-nav'); document.body.classList.toggle('kb86', !!kb); } catch (e) {} };
     vv.addEventListener('resize', f); document.addEventListener('focusout', function () { setTimeout(f, 250); });
   } catch (e) {}
 })();
@@ -3163,9 +3163,9 @@ vwAvanzar = function () {
           fijo se le resta lo que ya dejaron las cajas vendidas en la primera vuelta.
         - Con todos los clientes ya entregados, salir con cajas no avisaba nada. Ahora le pregunta al chofer a quién se las lleva y al
           dueño le llega URGENTE. */
-var _pV2_86 = perdV2_86;
+var _pV2b86 = perdV2_86;
 perdV2_86 = function () {
-  var v = _pV2_86.apply(this, arguments);
+  var v = _pV2b86.apply(this, arguments);
   try {
     if (!v || !(num(v.fijo) > 0) || !(num(v.deja) > 0)) return v;
     var vend = sum((S.log || []).filter(function (l) { return l && !l.anul; }), function (l) { return num(l.R); });
@@ -3209,3 +3209,7 @@ window.addEventListener('click', function (e) {
     } catch (er) {}
   }, 60);
 }, true);
+
+/* 155) Textos largos a la derecha de un renglón ("33.6% hoy · 27.2% con el próximo", "0 kg de roatán · 0 kg de macho") se salían de la
+         pantalla en celulares chicos: ahora pasan a otra línea. */
+(function () { try { var st = document.createElement('style'); st.textContent = '.card .row>b{white-space:normal}'; document.head.appendChild(st); } catch (e) {} })();

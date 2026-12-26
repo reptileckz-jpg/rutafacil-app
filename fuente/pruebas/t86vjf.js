@@ -1,7 +1,20 @@
-/* 86 · el día del viaje de carga no es falta */
-const {chromium}=require('playwright');(async()=>{let nOK=0,nF=0;const ok=(c,m,x)=>{c?nOK++:nF++;console.log((c?'OK   ':'FAIL ')+m+(x!==undefined?' '+JSON.stringify(x).slice(0,300):''))};
-const b=await chromium.launch();const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.addInitScript(()=>{window.__pnTest=1});
+/* 86 · 167 · el efectivo del viaje que el chofer entrega al dueño quita el faltante anotado al terminar; terminar en blanco no deja */
+const {chromium}=require('playwright');(async()=>{let nOK=0,nF=0;const ok=(c,m,x)=>{c?nOK++:nF++;console.log((c?'OK   ':'FAIL ')+m+(x!==undefined?' '+JSON.stringify(x).slice(0,400):''))};
+const b=await chromium.launch();const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());await p.addInitScript(()=>{window.__pnTest=1});
 await p.goto('file:///mnt/user-data/outputs/prototipo-platanos.html');await p.waitForTimeout(700);
-let r=await p.evaluate(()=>{var c=S.choferes.filter(x=>!x.baja&&x.id!==ADM85)[0];var f=iso(new Date(TODAY.getTime()-2*864e5));var a=encHoy86(c.id,f);S.vjHist.unshift({f:f,quien:c.n,cajas:40});return {f,antes:!a,despues:!encHoy86(c.id,f)}});
-ok(r.sin||(r.antes&&!r.despues),'el día del viaje ya no sale como falta',r);
+let r=await p.evaluate(async()=>{S.role='admin';S.tab.admin='inicio';var ch=S.choferes.filter(x=>x.puesto==='chofer')[0].id;
+ S.faltantes=S.faltantes||[];S.faltantes.push({ch:ch,m:505,fecha:iso(TODAY),desc:true,pend:true});
+ S.vjCta86=[{id:1,f:iso(TODAY),h:'18:00',ch:ch,efe:3725,G:[{t:'Pago de fruta',m:2500,foto:true,fruta:1},{t:'Combustible',m:600,foto:true},{t:'Comida',m:120,foto:true}],gas:3220,reg:0,est:'pend',deb:505}];
+ render();var caja0=cajaEsp();document.getElementById('vjc86m0').value='505';document.querySelector('[data-act="vjc86ok"]').click();await new Promise(r=>setTimeout(r,30));
+ var pen=S.faltantes.filter(f=>+f.ch===+ch&&f.pend).reduce((a,f)=>a+num(f.m),0);return {pen,dc:r2(cajaEsp()-caja0),F:S.faltantes.map(f=>[f.m,f.pend,f.txt])}});
+ok(r.pen===0,'entregó los $505: ya no le queda faltante',r);
+ok(r.dc===505,'la caja sube $505',r);
+r=await p.evaluate(async()=>{var ch=S.choferes.filter(x=>x.puesto==='chofer')[0].id;S.faltantes.push({ch:ch,m:505,fecha:iso(TODAY),desc:true,pend:true,txt:'Faltó efectivo del viaje (hoy)',vj86:1});
+ S.vjCta86.push({id:2,f:iso(TODAY),h:'19:00',ch:ch,efe:3725,G:[{t:'Comida',m:3220,foto:true}],gas:3220,reg:0,est:'pend',deb:505});render();
+ document.getElementById('vjc86m1').value='300';document.querySelector('[data-act="vjc86ok"][data-i="1"]').click();await new Promise(r=>setTimeout(r,30));
+ return S.faltantes.filter(f=>+f.ch===+ch&&f.pend).map(f=>f.m)});
+ok(r.length===1&&r[0]===205,'entregó $300 de $505: le quedan $205',r);
+r=await p.evaluate(()=>{var ch=S.choferes.filter(z=>z.puesto==='chofer')[0];S.role='rep';S.chofHoy=ch.id;var c=S.cargas[0];
+ S.vw={quien:ch.id,k:'reg',cid:c.id,efe:'1000',regEfe:'',comida:'100',gx:[],recs:[],comb:{total:''},par:[]};var n=(S.vjCta86||[]).length;vwAvanzar();return {k:S.vw&&S.vw.k,n:(S.vjCta86||[]).length-n,t:S.toast}});
+ok(r.n===0&&/Escribe/.test(r.t||''),'con "Efectivo que regresas" en blanco no termina y pide escribirlo',r);
 ok(!errs.length,'sin errores',errs);console.log(nOK+' OK · '+nF+' FAIL');await b.close()})();

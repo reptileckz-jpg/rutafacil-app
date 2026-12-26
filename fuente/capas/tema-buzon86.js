@@ -1888,6 +1888,11 @@ window.addEventListener('click', function (e) {
     /* faltante: lo que debía regresar (sin los rechazados, que ya se anotaron) menos lo que entregó, sin repetir el que ya anotó la app al terminar */
     var ya = r2(Math.max(0, r2(x.efe - x.gas) - x.reg)), falta = r2(Math.max(0, r2(deb - m)) - ya);
     var RJ = x.G.filter(function (z) { return z.rech; }).map(function (z) { return z.t + ' ' + money(z.m); }).join(', ');
+    /* 167 (chofer 2341 #0) si entregó más de lo que dijo al terminar, el faltante que la app anotó entonces se quita (sin borrarlo: queda como 'ya lo entregó') */
+    try { if (dif > 0.005 && ya > 0.005) { var FV = (S.faltantes || []).filter(function (f) { return f && +f.ch === +x.ch && f.pend && !f.anul86 && (!f.txt || f.vj86) && Math.abs(num(f.m) - ya) < 0.01; }).slice(-1)[0];
+      if (FV) { var cub = r2(Math.min(ya, dif)); FV.pend = false; FV.anul86 = iso(TODAY); FV.txt = 'Faltó efectivo del viaje (' + fCorta91(x.f) + ') · lo entregó al revisar las cuentas';
+        if (ya - cub > 0.005) S.faltantes.push({ ch: x.ch, m: r2(ya - cub), fecha: iso(TODAY), desc: true, pend: true, txt: 'Faltó efectivo del viaje (' + fCorta91(x.f) + ')', vj86: 1 });
+        S.rutaAv = S.rutaAv || {}; S.rutaAv[x.ch] = (S.rutaAv[x.ch] || []).concat(['El administrador recibió el efectivo del viaje del ' + fCorta91(x.f) + ': ya no se te descuenta ' + money(cub) + '.']); } } } catch (e) {}
     if (falta > 0.005) { S.faltantes = S.faltantes || []; S.faltantes.push({ ch: x.ch, m: falta, fecha: iso(TODAY), desc: true, pend: true, txt: 'Faltó efectivo del viaje (' + fCorta91(x.f) + ')' + (RJ ? ' · gastos rechazados: ' + RJ : '') }); S.rutaAv = S.rutaAv || {}; S.rutaAv[x.ch] = (S.rutaAv[x.ch] || []).concat(['Del viaje del ' + fCorta91(x.f) + ' faltaron ' + money(falta) + ' de efectivo' + (RJ ? ' (el administrador rechazó: ' + RJ + ')' : '') + '. Se te descuentan de tu pago.']); }
     x.est = 'ok'; x.rec86 = { m: m, f: iso(TODAY), h: hhmm(), q: quien(), falta: falta };
     S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'Revisó las cuentas del viaje de ' + chofN(x.ch) + ': recibió ' + money(m) + (falta > 0.005 ? ', faltaron ' + money(falta) : '') });
@@ -3279,3 +3284,19 @@ window.addEventListener('click', function (e) {
   try { var f = S.lf || {}; if (f.temp === '' || f.temp == null) return; var t = num(f.temp);
     if (!(t >= 5 && t <= 45)) { e.preventDefault(); e.stopImmediatePropagation(); toast('La temperatura debe estar entre 5 y 45 °C. Escribiste ' + f.temp + ' °C: corrígela.'); } } catch (er) {}
 }, true);
+
+/* 167) (chofer 2341 #0 y #2) Viaje de carga: "Terminar viaje" con "Efectivo que regresas" en blanco ya no termina como si regresara $0;
+         pide escribirlo (0 si de verdad no regresa nada). El faltante que se anota al terminar dice que es del viaje. */
+var _vwA86t = vwAvanzar;
+vwAvanzar = function () {
+  var v = S.vw, nF = (S.faltantes || []).length;
+  try {
+    if (v && v.k === 'reg' && !vwYo() && (v.regEfe === '' || v.regEfe == null)) {
+      var deb = r2(num(v.efe) - vwGastos());
+      if (deb > 0.005) { toast('Debes regresar ' + money(deb) + '. Escribe en "Efectivo que regresas" cuánto entregas (0 si no regresas nada).'); return; }
+    }
+  } catch (e) {}
+  var r = _vwA86t.apply(this, arguments);
+  try { (S.faltantes || []).slice(nF).forEach(function (f) { if (f && !f.txt && f.pend) { f.txt = 'Faltó efectivo del viaje (' + fCorta91(iso(TODAY)) + ')'; f.vj86 = 1; } }); } catch (e) {}
+  return r;
+};

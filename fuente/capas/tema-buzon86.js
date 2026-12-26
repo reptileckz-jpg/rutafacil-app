@@ -3369,3 +3369,18 @@ window.addEventListener('click', function (e) {
     toast(si ? 'Listo: ya puede salir' : 'Listo: le pediste que cargue más'); try { nbEmpuja(); } catch (er) {} render();
   } catch (er) {}
 }, true);
+
+/* 172) (chofer 2314 #3) Las cajas que "se vendieron y la app no las guardó" no le daban comisión al chofer: la semana se cuenta con sus
+         ventas guardadas (logsPer118) y esas no están. Ahora entran a su semana como una venta de contado de ese día. */
+var _lP86v = logsPer118;
+logsPer118 = function (c, ini, hasta) {
+  var L = _lP86v.apply(this, arguments);
+  try {
+    if (!c || !ini || !hasta || ini > hasta) return L;
+    (S.ventaNoReg86 || []).forEach(function (x) {
+      if (!x || +x.ch !== +c.id || !x.f || x.f < ini || x.f > hasta || !(num(x.valor) > 0)) return;
+      L.push({ id: 'vnr86_' + x.t, c: x.c, R: num(x.R), M: num(x.M), total: num(x.valor), pago: num(x.valor), abono: 0, f: x.f, vnr86: 1 });
+    });
+  } catch (e) {}
+  return L;
+};

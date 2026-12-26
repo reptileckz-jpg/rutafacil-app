@@ -3797,3 +3797,41 @@ window.addEventListener('click', function (e) {
     } catch (er) {}
   }, 400);
 }, true);
+
+/* 213) (dueño 107 #3, chofer 0604 #2) Al regresar de vacaciones, "Pídele cuentas" era solo un letrero: no había dónde anotar cuánto
+         regresó el encargado de lo que se le dejó. Ahora la ventana pregunta "¿Cuánto te regresó?". Si falta (después de sus gastos
+         anotados), la caja baja lo que no está y se le anota al encargado como faltante, con aviso. */
+var _vT86 = vacTermina;
+vacTermina = function (auto) {
+  var P = S.vacPlan ? JSON.parse(JSON.stringify(S.vacPlan)) : null;
+  var r = _vT86.apply(this, arguments);
+  try {
+    if (P && num(P.efe) > 0 && S.modal) {
+      var nm = chofN(P.ch), g = r2(sum((S.gastos || []).filter(function (x) { return x && !x.anul && x.f >= P.desde && x.caja !== false && /\(encargado\)/.test(String(x.q || '')); }), function (x) { return num(x.m); }));
+      S.vac86 = { ch: +P.ch, efe: r2(num(P.efe)), g: g };
+      S.modal.m += '<div class="field" style="margin-top:8px"><label for="vac86d">¿Cuánto te regresó ' + esc(nm) + ' de los ' + money(P.efe) + '?' + (g > 0 ? ' (anotó gastos por ' + money(g) + ')' : '') + '</label><input id="vac86d" type="number" inputmode="decimal" step="any" min="0" placeholder="$"></div>';
+      S.modal.b = [['Guardar lo que regresó', 'vac86ok'], ['Después', 'modalok', '', ' sec']];
+    }
+  } catch (e) {}
+  return r;
+};
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="vac86ok"]'); if (!b || !S.vac86) return; e.preventDefault(); e.stopImmediatePropagation();
+  try {
+    var V = S.vac86, el = document.getElementById('vac86d'), raw = el ? el.value : (window.__pnTest ? window.__vac86 : '');
+    if (raw === '' || raw == null) { toast('Escribe cuánto te regresó (si no te dio nada, escribe 0)'); window._faltaSel = '#vac86d'; return; }
+    var dv = r2(num(raw)), falta = r2(V.efe - V.g - dv), nm = chofN(V.ch);
+    if (falta > 0.5) {
+      S.cajaAj86 = S.cajaAj86 || []; S.cajaAj86.push({ f: iso(TODAY), h: hhmm(), m: -falta, q: quien(), mot: 'Faltaron de lo que se le dejó a ' + nm + ' (encargado)' });
+      S.faltantes = S.faltantes || []; S.faltantes.push({ ch: V.ch, m: falta, fecha: iso(TODAY), desc: true, pend: true, vac86: 1, txt: 'De los ' + money(V.efe) + ' que se le dejaron de encargado' });
+      S.rutaAv = S.rutaAv || {}; S.rutaAv[V.ch] = (S.rutaAv[V.ch] || []).concat(['De los ' + money(V.efe) + ' que te dejaron de encargado faltaron ' + money(falta) + ': se te descuentan de tu pago.']);
+      S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: nm + ' regresó ' + money(dv) + ' de los ' + money(V.efe) + ' (gastos ' + money(V.g) + '): faltante de ' + money(falta) });
+      toast('Faltaron ' + money(falta) + ': se le anotan a ' + nm);
+    } else {
+      if (dv > V.efe - V.g + 0.5) { S.cajaAj86 = S.cajaAj86 || []; S.cajaAj86.push({ f: iso(TODAY), h: hhmm(), m: r2(dv - (V.efe - V.g)), q: quien(), mot: 'Sobró de lo que se le dejó a ' + nm }); }
+      S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: nm + ' regresó ' + money(dv) + ' de los ' + money(V.efe) + ' (gastos ' + money(V.g) + '): cuadra' });
+      toast('Cuadra: ' + nm + ' regresó lo que le dejaste');
+    }
+    S.vac86 = null; S.modal = null; render();
+  } catch (er) {}
+}, true);

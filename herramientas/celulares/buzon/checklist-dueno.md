@@ -230,3 +230,4 @@
 - ⚠️ Pago semanal: cuenta como falta el día de un viaje de carga (1423)
 - ✅ Anular un gasto inventado del chofer y cobrárselo, 1.0.130 (1423)
 - ⚠️ Gasto del chofer con foto negra: sin aviso al dueño (1423)
+- ⚠️ URGENTE Abrir la app con el aviso "Pésala tú en la bodega": la 1.0.131 se congela y no deja entrar (2225)

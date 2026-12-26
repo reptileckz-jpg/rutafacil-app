@@ -2863,7 +2863,7 @@ u79Revisa = function () {
 document.addEventListener('change', function (e) {
   var t = e.target; if (!t || t.type !== 'file' || S.role !== 'rep') return;
   var f = t.files && t.files[0]; if (!f || !/^image\//.test(f.type)) return;
-  try { var rd = new FileReader(); rd.onload = function () { oscura86(rd.result, function (neg) { if (neg) { try { toast('La foto salió muy oscura: tómala otra vez con luz'); } catch (er) {} try { /* 158 (2253 #2) la foto negra se quedaba y el dueño no sabía: ahora le llega URGENTE */ var q = (t.closest && t.closest('[data-foto],[data-k],label')) || t, nm = (q.dataset && (q.dataset.foto || q.dataset.k)) || t.name || t.id || 'revisión'; avUno86('URGENTE: ' + chofN(S.chofHoy) + ' subió una foto negra en la revisión del vehículo (' + iso(TODAY) + ', ' + nm + '). No se ve nada: pídele que la tome otra vez.'); } catch (er) {} } }); }; rd.readAsDataURL(f); } catch (er) {}
+  try { var rd = new FileReader(); rd.onload = function () { oscura86(rd.result, function (neg) { if (neg) { try { toast('La foto salió muy oscura: tómala otra vez con luz'); } catch (er) {} try { /* 158 (2253 #2) la foto negra se quedaba y el dueño no sabía: ahora le llega URGENTE */ var q = (t.closest && t.closest('[data-foto],[data-k],label')) || t, nm = (q.dataset && (q.dataset.foto || q.dataset.k)) || t.name || t.id || 'revisión'; fn86Av(t, nm); } catch (er) {} } }); }; rd.readAsDataURL(f); } catch (er) {}
 }, true);
 
 /* 133) (1423 #4) A un cliente con 10 compras le decía "es nuevo (de contado hasta 5 compras pagadas)" y al dueño no le llegaba nada.
@@ -3405,3 +3405,24 @@ function fol86Arregla() {
 }
 var _rdFo86 = render;
 render = function () { try { if (S.role === 'admin') fol86Arregla(); } catch (e) {} return _rdFo86.apply(this, arguments); };
+
+/* 177) (chofer 0017 #6, dueño 94 #8) El aviso de foto negra traía códigos ("2027-08-12, cxF") y mandaba uno por foto (6 en una revisión).
+         Ahora dice el nombre de la foto como se ve en pantalla y junta las del día en un solo URGENTE. */
+var FN86 = { cxF: 'la foto de la carga', gas: 'el tablero de gasolina', odo: 'el odómetro', tank: 'el tanque' };
+function fn86Nom(t, nm) {
+  try {
+    if (FN86[nm]) return FN86[nm];
+    var el = t, txt = '';
+    for (var i = 0; i < 4 && el && !txt; i++) { el = el.parentElement; if (!el) break; txt = String(el.textContent || '').replace(/[^\wáéíóúñü ]/gi, ' ').replace(/\s+/g, ' ').trim(); if (txt.length > 40) txt = ''; }
+    if (txt) return txt.toLowerCase();
+  } catch (e) {}
+  return /^[a-z]{2,4}F?$/i.test(nm || '') ? 'una foto' : String(nm || 'una foto');
+}
+function fn86Av(t, nm) {
+  var d = iso(TODAY), ch = S.chofHoy, n = fn86Nom(t, nm); S.fn86 = S.fn86 && S.fn86.d === d && +S.fn86.ch === +ch ? S.fn86 : { d: d, ch: ch, L: [] };
+  if (S.fn86.L.indexOf(n) < 0) S.fn86.L.push(n);
+  var pre = 'URGENTE: ' + chofN(ch) + ' subió ', L = S.fn86.L, tx = pre + (L.length === 1 ? 'una foto negra' : L.length + ' fotos negras') + ' hoy (' + fCorta91(d) + '): ' + L.join(', ') + '. No se ve nada: pídele que las tome otra vez.';
+  S.avPrecio = S.avPrecio || []; var j = -1;
+  S.avPrecio.forEach(function (a, i) { if (typeof a === 'string' && a.indexOf(pre) === 0 && a.indexOf('(' + fCorta91(d) + ')') > 0 && /foto(s)? negra/.test(a)) j = i; });
+  if (j >= 0) S.avPrecio[j] = tx; else S.avPrecio.push(tx);
+}

@@ -3269,3 +3269,11 @@ hist82 = function () {
   } catch (e) {}
   return out;
 };
+
+/* 165) (dueño 91 #10) Maduración aceptaba 50 °C: el tope de 5 a 45 solo se usaba en la cuenta y la pantalla guardaba 50 sin avisar.
+         Ahora, al meter el lote, una temperatura fuera de 5 a 45 °C se detiene y pide corregirla. */
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="addlote"]'); if (!b) return;
+  try { var f = S.lf || {}; if (f.temp === '' || f.temp == null) return; var t = num(f.temp);
+    if (!(t >= 5 && t <= 45)) { e.preventDefault(); e.stopImmediatePropagation(); toast('La temperatura debe estar entre 5 y 45 °C. Escribiste ' + f.temp + ' °C: corrígela.'); } } catch (er) {}
+}, true);

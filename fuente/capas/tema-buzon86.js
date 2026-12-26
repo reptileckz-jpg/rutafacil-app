@@ -1547,11 +1547,14 @@ render = function () {
        la lista de ventas de hoy, las paradas, lo que trae en el camión y los datos de esos clientes). Al abrir, si esa nota es más nueva
        que lo último guardado completo y trae ventas que no están (las de antes sí están), se recuperan y se vuelven a subir. */
 var J86 = { sig: '', ya: false, idb: null, idbOk: false };
+/* 170 (chofer 2314 #1) la hora del último guardado completo se toma al abrir, antes de que la app vuelva a guardar */
+try { J86.g0 = +localStorage.getItem('g86t') || 0; } catch (e) { J86.g0 = 0; }
 try { idbAbrir(function (db) { if (!db) { J86.idbOk = true; return; } try { var rq = db.transaction('kv', 'readonly').objectStore('kv').get('j86'); rq.onsuccess = function () { J86.idb = rq.result || null; J86.idbOk = true; }; rq.onerror = function () { J86.idbOk = true; }; } catch (e) { J86.idbOk = true; } }); } catch (e) { J86.idbOk = true; }
 function j86Sig() { var L = S.log || []; return L.length + '|' + (L.length ? (L[L.length - 1].id || '') + '|' + num(L[L.length - 1].total) + '|' + num(L[L.length - 1].abono) : '') + '|' + (S.stops || []).filter(function (x) { return x && x.done; }).length; }
 function j86Escribe() {
   try {
     if (S.role !== 'rep' || S.chofHoy == null || S.atr93) return;
+    if (!J86.ya) return; /* 170 · antes de leer la nota al abrir no se escribe encima (borraba la venta que se quería recuperar) */
     var sg = j86Sig(); if (sg === J86.sig) return; J86.sig = sg;
     var ids = {}; (S.log || []).forEach(function (l) { if (l && l.c != null) ids[+l.c] = 1; }); (S.stops || []).forEach(function (x) { if (x && x.done) ids[+x.c] = 1; });
     var cli = {}; Object.keys(ids).forEach(function (id) { var c = cl(+id); if (!c) return; var o = {}; CLIK.forEach(function (k) { if (c[k] !== undefined) o[k] = c[k]; }); cli[id] = o; });
@@ -1567,7 +1570,7 @@ function j86Lee() {
     var j = JSON.parse(localStorage.getItem('j86') || 'null');
     try { var ji = J86.idb ? JSON.parse(J86.idb) : null; if (ji && (!j || num(ji.t) > num(j.t))) j = ji; } catch (e) {}
     if (!j || j.dia !== iso(TODAY) || S.role !== 'rep' || +j.ch !== +S.chofHoy) return false;
-    var g = +localStorage.getItem('g86t') || 0; if (!(j.t > g)) return false;
+    var g = J86.g0 != null ? J86.g0 : (+localStorage.getItem('g86t') || 0); if (!(j.t > g)) return false;
     var L = S.log || [], JL = j.log || [], jid = {}; JL.forEach(function (l) { if (l && l.id) jid[l.id] = 1; });
     if (JL.length <= L.length) return false;
     if (!L.every(function (l) { return !l || !l.id || jid[l.id]; })) return false;

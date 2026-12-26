@@ -173,12 +173,12 @@ function u79Revisa() {
   var cob = 0; try { cob = efe81(); } catch (e) {}
   var gT = 0; try { gT = num(recTot()); } catch (e) {}
   (S.gch || []).forEach(function (g, i) {
-    if (!g) return; gT += num(g.m); var kg = i + '|' + g.h + '|' + g.m; if (g.u79 || U.G[kg]) return; U.G[kg] = 1;
+    if (!g) return; gT += num(g.m); var kg = iso(TODAY) + '|' + i + '|' + g.h + '|' + g.m; /* 86 · 191: con la fecha, el mismo gasto de otro día ya no se salta */ if (g.u79 || U.G[kg]) return; U.G[kg] = 1;
     var por = [];
     if (/^otro/i.test(String(g.tipo || ''))) por.push('es "Otro"');
     if (String(g.nota || '').replace(/[^a-záéíóúñ]/gi, '').length < 8) por.push('casi no explica qué fue');
     if (num(g.m) > 500) por.push('es de más de $500');
-    if (gT > cob + 0.5) por.push('con este gasto sus gastos (' + money(gT) + ') ya pasan lo que cobró en efectivo (' + money(cob) + ')');
+    if (gT > cob + 0.5 && (S.log || []).some(function (l) { return l && !l.anul; })) /* 86 · 191 (dueño 100 #8) no al ir saliendo, sin entregas */ por.push('con este gasto sus gastos (' + money(gT) + ') ya pasan lo que cobró en efectivo (' + money(cob) + ')');
     if (por.length) u79Push('Revisa el gasto de ' + n + ': ' + g.tipo + ' ' + money(g.m) + (g.nota ? ' "' + String(g.nota).slice(0, 60) + '"' : '') + ' · ' + por.join(', ') + '. Pídele el ticket.');
   });
   try {

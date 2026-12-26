@@ -2749,9 +2749,12 @@ window.addEventListener('click', function (e) {
     v = String(v || '').replace(/\s/g, '');
     if (v.length < 4 || (v.match(/\d/g) || []).length < 4) { e.preventDefault(); e.stopImmediatePropagation(); toast('Escribe al menos 4 números del comprobante de la transferencia (solo letras no sirve)'); return; }
     /* 174 (chofer 0017 #1, dueño 94 #3) el mismo folio no se puede usar dos veces */
-    try { var fz = v.slice(-8).toUpperCase(), rep = null;
-      (S.log || []).forEach(function (l) { if (l && !l.anul && l.folio86 && String(l.folio86).toUpperCase() === fz) rep = rep || (cl(l.c) || {}).n || 'otro cliente'; });
-      (S.bancoMov || []).forEach(function (x) { if (x && x.folio86 && String(x.folio86).toUpperCase() === fz) rep = rep || 'otra transferencia'; });
+    /* 195 (chofer 0124 #1, 0208 #2, dueño 100 #5) se compara solo con los números: "a4827" o "48-27" ya no se brincan "4827" */
+    try { var dg = function (t) { return String(t || '').replace(/\D/g, '').slice(-8); }, fz = v.slice(-8).toUpperCase(), fd = dg(v), rep = null;
+      var igual = function (t) { var d = dg(t); return d.length >= 4 && fd.length >= 4 && (d === fd || d.slice(-4) === fd.slice(-4) && (d.length === 4 || fd.length === 4)); };
+      (S.log || []).forEach(function (l) { if (l && !l.anul && l.folio86 && igual(l.folio86)) rep = rep || (cl(l.c) || {}).n || 'otro cliente'; });
+      (S.rutasHist || []).forEach(function (r) { (r && r.log || []).forEach(function (l) { if (l && !l.anul && l.folio86 && igual(l.folio86)) rep = rep || (((cl(l.c) || {}).n || 'otro cliente') + ' (' + fmtF(r.f) + ')'); }); });
+      (S.bancoMov || []).forEach(function (x) { if (x && x.folio86 && igual(x.folio86)) rep = rep || 'otra transferencia'; });
       if (rep) { e.preventDefault(); e.stopImmediatePropagation(); toast('Ese folio (…' + fz + ') ya se usó con ' + rep + '. Revisa el comprobante del cliente.'); (S.avPrecio = S.avPrecio || []).push('URGENTE: ' + chofN(S.chofHoy) + ' quiso usar otra vez el folio …' + fz + ' (ya usado con ' + rep + '). Revisa tu banco.'); return; } } catch (er) {}
     S.d.folio86 = v.slice(-8);
     var n0 = (S.log || []).length, b0 = (S.bancoMov || []).length, fo = v.slice(-8);
@@ -2856,7 +2859,7 @@ u79Revisa = function () {
     (S.gch || []).forEach(function (g, i) {
       if (!g) return; var k = iso(TODAY) + '|' + i + '|' + g.h + '|' + g.m; if (S.g86av[k]) return; S.g86av[k] = 1;
       var t = n + ' anotó un gasto: ' + (g.tipo || 'Gasto') + ' ' + money(num(g.m)) + (g.nota ? ' "' + String(g.nota).slice(0, 50) + '"' : '') + '. Revisa la foto del ticket al recibir su cierre.';
-      oscura86(g.foto, function (neg) { try { S.avPrecio = S.avPrecio || []; /* 159 (2253 #4) un solo gasto ya no manda dos URGENTES: si ya hay uno de 'Revisa el gasto', se le agrega lo de la foto */ var pre = 'URGENTE: Revisa el gasto de ' + n + ': ' + (g.tipo || 'Gasto') + ' ' + money(num(g.m)), j = -1; S.avPrecio.forEach(function (a, q) { if (j < 0 && String(a).indexOf(pre) === 0) j = q; }); if (j > -1) { if (neg && !/foto sale negra/.test(S.avPrecio[j])) S.avPrecio[j] += ' La foto sale negra: no se ve el ticket.'; return; } S.avPrecio.push(neg ? 'URGENTE: ' + t.replace('Revisa la foto del ticket al recibir su cierre.', 'La foto sale negra: no se ve el ticket. Pídeselo.') : t); } catch (e) {} });
+      oscura86(g.foto, function (neg) { try { S.avPrecio = S.avPrecio || []; /* 159 (2253 #4) un solo gasto ya no manda dos URGENTES: si ya hay uno de 'Revisa el gasto', se le agrega lo de la foto */ var pre = 'URGENTE: Revisa el gasto de ' + n + ': ' + (g.tipo || 'Gasto') + ' ' + money(num(g.m)), j = -1, q0 = Math.max(0, S.avPrecio.length - 8); /* 191 (chofer 0124 #2, dueño 98 #2, 100 #6) solo se junta con un aviso recién puesto: antes encontraba el de otro día con el mismo monto y no avisaba nada */ S.avPrecio.forEach(function (a, q) { if (q >= q0 && j < 0 && String(a).indexOf(pre) === 0) j = q; }); if (j > -1) { if (neg && !/foto sale negra/.test(S.avPrecio[j])) S.avPrecio[j] += ' La foto sale negra: no se ve el ticket.'; return; } S.avPrecio.push(neg ? 'URGENTE: (' + fmtF(iso(TODAY)) + ') ' + t.replace('Revisa la foto del ticket al recibir su cierre.', 'La foto sale negra: no se ve el ticket. Pídeselo.') : t); } catch (e) {} });
     });
   } catch (e) {}
   return r;
@@ -3307,6 +3310,11 @@ vwAvanzar = function () {
       var deb = r2(num(v.efe) - vwGastos());
       if (deb > 0.005) { toast('Debes regresar ' + money(deb) + '. Escribe en "Efectivo que regresas" cuánto entregas (0 si no regresas nada).'); return; }
     }
+    /* 197 (chofer 0138 #3, dueño 99 #4) entregar menos de lo que debe pide confirmar: se le anota la diferencia como faltante */
+    if (v && v.k === 'reg' && !vwYo() && v.regEfe !== '' && v.regEfe != null && !window.__pnTest) {
+      var deb2 = r2(num(v.efe) - vwGastos()), da = r2(num(v.regEfe));
+      if (deb2 - da > 0.5 && !confirm('Debías regresar ' + money(deb2) + ' y escribiste ' + money(da) + '.\nSe te anota un faltante de ' + money(r2(deb2 - da)) + ' (se descuenta de tu pago).\n¿Terminar así?')) return;
+    }
   } catch (e) {}
   var r = _vwA86t.apply(this, arguments);
   /* 176 (chofer 0017 #2, dueño 94 #4) al terminar el viaje se guarda con qué tanque regresó el vehículo: la salida del otro día propone ese y ya no avisa gasolina de mentira */
@@ -3373,7 +3381,7 @@ window.addEventListener('click', function (e) {
   e.preventDefault(); e.stopImmediatePropagation();
   try {
     var x = (S.perdPide86 || []).filter(function (z) { return z && String(z.id) === b.dataset.id; })[0]; if (!x || x.est !== 'pend') return;
-    var si = b.dataset.act === 'pp86ok'; x.est = si ? 'ok' : 'no'; x.r = { f: iso(TODAY), h: hhmm(), q: quien() };
+    var si = b.dataset.act === 'pp86ok'; x.est = si ? 'ok' : 'no'; x.r = { f: iso(TODAY), h: hhmm(), q: quien() }; /* 196 (dueño 98 #4) ya contestado: se quita su URGENTE */ try { var pq = ' quiere salir con ' + x.cajas + ' caja'; S.avPrecio = (S.avPrecio || []).filter(function (t) { return !(String(t).indexOf('URGENTE: ' + chofN(x.ch) + pq) === 0); }); } catch (er) {}
     S.rutaAv = S.rutaAv || {}; S.rutaAv[x.ch] = (S.rutaAv[x.ch] || []).concat([si ? 'El administrador te dio permiso de salir con ' + x.cajas + ' caja' + (x.cajas === 1 ? '' : 's') + '. Toca "Iniciar".' : 'El administrador dice que cargues más antes de salir.']);
     S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: (si ? 'Dio permiso a ' : 'No dio permiso a ') + chofN(x.ch) + ' de salir con pérdida (' + x.cajas + ' cajas)' });
     toast(si ? 'Listo: ya puede salir' : 'Listo: le pediste que cargue más'); try { nbEmpuja(); } catch (er) {} render();
@@ -3437,7 +3445,7 @@ function fn86Av(t, nm) {
 window.addEventListener('click', function (e) {
   var b = e.target.closest && e.target.closest('[data-act="permpide"]'); if (!b || S.role !== 'rep') return;
   var k = null; try { k = entregaCalc(); } catch (er) {} var n0 = (S.permisos || []).length;
-  setTimeout(function () { try { var p = (S.permisos || [])[n0]; if (p && k && k.c && +p.c === +k.c.id) { p.m86 = r2(num(k.quedaEntrega)); p.lim86 = r2(num(k.c.lim)); p.deb86 = r2(num(k.c.cred)); } } catch (er) {} }, 0);
+  setTimeout(function () { try { var p = (S.permisos || [])[n0]; if (p && k && k.c && +p.c === +k.c.id) { p.m86 = r2(num(k.quedaEntrega)); p.lim86 = r2(num(k.c.lim)); p.deb86 = r2(num(k.c.cred)); try { if (typeof nbEmpuja === 'function') nbEmpuja(); } catch (er2) {} /* 193 (dueño 100 #2) mandarlo a la nube: si no, al dueño no le llegaba cuánto */ } } catch (er) {} }, 0);
 }, true);
 var _pH86p = permsHTML;
 permsHTML = function () {
@@ -3573,3 +3581,24 @@ window.addEventListener('click', function (e) {
     } catch (er) {}
   }, 80);
 }, true);
+
+/* 194) (chofer 0124 #4, dueño 98 #1, 100 #4) Tras recuperar una venta que no alcanzó a guardarse, el contador de notas no avanzaba y
+         tres ventas quedaron con el mismo ticket (B-0236). Ahora el número siguiente nunca es menor que el más alto ya usado. Además
+         las ventas recuperadas reciben el nombre del cliente (cn). */
+function folMax86(se) {
+  var mx = 0, re = new RegExp('^' + String(se).replace(/[^A-Za-z0-9]/g, '') + '-(\\d+)$');
+  var ver = function (L) { (L || []).forEach(function (l) { var m = l && re.exec(String(l.folio107 || '')); if (m) mx = Math.max(mx, +m[1]); }); };
+  try { ver(S.log); (S.rutasHist || []).forEach(function (r) { if (r) ver(r.log); }); Object.keys(S.chSt || {}).forEach(function (i) { ver((S.chSt[i] || {}).log); }); } catch (e) {}
+  return mx;
+}
+var _fN86 = folioNota107;
+folioNota107 = function () {
+  try { var c = (S.choferes || []).filter(function (x) { return +x.id === +S.chofHoy; })[0]; if (c) { var mx = folMax86(serie107(c)); if (num(c.folio107) < mx) c.folio107 = mx; } } catch (e) {}
+  return _fN86.apply(this, arguments);
+};
+var _jL86n = j86Lee;
+j86Lee = function () {
+  var r = _jL86n.apply(this, arguments);
+  try { if (r) (S.log || []).forEach(function (l) { if (l && l.c != null && !l.cn) { var c = cl(+l.c); if (c) l.cn = c.n; } }); } catch (e) {}
+  return r;
+};

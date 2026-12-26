@@ -339,3 +339,10 @@
 - ⚠️ Servicios y desgaste por km: no aprende del gasto real (0502)
 - ✅ Registrar llantas: sale exacto de la caja (0502)
 - ⚠️ Historial de servicios del vehículo: no se ve (0502)
+
+## Repaso 1.0.134, 25 de agosto
+- ✅ Corregir una venta de la misma vuelta (0516)
+- ✅ No aceptar un gasto al recibir (0516)
+- ⚠️ Gasto no aceptado: el Cuadre lo sigue restando (0516)
+- ⚠️ Gasolina que no cabe: el aviso existe, pero no se ve al recibir (0516)
+- ⚠️ Corregir o perdonar una deuda: no existe (0516)

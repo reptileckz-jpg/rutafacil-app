@@ -1991,6 +1991,7 @@ cuadreDia121 = function (d) {
       var o = (T.ch || []).filter(function (z) { return +z.ch === +x.ch; })[0], g = r2(num(x.R) * (num(S.precio.R) - num(T.cR)) + num(x.M) * (num(S.precio.M) - num(T.cM)));
       T.venta = r2(T.venta + v); T.contado = r2(T.contado + v); T.R += Math.round(num(x.R)); T.M = r2(T.M + num(x.M)); T.gan = r2(T.gan + g); T.neto = r2(T.neto + g);
       if (o) { o.venta = r2(o.venta + v); o.contado = r2(o.contado + v); o.R += Math.round(num(x.R)); o.M = r2(o.M + num(x.M)); o.gan = r2(o.gan + g); }
+      try { /* 163 · también en 'por producto' */ T.lin = T.lin || []; [['R', num(x.R), num(S.precio.R), num(T.cR)], ['M', num(x.M), num(S.precio.M), num(T.cM)]].forEach(function (z) { if (!(z[1] > 0)) return; var y = T.lin.filter(function (q) { return q.p === z[0] && q.tp === 'Normal' && num(q.pr) === z[2]; })[0]; if (!y) { y = { p: z[0], tp: 'Normal', pr: z[2], q: 0, m: 0, c: z[3] }; T.lin.push(y); } y.q = r2(y.q + z[1]); y.m = r2(y.m + z[1] * (z[2] - z[3])); }); } catch (e) {}
     });
   } catch (e) {}
   return T;

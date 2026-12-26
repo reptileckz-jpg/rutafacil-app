@@ -5,5 +5,5 @@ await p.goto('file:///mnt/user-data/outputs/prototipo-platanos.html');await p.wa
 let r=await p.evaluate(()=>new Promise(res=>{var c=document.createElement('canvas');c.width=c.height=40;var x=c.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,40,40);var negra=c.toDataURL();x.fillStyle='#fff';x.fillRect(0,0,40,40);var blanca=c.toDataURL();
  S.role='rep';S.salida.ok=true;S.gch=[{tipo:'Comida',m:150,nota:'comida en la fonda del camino',foto:negra,h:'10:00'},{tipo:'Caseta',m:90,nota:'caseta de la autopista',foto:blanca,h:'11:00'}];S.avPrecio=[];u79Revisa();
  setTimeout(()=>{res({av:S.avPrecio.slice()})},400)}));
-ok(r.av.some(a=>/^URGENTE:.*Comida.*negra/.test(a))&&r.av.some(a=>/^[^U].*Caseta/.test(a)),'cada gasto avisa y la foto negra es URGENTE',r);
+ok(r.av.some(a=>/^URGENTE:.*Comida.*negra/.test(a))&&r.av.some(a=>/Caseta/.test(a))&&r.av.filter(a=>/Comida/.test(a)).length===1,'cada gasto avisa y la foto negra es URGENTE',r);
 ok(!errs.length,'sin errores',errs);console.log(nOK+' OK · '+nF+' FAIL');await b.close()})();

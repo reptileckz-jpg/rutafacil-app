@@ -29913,7 +29913,7 @@ u79Revisa = function () {
     (S.gch || []).forEach(function (g, i) {
       if (!g) return; var k = iso(TODAY) + '|' + i + '|' + g.h + '|' + g.m; if (S.g86av[k]) return; S.g86av[k] = 1;
       var t = n + ' anotó un gasto: ' + (g.tipo || 'Gasto') + ' ' + money(num(g.m)) + (g.nota ? ' "' + String(g.nota).slice(0, 50) + '"' : '') + '. Revisa la foto del ticket al recibir su cierre.';
-      oscura86(g.foto, function (neg) { try { S.avPrecio = S.avPrecio || []; S.avPrecio.push(neg ? 'URGENTE: ' + t.replace('Revisa la foto del ticket al recibir su cierre.', 'La foto sale negra: no se ve el ticket. Pídeselo.') : t); } catch (e) {} });
+      oscura86(g.foto, function (neg) { try { S.avPrecio = S.avPrecio || []; /* 159 (2253 #4) un solo gasto ya no manda dos URGENTES: si ya hay uno de 'Revisa el gasto', se le agrega lo de la foto */ var pre = 'URGENTE: Revisa el gasto de ' + n + ': ' + (g.tipo || 'Gasto') + ' ' + money(num(g.m)), j = -1; S.avPrecio.forEach(function (a, q) { if (j < 0 && String(a).indexOf(pre) === 0) j = q; }); if (j > -1) { if (neg && !/foto sale negra/.test(S.avPrecio[j])) S.avPrecio[j] += ' La foto sale negra: no se ve el ticket.'; return; } S.avPrecio.push(neg ? 'URGENTE: ' + t.replace('Revisa la foto del ticket al recibir su cierre.', 'La foto sale negra: no se ve el ticket. Pídeselo.') : t); } catch (e) {} });
     });
   } catch (e) {}
   return r;
@@ -29922,7 +29922,7 @@ u79Revisa = function () {
 document.addEventListener('change', function (e) {
   var t = e.target; if (!t || t.type !== 'file' || S.role !== 'rep') return;
   var f = t.files && t.files[0]; if (!f || !/^image\//.test(f.type)) return;
-  try { var rd = new FileReader(); rd.onload = function () { oscura86(rd.result, function (neg) { if (neg) { try { toast('La foto salió muy oscura: tómala otra vez con luz'); } catch (er) {} } }); }; rd.readAsDataURL(f); } catch (er) {}
+  try { var rd = new FileReader(); rd.onload = function () { oscura86(rd.result, function (neg) { if (neg) { try { toast('La foto salió muy oscura: tómala otra vez con luz'); } catch (er) {} try { /* 158 (2253 #2) la foto negra se quedaba y el dueño no sabía: ahora le llega URGENTE */ var q = (t.closest && t.closest('[data-foto],[data-k],label')) || t, nm = (q.dataset && (q.dataset.foto || q.dataset.k)) || t.name || t.id || 'revisión'; avUno86('URGENTE: ' + chofN(S.chofHoy) + ' subió una foto negra en la revisión del vehículo (' + iso(TODAY) + ', ' + nm + '). No se ve nada: pídele que la tome otra vez.'); } catch (er) {} } }); }; rd.readAsDataURL(f); } catch (er) {}
 }, true);
 
 /* 133) (1423 #4) A un cliente con 10 compras le decía "es nuevo (de contado hasta 5 compras pagadas)" y al dueño no le llegaba nada.

@@ -3299,6 +3299,7 @@ window.addEventListener('click', function (e) {
 var _vwA86t = vwAvanzar;
 vwAvanzar = function () {
   var v = S.vw, nF = (S.faltantes || []).length;
+  try { if (v) v.k0t86 = v.k; } catch (e) {}
   try {
     if (v && v.k === 'reg' && !vwYo() && (v.regEfe === '' || v.regEfe == null)) {
       var deb = r2(num(v.efe) - vwGastos());
@@ -3306,6 +3307,8 @@ vwAvanzar = function () {
     }
   } catch (e) {}
   var r = _vwA86t.apply(this, arguments);
+  /* 176 (chofer 0017 #2, dueño 94 #4) al terminar el viaje se guarda con qué tanque regresó el vehículo: la salida del otro día propone ese y ya no avisa gasolina de mentira */
+  try { if (v && v.k0t86 === 'reg' && S.vw !== v || (v && v.k0t86 === 'reg' && v.k !== 'reg')) { var tq = v.tankReg || v.tank; if (v.veh != null && tq && TANK[tq] != null) { S.tank76 = S.tank76 && typeof S.tank76 === 'object' ? S.tank76 : {}; S.tank76[String(v.veh)] = { t: tq, f: iso(TODAY), ch: v.quien, vj86: 1 }; } } } catch (e) {}
   try { (S.faltantes || []).slice(nF).forEach(function (f) { if (f && !f.txt && f.pend) { f.txt = 'Faltó efectivo del viaje (' + fCorta91(iso(TODAY)) + ')'; f.vj86 = 1; } }); } catch (e) {}
   return r;
 };

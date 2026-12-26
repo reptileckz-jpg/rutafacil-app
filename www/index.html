@@ -29987,7 +29987,7 @@ cajasDonde = function () {
 var _cjC86 = cajasCard;
 cajasCard = function () {
   var h = _cjC86.apply(this, arguments);
-  try { var w = cajasDonde(); if (w.pvN86) h += '<div class="lbl" style="margin-top:6px">Además se quedaron ' + w.pvT86 + ' vacías con proveedores (' + esc(w.pvN86) + '). Ya se descontaron de tus cajas; cuando te las regresen, súmalas.</div>'; } catch (e) {}
+  try { var w = cajasDonde(); if (w.pvN86) h = h.replace('Con el proveedor (viaje en curso)', 'Con el proveedor (viaje en curso) · además ' + w.pvT86 + ' que se quedaron con ' + esc(w.pvN86) + ', ya descontadas'); } catch (e) {}
   return h;
 };
 

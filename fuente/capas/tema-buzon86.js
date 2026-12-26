@@ -3147,3 +3147,12 @@ vwAvanzar = function () {
   } catch (e) {}
   return r;
 };
+
+/* 152) (1002 #1) "Pedido de un cliente": 2 de 4 veces el primer toque en Guardar no guardaba (con el teclado abierto, al soltar el
+         campo la ventana se redibuja y el toque cae en el botón viejo). Si se tocó Guardar y el clic no llegó, se repite solo una vez. */
+(function () {
+  var pend = 0, got = 0;
+  window.addEventListener('pointerdown', function (e) { var b = e.target.closest && e.target.closest('[data-act="rpsave"]'); if (!b || !S.rp) return; pend = Date.now(); got = 0;
+    setTimeout(function () { try { if (!got && pend && S.rp) { var nb = document.querySelector('[data-act="rpsave"]'); pend = 0; if (nb) nb.click(); } } catch (er) {} }, 500); }, true);
+  window.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-act="rpsave"]'); if (b) { got = 1; pend = 0; } }, true);
+})();

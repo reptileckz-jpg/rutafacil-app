@@ -3247,3 +3247,24 @@ rcHTML = function () {
   } catch (e) {}
   return h;
 };
+
+/* 163) (dueño 91 #2) "Se vendieron y la app no las guardó" solo se sumaba en el Cuadre: agosto decía 9,032 y 20 cajas en el Cuadre
+         y 8,132 y 18 cajas en Estadísticas. Ahora también cuenta en Estadísticas (ventas, cajas y ganancia de ese día). */
+var _h82vn86 = hist82;
+hist82 = function () {
+  var out = _h82vn86.apply(this, arguments);
+  try {
+    var hoy = iso(TODAY);
+    (S.ventaNoReg86 || []).forEach(function (x) {
+      if (!x || !x.f || x.f > hoy) return; var v = num(x.valor); if (!(v > 0)) return;
+      var R = Math.round(num(x.R)), M = r2(num(x.M)), c = costoEn82(x.f), pR = num(S.precio.R), pM = num(S.precio.M);
+      var iR = R && M ? Math.round(R * pR) : (R ? Math.round(v) : 0), iM = Math.round(v) - iR;
+      var row = out.filter(function (r) { return r.d === x.f; })[0];
+      if (!row) { row = { d: x.f, R: 0, M: 0, iR: 0, iM: 0, gR: 0, gM: 0, gc: 0, gk: 0, gv: 0, gm: 0, go: 0, mR: 0, mM: 0, mv: 0, cr: 0, ab: 0, pp: 0, ing: 0, gan: 0, gt: 0 }; out.push(row); out.sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; }); }
+      row.R += R; row.M = r2(row.M + M); row.iR += iR; row.iM += iM;
+      row.gR += Math.round(iR - R * num(c.R)); row.gM += Math.round(iM - M * num(c.M));
+      row.ing = row.iR + row.iM; row.gan = row.gR + row.gM; row.vn86 = 1;
+    });
+  } catch (e) {}
+  return out;
+};

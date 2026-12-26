@@ -3156,3 +3156,40 @@ vwAvanzar = function () {
     setTimeout(function () { try { if (!got && pend && S.rp) { var nb = document.querySelector('[data-act="rpsave"]'); pend = 0; if (nb) nb.click(); } } catch (er) {} }, 500); }, true);
   window.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-act="rpsave"]'); if (b) { got = 1; pend = 0; } }, true);
 })();
+
+/* 153) (1302 #2, #4) Otra vuelta:
+        - Lo fijo del día (sueldo) se volvía a restar completo en la segunda vuelta, aunque la primera ya lo había cubierto. Ahora a lo
+          fijo se le resta lo que ya dejaron las cajas vendidas en la primera vuelta.
+        - Con todos los clientes ya entregados, salir con cajas no avisaba nada. Ahora le pregunta al chofer a quién se las lleva y al
+          dueño le llega URGENTE. */
+var _pV2_86 = perdV2_86;
+perdV2_86 = function () {
+  var v = _pV2_86.apply(this, arguments);
+  try {
+    if (!v || !(num(v.fijo) > 0) || !(num(v.deja) > 0)) return v;
+    var vend = sum((S.log || []).filter(function (l) { return l && !l.anul; }), function (l) { return num(l.R); });
+    var cub = Math.min(num(v.fijo), r2(vend * num(v.deja))); if (!(cub > 0)) return v;
+    v.fijo = r2(num(v.fijo) - cub); v.min = Math.ceil((v.vuelta + v.fijo) / v.deja); v.minG = Math.ceil((v.vuelta + v.fijo + GANA160) / v.deja);
+    v.gana = r2(v.cajas * v.deja - v.vuelta - v.fijo); v.malo = v.cajas < v.minG;
+  } catch (e) {}
+  return v;
+};
+function sinCli86() {
+  try {
+    if (S.role !== 'rep' || !S.salida || !S.salida.ok) return 0;
+    var pend = (S.stops || []).filter(function (s) { return s && !s.done; }).length + (S.sv || []).length; if (pend) return 0;
+    var c = num(S.inv && S.inv.reparto); return c > 0 ? c : 0;
+  } catch (e) { return 0; }
+}
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="sviniciar"],[data-act="cxsave"]'); if (!b) return;
+  var a = b.dataset.act;
+  setTimeout(function () {
+    try {
+      var c = sinCli86(); if (!c || S.sc86 === c + '|' + (S.extras || []).length) return; S.sc86 = c + '|' + (S.extras || []).length;
+      var p = window.__pnTest ? '' : prompt('Ya entregaste a todos tus clientes y llevas ' + c + ' caja' + (c === 1 ? '' : 's') + '.\n¿A quién se la' + (c === 1 ? '' : 's') + ' llevas?', '');
+      avUno86('URGENTE: ' + chofN(S.chofHoy) + ' salió a otra vuelta (' + fCorta91(iso(TODAY)) + ' ' + hhmm() + ') con ' + c + ' caja' + (c === 1 ? '' : 's') + ' y ya no tiene clientes pendientes' + (p ? ': dice que es para "' + String(p).slice(0, 60) + '"' : '') + '. Pregúntale a quién se la' + (c === 1 ? '' : 's') + ' lleva.');
+      render();
+    } catch (er) {}
+  }, a === 'cxsave' ? 30 : 0);
+}, true);

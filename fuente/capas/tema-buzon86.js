@@ -3193,3 +3193,18 @@ window.addEventListener('click', function (e) {
     } catch (er) {}
   }, a === 'cxsave' ? 30 : 0);
 }, true);
+
+/* 154) (2240 #2) Cobrar y cancelar mandaba dos avisos casi iguales (el viejo con el motivo y el URGENTE). Si salió el URGENTE, el viejo
+         se quita. */
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="cancelent"]'); if (!b) return;
+  var a0 = (S.avPrecio || []).length;
+  setTimeout(function () {
+    try {
+      var A = S.avPrecio || [], nu = A.slice(a0);
+      if (!nu.some(function (x) { return /^URGENTE: .* canceló .* la entrega de .* después de cobrarle/.test(x); })) return;
+      S.avPrecio = A.slice(0, a0).concat(nu.filter(function (x) { return !(typeof x === 'string' && !/^URGENTE/.test(x) && /canceló la entrega de/.test(x)); }));
+      render();
+    } catch (er) {}
+  }, 60);
+}, true);

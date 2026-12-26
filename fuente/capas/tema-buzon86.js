@@ -3673,3 +3673,21 @@ window.addEventListener('click', function (e) {
     toast('Listo: se le anotó a ' + x.ch + ' un faltante de ' + money(dif)); render(); try { if (typeof nbEmpuja === 'function') nbEmpuja(); } catch (er) {}
   } catch (er) {}
 }, true);
+
+/* 204) (chofer 0315 #1) En la vuelta 2 la lista de ventas empieza de nuevo, pero las paradas de la vuelta 1 seguían apuntando a su
+         lugar viejo: "Entregas hechas" ponía a El Jarocho dos veces y "Corregir" en Doña Chela podía cambiar la venta de El Jarocho.
+         Ahora una parada que apunta a la venta de otro cliente se busca su venta de verdad, o se suelta (ya no se puede corregir desde ahí). */
+function logI86() {
+  try {
+    var L = S.log || [];
+    (S.stops || []).forEach(function (s) {
+      if (!s || s.logI == null) return; var l = L[s.logI];
+      if (l && +l.c === +s.c) return;
+      var j = -1; L.forEach(function (x, k) { if (x && +x.c === +s.c && !x.anul) j = k; });
+      var usado = (S.stops || []).some(function (o) { return o !== s && o && o.logI === j; });
+      s.logI = j > -1 && !usado ? j : null;
+    });
+  } catch (e) {}
+}
+var _rdLi86 = render;
+render = function () { try { if (S.role === 'rep') logI86(); } catch (e) {} return _rdLi86.apply(this, arguments); };

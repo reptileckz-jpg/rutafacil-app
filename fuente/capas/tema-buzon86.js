@@ -3835,3 +3835,37 @@ window.addEventListener('click', function (e) {
     S.vac86 = null; S.modal = null; render();
   } catch (er) {}
 }, true);
+
+/* 214) (dueño 105 #1, chofer 0517 #1) Gasolina inventada con el tanque lleno y foto negra: la app la descubría, pero el aviso
+         quedaba en el lugar 312 y al recibir decía "Todo cuadra". Ahora, al recibir, junto a cada gasto sale en rojo por qué es
+         sospechoso: si no cabían esos litros en el tanque, o si la foto sale negra. */
+function rcGxMot86(g) {
+  var M = [];
+  try {
+    if (/^r/.test(g.k)) {
+      var rc = (S.recs || [])[+g.k.slice(1)], vh = vehHoy(), cap = num(vh && vh.capL), ini = S.cierre && S.cierre.tankIni;
+      if (rc && cap > 0 && TANK[ini] != null) { var cabe = r2(cap * (1 - TANK[ini])), km = Math.max(0, num(S.cierre.odo) - num(S.cierre.odoIni)); if (num(rc.litros) > cabe + km / 4 + 3) M.push('No le cabían: salió con el tanque en ' + ini + ' (le cabían unos ' + Math.round(cabe) + ' L)'); }
+    }
+    var n = chofN(S.chofHoy), mm = money(g.m);
+    (S.avPrecio || []).forEach(function (t) { t = String(t); if (t.indexOf(n) > -1 && t.indexOf(mm) > -1 && /foto(s)? (sale |salió )?negra|foto negra/i.test(t) && M.indexOf('La foto sale negra: no se ve el ticket') < 0) M.push('La foto sale negra: no se ve el ticket'); });
+    if (g.f && S.neg86 && S.neg86[g.f.length + '|' + g.f.slice(-40)]) { if (M.indexOf('La foto sale negra: no se ve el ticket') < 0) M.push('La foto sale negra: no se ve el ticket'); }
+    if (!g.f) M.push('Sin foto del ticket');
+  } catch (e) {}
+  return M;
+}
+var _rcH86m = rcHTML;
+rcHTML = function () {
+  var h = _rcH86m.apply(this, arguments);
+  try {
+    if (!h || !S.rcv || S.rcv.p !== 3 || h.indexOf('data-x="rcgx86"') < 0 || h.indexOf('data-x="rcmot86"') > -1) return h;
+    rcGx86().forEach(function (g) {
+      var M = rcGxMot86(g); if (!M.length) return;
+      var pat = '<span>' + esc(g.t) + '</span><b>' + money(g.m) + '</b></div>', i = h.indexOf(pat); if (i < 0) return;
+      h = h.slice(0, i + pat.length) + '<div class="neg" data-x="rcmot86" style="font-weight:700;font-size:15px">⚠️ ' + M.map(esc).join(' · ') + '</div>' + h.slice(i + pat.length);
+    });
+    /* fotos: se revisan en segundo plano y se vuelve a dibujar */
+    S.neg86 = S.neg86 || {}; rcGx86().forEach(function (g) { if (!g.f || typeof oscura86 !== 'function') return; var k = g.f.length + '|' + g.f.slice(-40); if (k in S.neg86) return; S.neg86[k] = false; oscura86(g.f, function (neg) { if (neg) { S.neg86[k] = true; try { render(); } catch (er) {} } }); });
+    if (/data-x="rcmot86"/.test(h)) h = h.replace(/<div class="q">(Todo cuadra ✓)<\/div>/, '<div class="q">El efectivo cuadra · revisa los gastos marcados</div>');
+  } catch (e) {}
+  return h;
+};

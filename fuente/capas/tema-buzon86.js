@@ -3521,3 +3521,39 @@ function c3086() {
 var _rdC3086 = render;
 render = function () { try { if (S.role === 'admin') c3086(); } catch (e) {} return _rdC3086.apply(this, arguments); };
 ['c3086ini', 'fm66P'].forEach(function (k) { if (NB_SH.indexOf(k) < 0) NB_SH.push(k); });
+
+/* 188) (dueño 96 #2, 95 #6) Al recibir, el último paso decía "Todo cuadra ✓" (o "El efectivo cuadra · revisa las vacías") aunque
+         se contaron menos cajas o kilos de los que debía traer; se sabía hasta tocar Terminar. Ahora lo dice ahí mismo. */
+var _rcHft86 = rcHTML;
+rcHTML = function () {
+  var h = _rcHft86.apply(this, arguments);
+  try {
+    var x = S.rcv; if (!h || !x || x.p !== 3) return h;
+    var D = rcDebe(), fR = Math.max(0, Math.round(num(D.R)) - Math.round(num(x.R))), fM = Math.max(0, r2(num(D.M) - num(x.M))), fV = Math.max(0, Math.round(num(D.V)) - Math.round(num(x.V)));
+    if (!(fR > 0 || fM > 0.05 || fV > 0)) return h;
+    var p = [];
+    if (fR > 0) p.push(fR + (fR === 1 ? ' caja llena' : ' cajas llenas'));
+    if (fM > 0.05) p.push(fM + ' kg de macho');
+    if (fV > 0) p.push(fV + (fV === 1 ? ' caja vacía' : ' cajas vacías'));
+    var t = 'Falta' + (p.length > 1 || fR > 1 || (fR === 0 && fV > 1) ? 'n ' : ' ') + p.join(' y ');
+    h = h.replace(/<div class="q">(Todo cuadra ✓|El efectivo cuadra · revisa las vacías)<\/div>/, '<div class="q">El efectivo cuadra, pero ' + t.charAt(0).toLowerCase() + t.slice(1) + '</div><div class="lbl" data-x="rcft86" style="margin:4px 2px 8px">Al tocar Terminar te pregunto qué pasó.</div>');
+  } catch (e) {}
+  return h;
+};
+
+/* 189) (dueño 95 #6, 96 #8) Plurales con 1: "Faltan 1 caja", "1 cajas", "Entregó sus 1 ticket". Se corrigen en lo que se ve. */
+var PL86 = [[/\bFaltan 1 (caja|kg)\b/g, 'Falta 1 $1'], [/\bSobran 1 (caja|kg)\b/g, 'Sobra 1 $1'], [/(^|[^\d.,$])1 cajas\b/g, function (m, a) { return a + '1 caja'; }], [/(^|[^\d.,$])1 (vacías|llenas)\b/g, function (m, a, w) { return a + '1 ' + (w === 'vacías' ? 'vacía' : 'llena'); }],
+  [/\b(sus|los) 1 tickets?\b/gi, function (m, a) { return /^s/i.test(a) ? 'su ticket' : 'el ticket'; }], [/\b1 tickets\b/g, '1 ticket'], [/\b1 clientes\b/g, '1 cliente'], [/\b1 días\b/g, '1 día']];
+var PL86T = /\bFaltan 1 |\bSobran 1 |(^|[^\d.,$])1 (cajas|vacías|llenas|tickets|clientes|días)\b|\b(sus|los) 1 ticket/i;
+function pl86(s) { s = String(s); if (!PL86T.test(s)) return s; PL86.forEach(function (r) { s = s.replace(r[0], r[1]); }); return s; }
+function pl86Dom(root) {
+  try {
+    if (!root || !PL86T.test(root.textContent || '')) return;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n;
+    while ((n = w.nextNode())) { var v = n.nodeValue; if (v && PL86T.test(v)) { var t = pl86(v); if (t !== v) n.nodeValue = t; } }
+  } catch (e) {}
+}
+var _rdPl86 = render;
+render = function () { var r = _rdPl86.apply(this, arguments); try { pl86Dom(document.body); } catch (e) {} return r; };
+var _tsPl86 = toast;
+toast = function (t) { var a = [].slice.call(arguments); if (typeof t === 'string') a[0] = pl86(t); return _tsPl86.apply(this, a); };

@@ -390,6 +390,7 @@ window.addEventListener('click', function (e) {
   setTimeout(function () {
     try {
       if (!S.salida.ok || !v || S.salida.perd86) return; S.salida.perd86 = 1;
+      if (b.dataset.perd86) { render(); return; } /* 205 (dueño 102 #4, chofer 0315 #4) ya hubo aviso del permiso: no se repite */
       S.avPrecio.push('URGENTE: ' + chofN(S.chofHoy) + ' salió (' + fCorta91(iso(TODAY)) + ') con ' + v.cajas + ' caja' + (v.cajas === 1 ? '' : 's') + (v.kg ? ' y ' + n65(v.kg) + ' kg' : '') + ': ' + (v.gana < 0 ? 'la vuelta sale con pérdida (' + money(v.gana) + '). ' : 'la vuelta casi no deja ganancia (solo ' + money(v.gana) + '). ') + (v.min == null ? 'El precio de hoy (' + money(v.pv) + ') no cubre lo que cuesta la caja (' + money(v.cc) + ').' : (v.gana < 0 ? 'Para no perder hacían falta ' + v.min + ' cajas.' : 'Para ganar algo hacían falta ' + v.minG + ' cajas.')));
       render();
     } catch (er) {}
@@ -3362,7 +3363,7 @@ function perdPer86(v) {
   if (q.est === 'no') { toast('El administrador dijo que cargues más antes de salir.'); return 'bloq'; }
   var falta = Math.ceil((q.t + PERD_MIN86 * 60000 - ahora) / 60000);
   if (falta > 0) { toast('Esperando el permiso del administrador. Si no contesta, podrás salir en ' + falta + ' minuto' + (falta === 1 ? '' : 's') + '.'); return 'bloq'; }
-  q.usado = 'tarde'; (S.avPrecio = S.avPrecio || []).push('URGENTE: ' + chofN(ch) + ' salió con pérdida (~' + money(-q.gana) + ') sin tu respuesta: pasaron ' + PERD_MIN86 + ' minutos.');
+  q.usado = 'tarde'; try { var qq = 'URGENTE: ' + chofN(ch) + ' quiere salir con '; S.avPrecio = (S.avPrecio || []).filter(function (t) { return String(t).indexOf(qq) !== 0; }); } catch (er) {} (S.avPrecio = S.avPrecio || []).push('URGENTE: ' + chofN(ch) + ' salió con pérdida (~' + money(-q.gana) + ') sin tu respuesta: pasaron ' + PERD_MIN86 + ' minutos.');
   return 'tarde';
 }
 var _rdPp86 = render;

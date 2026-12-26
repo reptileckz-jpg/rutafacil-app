@@ -3500,3 +3500,24 @@ function tr86Atoradas() {
 }
 var _rdTa86 = render;
 render = function () { try { if (S.role === 'admin') { fol86Arregla(); tr86Atoradas(); } } catch (e) {} return _rdTa86.apply(this, arguments); };
+
+/* 186) (dueño 95 #2) "Compra en 30 días" solo sumaba y nunca bajaba. Con los datos reales se calcula de las ventas de los
+         últimos 30 días (rutas guardadas + la de hoy). Se recalcula una vez al día o cuando hay ventas nuevas. */
+var C3086 = { k: '' };
+function c3086() {
+  if (typeof MODO === 'undefined' || MODO !== 'vacio') return;
+  try {
+    var k = iso(TODAY) + '|' + (S.log || []).length + '|' + (S.rutasHist || []).length + '|' + Object.keys(S.chSt || {}).map(function (i) { return ((S.chSt[i] || {}).log || []).length; }).join(',');
+    if (C3086.k === k) return; C3086.k = k;
+    var m = {}, t0 = TODAY.getTime();
+    for (var i = 0; i < 30; i++) {
+      var d = iso(new Date(t0 - i * 864e5));
+      rutasDia82(d).forEach(function (r) { (r.log || []).forEach(function (l) { if (l && !l.anul && l.c != null) m[l.c] = r2((m[l.c] || 0) + num(l.total)); }); });
+    }
+    var ini = !S.c3086ini; (S.cli || []).forEach(function (c) { c.c30 = m[c.id] || 0; if (ini && c.mayoreo && c.mayBase != null) mayBaseFijar(c); });
+    if (ini) S.c3086ini = iso(TODAY); /* la primera vez la base del mayoreo se toma de la cuenta nueva: así nadie pierde el mayoreo por el número viejo inflado */
+  } catch (e) {}
+}
+var _rdC3086 = render;
+render = function () { try { if (S.role === 'admin') c3086(); } catch (e) {} return _rdC3086.apply(this, arguments); };
+['c3086ini', 'fm66P'].forEach(function (k) { if (NB_SH.indexOf(k) < 0) NB_SH.push(k); });

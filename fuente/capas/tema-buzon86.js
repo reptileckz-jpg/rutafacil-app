@@ -3096,20 +3096,21 @@ render = function () {
   return _rdTq86.apply(this, arguments);
 };
 
-/* 149) (0912 #12) En Personal (y otras secciones) salía "🔔 50 pendientes" con los 50 renglones antes de la lista de empleados. Ahora
-         salen los 3 más importantes (primero los urgentes) y un botón "Ver los otros N"; la lista de la sección queda a la vista. */
-var _pCn86 = pendCard86;
-pendCard86 = function () {
-  var r = _pCn86.apply(this, arguments);
+/* 149) (2240 #3) Pendientes de una sección: los avisos de hoy quedaban detrás de los viejos. Ahora van primero los urgentes y,
+         dentro de cada grupo, los más nuevos (el corte a 5 con "Ver los otros" ya lo hacía la capa 73). */
+var _rdPn86 = render;
+render = function () {
+  var r = _rdPn86.apply(this, arguments);
   try {
-    var d = document.querySelector('[data-x="pnd86"]'); if (!d || d.dataset.c86) return r; d.dataset.c86 = 1;
-    var it = d.querySelectorAll('button.it[data-act="avgo"]'); if (it.length <= 4 || S.pnd86all) return r;
-    for (var i = 3; i < it.length; i++) it[i].style.display = 'none';
-    var b = document.createElement('button'); b.className = 'btn sec'; b.style.cssText = 'width:100%;margin-top:8px'; b.dataset.act = 'pnd86all'; b.textContent = 'Ver los otros ' + (it.length - 3) + ' pendientes'; d.appendChild(b);
+    var d = document.querySelector('[data-x="pnd86"]'); if (!d || d.dataset.c86b) return r; d.dataset.c86b = 1;
+    var it = Array.prototype.slice.call(d.querySelectorAll('.it88')); if (!it.length) return r;
+    /* (2240 #3) urgentes primero y, dentro, los más nuevos primero */
+    var A = S.avPrecio || [], ix = function (x) { var bt = x.querySelector('[data-k]'); return bt ? A.lastIndexOf(decodeURIComponent(bt.dataset.k)) : -1; }, ur = function (x) { var bt = x.querySelector('[data-k]'); return bt && /^URGENTE/i.test(decodeURIComponent(bt.dataset.k)) ? 1 : 0; };
+    it.sort(function (p, q) { return (ur(q) - ur(p)) || (ix(q) - ix(p)); }); var par = it[0].parentNode; it.forEach(function (x) { par.appendChild(x); });
+    var mb = d.querySelector('[data-act="pn73mas"]'); if (mb) { it.forEach(function (x, i) { x.style.display = i < 5 ? '' : 'none'; }); par.appendChild(mb); }
   } catch (e) {}
   return r;
 };
-window.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-act="pnd86all"]'); if (!b) return; e.stopImmediatePropagation(); var d = b.closest('[data-x="pnd86"]'); if (d) { d.querySelectorAll('button.it').forEach(function (x) { x.style.display = ''; }); b.remove(); } }, true);
 
 /* 150) (1143 #3) Después de recibir el cierre del dueño, Rutas seguía diciendo "mandó su cierre · Recibir su cierre": se leía la copia
          de la nube y no la ruta guardada del dueño (arSt), que sí lo tenía recibido. */

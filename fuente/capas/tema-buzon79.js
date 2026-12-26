@@ -165,6 +165,8 @@ function u79Revisa() {
     if (!l.tR && !l.tM && !l.may) return;   /* todavía no se marca el tipo de precio */
     U.L[kl] = 1;
     if (!L.length) return;
+    /* 86 · 164 (dueño 91 #7) si el dueño autorizó ese mayoreo hoy, no es 'a mano': no se manda URGENTE */
+    try { var pq = mayPideL().filter(function (x) { return x.c === l.c && x.ch === +S.chofHoy && x.f === iso(TODAY) && x.est === 'ok'; }).pop(); if (pq && L.every(function (x) { return x.pr >= num(x.p === 'R' ? pq.pR : pq.pM) - 0.005; })) return; } catch (e) {}
     var dif = r2(sum(L, function (x) { return x.q * (x.n - x.pr); })), c = cl(l.c);
     u79Push(n + ' dio precio de mayoreo a mano a ' + (c ? c.n : 'un cliente') + ': ' + L.map(function (x) { return x.q + (x.p === 'R' ? ' cajas a ' : ' kg a ') + money(x.pr) + ' (normal ' + money(x.n) + ')'; }).join(' y ') + ' · dejó de cobrar ' + money(dif));
   });

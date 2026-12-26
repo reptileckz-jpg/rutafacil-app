@@ -6518,7 +6518,7 @@ var _k41=null;window.addEventListener('click',function(e){var b=e.target.closest
 /* cajaEsp: pasó a tema-cajas.js */
 function bancoCardHTML(){if(S.role!=='admin'||S.encOn)return '';var s=bancoSaldo(),L=(S.bancoMov||[]).slice(-5).reverse(),x=S.bret;if(!(S.bancoMov||[]).length)return '';
  return '<details class="card" data-k="banco"'+(S.dOpen.banco?' open':'')+'><summary><b>En el banco (tarjeta y transferencias)</b><span class="lbl">'+money(s)+'</span></summary>'
-  +L.map(function(m){return rw(esc(m.t)+'<br><span class="lbl">'+fmtF(m.f)+' · '+esc(m.n||'')+'</span>',(m.m<0?'− ':'+ ')+money(Math.abs(m.m)),m.m<0?'neg':'')}).join('')
+  +L.map(function(m){/* 86 · 183 (dueño 97 #2) la que no llegó no es dinero que entró */var no=m.pend79==='no',pe=m.pend79===1;return rw(esc(m.t)+(no?' · <b class="neg">No llegó</b>':(pe?' · <span class="lbl">por confirmar</span>':''))+'<br><span class="lbl">'+fmtF(m.f)+' · '+esc(m.n||'')+'</span>',no?'<s>'+money(Math.abs(m.m))+'</s>':(m.m<0?'− ':'+ ')+money(Math.abs(m.m)),m.m<0||no?'neg':'')}).join('')
   +(x?'<div class="field"><label for="bret">¿Cuánto sacaste? $</label><input id="bret" type="number" inputmode="decimal" data-bind="bret.m" value="'+esc(x.m||'')+'"></div><div style="display:flex;gap:8px;margin-top:6px"><button class="btn" style="flex:2" data-act="bretsi">Pasar a la caja</button><button class="btn sec" style="flex:1" data-act="bretno">Cancelar</button></div>':'<button class="btn sm sec" style="margin-top:8px" data-act="bretab">Retirar del banco a la caja</button>')+'</details>'}
 /* inicio: pasó a tema-inicio.js */
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-act]');if(!b)return;var a=b.dataset.act;

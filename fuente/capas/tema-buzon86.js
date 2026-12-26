@@ -2095,10 +2095,12 @@ var _mL86 = metaLinea;
 metaLinea = function () { var h = _mL86.apply(this, arguments); try { h = h.replace(/-\d+% de ganancia/, 'vas en pérdida'); } catch (e) {} return h; };
 
 /* 91) (1914 #3, 1214 #8) Estadísticas abría en el año, mes o día de cuando se instaló (2027, enero...). Al abrir la app empieza en hoy. */
-var AN86 = 0;
+var AN86 = 0, AN86e = false;
 var _rdAn86 = render;
 render = function () {
-  try { if (!AN86 && S.an && typeof TODAY !== 'undefined') { AN86 = 1; var h = iso(TODAY); if (!S.an.dia || S.an.dia < addD118(h, -7)) S.an.dia = addD118(h, -1); S.an.mes = h.slice(0, 7); S.an.anio = h.slice(0, 4); } } catch (e) {}
+  /* 166 (dueño 91 #9) se volvía a abrir en julio/febrero: corría una sola vez, antes de que llegaran los datos o la fecha. Ahora se pone en hoy cada vez que se entra a Estadísticas (y al cambiar el día). */
+  try { var en = S.role === 'admin' && S.tab && S.tab.admin === 'estadisticas', k = typeof TODAY !== 'undefined' ? iso(TODAY) : ''; if (en && !AN86e) AN86 = 0; if (k && AN86 && AN86 !== k) AN86 = 0; AN86e = en; } catch (e) {}
+  try { if (!AN86 && S.an && typeof TODAY !== 'undefined') { AN86 = iso(TODAY); var h = iso(TODAY); if (!S.an.dia || S.an.dia < addD118(h, -7)) S.an.dia = addD118(h, -1); S.an.mes = h.slice(0, 7); S.an.anio = h.slice(0, 4); } } catch (e) {}
   return _rdAn86.apply(this, arguments);
 };
 

@@ -3625,3 +3625,49 @@ bigPrecio = function (tit, cost, key) {
 /* 200) (chofer 0138 #1) El tanque de salida del viaje venía en "Lleno" aunque el vehículo regresó en 1/4. Ahora propone el último
          tanque conocido de ese vehículo (al terminar un viaje o una ruta). Se puede cambiar. */
 function tk86(id) { try { var t = S.tank76 && S.tank76[String(id)]; return t && t.t && TANK[t.t] != null ? t.t : 'Lleno'; } catch (e) { return 'Lleno'; } }
+
+/* 202) (chofer 0230 #1, dueño 101 #2) El chofer cobró la deuda completa ($450), anotó un abono de $200 y se fue sin ticket. Al
+         dueño le llegaba el URGENTE, pero quedaba en el lugar 62 de Pendientes y "Resolver" no dejaba cobrarle al chofer.
+         Ahora sale arriba en Inicio con dos botones: "Sí, solo abonó" y "Pagó más: cobrarle la diferencia al chofer". */
+var AB86RE = /^URGENTE: (.+) quedó con deuda de \$([\d,.]+) \(abonó \$([\d,.]+), antes debía \$([\d,.]+)\) y se fue SIN ticket.* · entregó (.+)$/;
+function ab86Lee(t) { var m = AB86RE.exec(String(t || '')); if (!m) return null; var n = function (x) { return num(String(x).replace(/,/g, '')); }; return { cli: m[1], deb: n(m[2]), ab: n(m[3]), antes: n(m[4]), ch: m[5] }; }
+function ab86Lista() { var o = []; (S.avPrecio || []).forEach(function (t, i) { var x = ab86Lee(t); if (x) { x.i = i; o.push(x); } }); return o; }
+var _rdAb86 = render;
+render = function () {
+  var r = _rdAb86.apply(this, arguments);
+  try {
+    if (S.role !== 'admin' || S.encOn || (S.tab && S.tab.admin !== 'inicio')) return r;
+    var m = document.querySelector('main'); if (!m || m.querySelector('[data-x="ab86"]')) return r;
+    var L = ab86Lista(); if (!L.length) return r;
+    var d = document.createElement('div'); d.dataset.x = 'ab86';
+    d.innerHTML = L.map(function (x) {
+      return '<div class="card alert" style="border-left:4px solid #b91c1c;margin-bottom:10px"><b>💵 ¿' + esc(x.cli) + ' solo abonó ' + money(x.ab) + '?</b>'
+        + '<div style="margin-top:4px">' + esc(x.ch) + ' anotó un abono de <b>' + money(x.ab) + '</b> (debía ' + money(x.antes) + ') y el cliente se fue sin ticket. Quedó debiendo <b>' + money(x.deb) + '</b>. Pregúntale al cliente cuánto pagó.</div>'
+        + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" style="flex:1 1 140px;min-height:52px" data-act="ab86si" data-i="' + x.i + '">Sí, solo abonó ' + money(x.ab) + '</button>'
+        + '<button class="btn sec" style="flex:1 1 140px;min-height:52px" data-act="ab86mas" data-i="' + x.i + '">Pagó más: cobrarle la diferencia a ' + esc(x.ch) + '</button></div></div>';
+    }).join('');
+    var h1 = m.querySelector('h1'); if (h1) h1.after(d); else m.prepend(d);
+  } catch (e) {}
+  return r;
+};
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="ab86si"],[data-act="ab86mas"]'); if (!b || S.role !== 'admin') return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  try {
+    var i = +b.dataset.i, x = ab86Lee((S.avPrecio || [])[i]); if (!x) { render(); return; }
+    if (b.dataset.act === 'ab86si') { S.avPrecio.splice(i, 1); S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'Confirmó con ' + x.cli + ' que solo abonó ' + money(x.ab) }); toast('Listo: ' + x.cli + ' sigue debiendo ' + money(x.deb)); render(); return; }
+    var v = window.__pnTest ? window.__ab86 : prompt('¿Cuánto le pagó ' + x.cli + ' en total a ' + x.ch + '?\n(' + x.ch + ' anotó ' + money(x.ab) + '; debía ' + money(r2(x.ab + x.deb)) + ')', String(r2(x.ab + x.deb)));
+    if (v == null) return;
+    var pag = r2(num(String(v).replace(/[$,\s]/g, ''))), dif = r2(Math.min(x.deb, pag - x.ab));
+    if (!(dif > 0.005)) { toast('Eso no es más de lo que anotó (' + money(x.ab) + ')'); return; }
+    var c = (S.cli || []).filter(function (z) { return z && z.n === x.cli; })[0], ch = (S.choferes || []).filter(function (z) { return z && z.n === x.ch; })[0];
+    if (!ch) { toast('No encontré a ' + x.ch); return; }
+    if (!confirm(x.cli + ' pagó ' + money(pag) + ' y ' + x.ch + ' anotó ' + money(x.ab) + '.\n\n• A ' + x.cli + ' se le bajan ' + money(dif) + ' de su deuda (queda en ' + money(r2(Math.max(0, x.deb - dif))) + ').\n• A ' + x.ch + ' se le anota un faltante de ' + money(dif) + ' (se descuenta de su pago).\n\n¿Lo registro?')) return;
+    if (c) c.cred = r2(Math.max(0, num(c.cred) - dif));
+    S.faltantes = S.faltantes || []; S.faltantes.push({ ch: +ch.id, m: dif, fecha: iso(TODAY), desc: true, pend: true, ab86: 1, txt: 'Cobró ' + money(pag) + ' a ' + x.cli + ' y anotó ' + money(x.ab) });
+    S.rutaAv = S.rutaAv || {}; S.rutaAv[ch.id] = (S.rutaAv[ch.id] || []).concat(['Se te anotó un faltante de ' + money(dif) + ': ' + x.cli + ' dice que te pagó ' + money(pag) + ' y anotaste ' + money(x.ab) + '.']);
+    S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: x.cli + ' pagó ' + money(pag) + ' y ' + x.ch + ' anotó ' + money(x.ab) + ': faltante de ' + money(dif) + ' para ' + x.ch + ' y la deuda del cliente baja lo mismo' });
+    S.avPrecio.splice(i, 1);
+    toast('Listo: se le anotó a ' + x.ch + ' un faltante de ' + money(dif)); render(); try { if (typeof nbEmpuja === 'function') nbEmpuja(); } catch (er) {}
+  } catch (er) {}
+}, true);

@@ -351,3 +351,10 @@
 - ✅ Asistente de vacaciones y anular gasto del encargado (0544)
 - ⚠️ Encargado: ve costos y deudas, y baja límites sin permiso (0544)
 - ⚠️ Efectivo que se le deja al encargado: no se ve ni se usa (0544)
+
+## Repaso 1.0.134, 27 de agosto
+- ✅ Precio base en vacaciones; encargado no recibe su propio cierre (0603)
+- ⚠️ URGENTE: encargado registra abonos falsos sin aviso (0603)
+- ⚠️ Anular un abono: no existe (0603)
+- ⚠️ Regreso de vacaciones: recuerda el efectivo, pero no deja anotar lo devuelto (0603)
+- ⚠️ Cobrarle a un empleado: baja el sueldo, no la caja (0603)

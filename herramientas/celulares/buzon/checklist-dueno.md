@@ -358,3 +358,10 @@
 - ⚠️ Anular un abono: no existe (0603)
 - ⚠️ Regreso de vacaciones: recuerda el efectivo, pero no deja anotar lo devuelto (0603)
 - ⚠️ Cobrarle a un empleado: baja el sueldo, no la caja (0603)
+
+## Repaso 1.0.135, 28 de agosto (en pausa)
+- ✅ Abono menor al cobrado: "Pagó más" (0646)
+- ✅ Pagar del banco el mes más viejo (0646)
+- ✅ Vuelta con pago mixto y caja mala (0646)
+- ⚠️ Comisión doble de ventas recuperadas: lo viejo sigue (0646)
+- ⬜ Corregir una venta entre vueltas (0646)

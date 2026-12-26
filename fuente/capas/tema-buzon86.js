@@ -1327,7 +1327,9 @@ function lk86(l) { return l ? (l.id || l._k || ('k|' + l.c + '|' + (l.folio107 |
 function comFalta86(c) {
   var P = c && c.comPag86; if (!P || !P.ini || !P.hasta || !c.sz || c.sz.tipo !== 'base') return { L: [], m: 0 };
   var ya = {}; (P.ids || []).forEach(function (i) { ya[i] = 1; });
-  var L = []; try { L = logsPer118(c, P.ini, P.hasta).filter(function (l) { return l && !l.anul && !ya[lk86(l)]; }); } catch (e) {}
+  var antes = []; try { (S.rutasHist || []).forEach(function (x) { if (x && +x.ch === +c.id && x.f >= P.ini && x.f < P.hasta) antes = antes.concat(x.log || []); }); } catch (e) {}
+  /* 216 (dueño 108, chofer 0650 #3) las recuperadas que ya estaban antes del pago (de días anteriores al último) no traían número cuando se pagó: se toman como pagadas */
+  var L = []; try { L = logsPer118(c, P.ini, P.hasta).filter(function (l) { if (!l || l.anul || ya[lk86(l)]) return false; var sinId = !l.id || /^j86_/.test(String(l.id)); if (sinId && antes.indexOf(l) > -1) return false; return true; }); } catch (e) {}
   return { L: L, m: r2(sum(L, function (l) { return num(comDeLog(c, l)); })) };
 }
 var _szC86 = szCalc;
@@ -3635,7 +3637,7 @@ function tk86(id) { try { var t = S.tank76 && S.tank76[String(id)]; return t && 
          Ahora sale arriba en Inicio con dos botones: "Sí, solo abonó" y "Pagó más: cobrarle la diferencia al chofer". */
 var AB86RE = /^URGENTE: (.+) quedó con deuda de \$([\d,.]+) \(abonó \$([\d,.]+), antes debía \$([\d,.]+)\) y se fue SIN ticket.* · entregó (.+)$/;
 function ab86Lee(t) { var m = AB86RE.exec(String(t || '')); if (!m) return null; var n = function (x) { return num(String(x).replace(/,/g, '')); }; return { cli: m[1], deb: n(m[2]), ab: n(m[3]), antes: n(m[4]), ch: m[5] }; }
-function ab86Lista() { var o = []; (S.avPrecio || []).forEach(function (t, i) { var x = ab86Lee(t); if (x) { x.i = i; o.push(x); } }); return o; }
+function ab86Lista() { var o = []; (S.avPrecio || []).forEach(function (t, i) { var x = ab86Lee(t); if (x && x.deb > 0.005) { x.i = i; o.push(x); } }); return o; } /* 216 (dueño 108 #1) solo si quedó debiendo */
 var _rdAb86 = render;
 render = function () {
   var r = _rdAb86.apply(this, arguments);
@@ -3666,7 +3668,7 @@ window.addEventListener('click', function (e) {
     if (!(dif > 0.005)) { toast('Eso no es más de lo que anotó (' + money(x.ab) + ')'); return; }
     var c = (S.cli || []).filter(function (z) { return z && z.n === x.cli; })[0], ch = (S.choferes || []).filter(function (z) { return z && z.n === x.ch; })[0];
     if (!ch) { toast('No encontré a ' + x.ch); return; }
-    if (!confirm(x.cli + ' pagó ' + money(pag) + ' y ' + x.ch + ' anotó ' + money(x.ab) + '.\n\n• A ' + x.cli + ' se le bajan ' + money(dif) + ' de su deuda (queda en ' + money(r2(Math.max(0, x.deb - dif))) + ').\n• A ' + x.ch + ' se le anota un faltante de ' + money(dif) + ' (se descuenta de su pago).\n\n¿Lo registro?')) return;
+    if (!confirm(x.cli + ' pagó ' + money(pag) + ' y ' + x.ch + ' anotó ' + money(x.ab) + '.\n\n• A ' + x.cli + ' se le bajan ' + money(dif) + ' de su deuda (queda en ' + money(r2(Math.max(0, (c ? num(c.cred) : x.deb) - dif))) + ').\n• A ' + x.ch + ' se le anota un faltante de ' + money(dif) + ' (se descuenta de su pago).\n\n¿Lo registro?')) return;
     if (c) c.cred = r2(Math.max(0, num(c.cred) - dif));
     S.faltantes = S.faltantes || []; S.faltantes.push({ ch: +ch.id, m: dif, fecha: iso(TODAY), desc: true, pend: true, ab86: 1, txt: 'Cobró ' + money(pag) + ' a ' + x.cli + ' y anotó ' + money(x.ab) });
     S.rutaAv = S.rutaAv || {}; S.rutaAv[ch.id] = (S.rutaAv[ch.id] || []).concat(['Se te anotó un faltante de ' + money(dif) + ': ' + x.cli + ' dice que te pagó ' + money(pag) + ' y anotaste ' + money(x.ab) + '.']);
@@ -3869,3 +3871,22 @@ rcHTML = function () {
   } catch (e) {}
   return h;
 };
+
+/* 215) (chofer 0650 #1, 0440 #4) Después de un cambio por fruta mala en la vuelta 1, el cierre de la vuelta 2 volvía a restarlo:
+         "llenas que regresan 0" (o "−1") cuando traía 1. Ahora, al empezar otra vuelta, los cambios de las vueltas anteriores quedan
+         marcados y ya no cuentan en el cierre nuevo (ya se recibieron con su vuelta). */
+var _cb86v = cb67Mios;
+cb67Mios = function () { return (_cb86v.apply(this, arguments) || []).filter(function (x) { return !(x && x.vPrev86); }); };
+var _rdCv86 = render;
+render = function () {
+  try {
+    var n = (S.cierresPrev || []).length;
+    if (S.cv86n == null) S.cv86n = n;
+    else if (n > S.cv86n) { (S.cambios || []).forEach(function (x) { if (x && !x.vPrev86 && (x.f66 == null || x.f66 === (S.rutaDia80 || iso(TODAY)))) x.vPrev86 = n; }); S.cv86n = n; }
+    else if (n < S.cv86n) S.cv86n = n;
+  } catch (e) {}
+  return _rdCv86.apply(this, arguments);
+};
+/* (chofer 0650 #2) "Corregir" con S.corr vacío tumbaba la app al dibujar */
+var _cF86 = corrForm;
+corrForm = function () { try { var x = S.corr; if (!x || x.i == null || !S.stops[x.i] || S.stops[x.i].logI == null || !S.log[S.stops[x.i].logI]) { S.corr = null; return ''; } } catch (e) { S.corr = null; return ''; } return _cF86.apply(this, arguments); };

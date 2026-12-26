@@ -3737,3 +3737,23 @@ render = function () {
   } catch (e) {}
   return _rdFe86.apply(this, arguments);
 };
+
+/* 209) (dueño 103 #1, chofer 0440 #2) "Se vendieron y la app no las guardó (el dinero sí llegó)" se aceptaba aunque el dinero NO
+         llegó: el chofer vendía una caja, se quedaba los $450 y nadie se los cobraba. Ahora se compara con el efectivo contado: si no
+         sobra el dinero de esas cajas, avisa y se le anota al chofer como faltante. */
+var _rAp209 = recAplicar;
+recAplicar = function (c, modo) {
+  if (modo !== 'vendio86') return _rAp209.apply(this, arguments);
+  try {
+    var d = recDifs(S.cierre.res, c), R = Math.max(0, -d.dR), Mk = Math.max(0, -d.dM), v = r2(R * num(S.precio && S.precio.R) + Mk * num(S.precio && S.precio.M));
+    var D = rcDebe(), E = S.rcv && S.rcv.E != null && S.rcv.E !== '' ? num(S.rcv.E) : null, sobra = E == null ? null : r2(E - D.efe);
+    if (v > 0 && sobra != null && sobra < v - 1) {
+      var falta = r2(v - Math.max(0, sobra));
+      var ok = window.__pnTest ? true : confirm('Según el efectivo que contaste, el dinero de esas cajas no llegó: valen ' + money(v) + ' y ' + (sobra > 0.5 ? 'solo sobran ' + money(sobra) : 'no sobra nada') + '.\n\nAceptar = se le anota a ' + chofN(S.chofHoy) + ' como faltante (' + money(falta) + ').\nCancelar = regresar a revisar.');
+      if (!ok) return;
+      S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: 'Recepción: dijo que se vendieron ' + R + ' caja' + (R === 1 ? '' : 's') + ' sin anotar, pero el dinero (' + money(v) + ') no llegó: se le anota a ' + chofN(S.chofHoy) });
+      return _rAp209.call(this, c, 'chofer');
+    }
+  } catch (e) {}
+  return _rAp209.apply(this, arguments);
+};

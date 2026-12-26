@@ -300,3 +300,10 @@
 - ✅ Viaje combinado: cuentas y faltante que se quita (0142)
 - ✅ Costo del viaje exacto (0142)
 - ⚠️ Mayoreo propuesto con pérdida; el aviso dura 1.8 s (0142)
+
+## Repaso 1.0.133, 19 de agosto
+- ✅ Tanque y odómetro después del viaje (0207)
+- ✅ Dos vueltas en un día, sin mezclarse (0207)
+- ⚠️ Permiso para fiar: sin botón si ya pasó el límite; la tarjeta no dice el monto (0207)
+- ⚠️ Sueldo del viaje contado dos veces (0207)
+- ⚠️ Ticket repetido en tres ventas (0207)

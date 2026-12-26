@@ -9,4 +9,7 @@ r=await p.evaluate(async()=>{var f=S.fijos[0],n0=fijoAtras86(f).length,g0=S.gast
  if(S.modal){var bs=document.querySelectorAll('.modal [data-act], [data-act^="fp"]');}
  return {n0,n1:fijoAtras86(f).length,g:S.gastos.slice(g0).map(x=>x.n+' '+x.m)}});
 ok(r.n1===r.n0-1&&r.g.length===1,'paga solo uno y los demás siguen',r);
+r=await p.evaluate(async()=>{var f=S.fijos[0],n0=fijoAtras86(f).length,g0=S.gastos.length;var bt=document.createElement('button');bt.dataset.act='fijopag84b';bt.dataset.i='0';document.body.appendChild(bt);bt.click();await new Promise(r=>setTimeout(r,200));
+ return {n0,n1:fijoAtras86(f).length,g:S.gastos.slice(g0).map(x=>x.n+' '+x.m)}});
+ok(r.n1===r.n0-1&&r.g.length===1&&/\(/.test(r.g[0]),'"Pagar del banco" también paga solo el más viejo y dice de qué mes',r);
 ok(!errs.length,'sin errores',errs);console.log(nOK+' OK · '+nF+' FAIL');await b.close()})();

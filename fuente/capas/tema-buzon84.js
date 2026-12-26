@@ -115,8 +115,12 @@ window.addEventListener('click', function (e) {
   var fx = (S.fijos || [])[+b.dataset.i]; if (!fx || S.role !== 'admin' || S.encOn) return; if (fx.pag === iso(TODAY)) { toast('Ya está pagado hoy'); return; }
   var m = r2(num(fx.m)), bs = bancoSaldo();
   if (!confirm('¿Pagaste ' + money(m) + ' de ' + fx.n + ' por transferencia (del banco)?' + (m > bs + 0.5 ? '\n\nOjo: en el banco solo tienes anotados ' + money(Math.max(0, bs)) + '.' : ''))) return;
-  fx.pag = iso(TODAY); S.gastos.push({ t: fx.retiro ? 'Retiro del dueño' : 'Gasto fijo', m: m, n: fx.n, f: iso(TODAY), h: hhmm(), q: quien(), pago: 'Transferencia', caja: false, bm84: m });
-  bm84Push(-m, fx.retiro ? 'Retiro del dueño' : 'Gasto fijo', fx.n + ' · ' + quien()); toast(fx.n + ' pagado del banco: ' + money(m)); render();
+  /* 86 · 201 (dueño 101 #1) con varios meses atrasados, pagar del banco paga el más viejo (antes borraba todos) */
+  var L86 = []; try { if (typeof fijoAtras86 === 'function') L86 = fijoAtras86(fx) || []; } catch (er) {}
+  var nm86 = L86.length >= 2 && typeof mesC86 === 'function' ? fx.n + ' (' + mesC86(L86[0]) + ')' : fx.n;
+  fx.pag = L86.length >= 2 ? iso(L86[0]) : iso(TODAY); S.gastos.push({ t: fx.retiro ? 'Retiro del dueño' : 'Gasto fijo', m: m, n: nm86, f: iso(TODAY), h: hhmm(), q: quien(), pago: 'Transferencia', caja: false, bm84: m });
+  bm84Push(-m, fx.retiro ? 'Retiro del dueño' : 'Gasto fijo', nm86 + ' · ' + quien());
+  toast(L86.length >= 2 ? 'Pagaste del banco el de ' + mesC86(L86[0]) + '. Faltan ' + (L86.length - 1) + ' pago' + (L86.length - 1 === 1 ? '' : 's') + ' de ' + fx.n : fx.n + ' pagado del banco: ' + money(m)); render();
 }, true);
 window.addEventListener('click', function (e) {
   var b = e.target.closest && e.target.closest('[data-act="vbsave"]'); if (!b || !S.vb || S.role !== 'admin') return;

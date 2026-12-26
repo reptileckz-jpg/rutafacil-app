@@ -3621,3 +3621,7 @@ bigPrecio = function (tit, cost, key) {
   try { h = h.replace(/<div class="cnt" style="([^"]*)">([^<]*)<\/div>/, function (m, st, v) { return '<input class="cnt" style="' + st + ';width:170px;text-align:center;border:2px solid var(--line,#ccc);border-radius:12px" type="number" inputmode="decimal" step="any" min="0" aria-label="' + esc(String(tit).replace(/<[^>]+>/g, '')) + '" data-bind="lp.' + key + '" value="' + esc(String(num((S.lp || {})[key]))) + '">'; }); } catch (e) {}
   return h;
 };
+
+/* 200) (chofer 0138 #1) El tanque de salida del viaje venía en "Lleno" aunque el vehículo regresó en 1/4. Ahora propone el último
+         tanque conocido de ese vehículo (al terminar un viaje o una ruta). Se puede cambiar. */
+function tk86(id) { try { var t = S.tank76 && S.tank76[String(id)]; return t && t.t && TANK[t.t] != null ? t.t : 'Lleno'; } catch (e) { return 'Lleno'; } }

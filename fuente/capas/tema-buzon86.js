@@ -3225,3 +3225,25 @@ entValida = function () {
   try { if (r && /Su límite es |Pasa su límite|Tus clientes ya te deben/.test(String(r[1] || r)) && curCli() && (S.permOk || {})[curCli().id] === iso(TODAY)) { var c = curCli(); S.avPrecio = S.avPrecio || []; var t = 'Con tu permiso, ' + chofN(S.chofHoy) + ' puede fiarle a ' + c.n + ' arriba del límite (' + String(r[1] || r).replace(/:.*$/, '') + ').'; if (S.avPrecio.indexOf(t) < 0) S.avPrecio.push(t); return null; } } catch (e) {}
   return r;
 };
+
+/* 161) (2253 #4) Con letra grande, el renglón de la derecha de un desplegable ("si regresó plátano feo") quedaba de 9 puntos de
+         ancho y una letra por renglón. Ahora, si no cabe, baja completo debajo del título. */
+(function () { try { var st = document.createElement('style'); st.textContent = 'details>summary{flex-wrap:wrap;row-gap:2px}details>summary>b{min-width:0;overflow-wrap:break-word}details>summary>.lbl{min-width:9em;flex:1 1 9em;overflow-wrap:normal;word-break:normal}'; document.head.appendChild(st); } catch (e) {} })();
+
+/* 162) (2253 #2b, dueño 91 #5) La caja vacía que el cliente rápido no regresó: al dueño le llegaba el aviso "Pídesela al recibir su
+         cierre", pero la pantalla de recibir no la mencionaba y decía "Todo cuadra ✓". Ahora el último paso dice cuántas faltan. */
+var _rcHvr86 = rcHTML;
+rcHTML = function () {
+  var h = _rcHvr86.apply(this, arguments);
+  try {
+    var x = S.rcv; if (!h || !x || x.p !== 3) return h;
+    var ch = +S.chofHoy, d = (S.cierre && S.cierre.dia) || iso(TODAY);
+    var L = (S.vacRap86 || []).filter(function (v) { return v && +v.ch === ch && (v.f === iso(TODAY) || v.f === d) && !v.ok86; });
+    var n = sum(L, function (v) { return num(v.n); }); if (!(n > 0)) return h;
+    var nm = esc(chofN(ch));
+    var av = '<div class="card alert" data-x="vr86rc" style="margin-top:8px"><b>Pídele ' + n + ' caja' + (n === 1 ? '' : 's') + ' vacía' + (n === 1 ? '' : 's') + ' de venta rápida</b><div class="lbl">' + nm + ' hizo ventas rápidas sin que el cliente regresara la vacía. Revisa que las traiga; si no, cuéntalo en las vacías de este cierre.</div></div>';
+    h = h.replace('<div class="q">Todo cuadra ✓</div>', '<div class="q">El efectivo cuadra · revisa las vacías</div>');
+    if (h.indexOf('data-x="vr86rc"') < 0) h = h.replace(/(<div class="q">[^<]*<\/div>)/, '$1' + av);
+  } catch (e) {}
+  return h;
+};

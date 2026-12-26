@@ -3757,3 +3757,23 @@ recAplicar = function (c, modo) {
   } catch (e) {}
   return _rAp209.apply(this, arguments);
 };
+
+/* 210) (dueño 103 #3, chofer 0440 #7) El permiso para fiar se crea en el asistente (l63), después del toque, y el arreglo 193 buscaba
+         el permiso en el momento del toque: nunca llevaba el monto. Ahora, al dibujar, el permiso de hoy sin monto toma lo de la entrega
+         que se está capturando (cuánto quiere fiar, cuánto debe y su límite) y se manda a la nube. */
+var _rdPf86 = render;
+render = function () {
+  try {
+    if (S.role === 'rep' && S.permisos && S.permisos.length) {
+      var k = null, hoy = iso(TODAY), cam = false;
+      S.permisos.forEach(function (p) {
+        if (!p || p.est !== 'pend' || p.f !== hoy || p.m86 != null || +p.ch !== +S.chofHoy) return;
+        if (!k) { try { k = entregaCalc(); } catch (er) { k = {}; } }
+        var c = k && k.c && +k.c.id === +p.c ? k.c : cl(+p.c); if (!c) return;
+        p.m86 = k && k.c && +k.c.id === +p.c ? r2(num(k.quedaEntrega)) : 0; p.lim86 = r2(num(c.lim)); p.deb86 = r2(num(c.cred)); cam = true;
+      });
+      if (cam) setTimeout(function () { try { if (typeof nbEmpuja === 'function') nbEmpuja(); } catch (er) {} }, 0);
+    }
+  } catch (e) {}
+  return _rdPf86.apply(this, arguments);
+};

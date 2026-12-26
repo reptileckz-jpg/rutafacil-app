@@ -241,3 +241,12 @@
 - ✅ Faltantes viejos con "Descontárselo" (2313)
 - ⚠️ "Se vendieron y la app no las guardó": no cuenta en Estadísticas ni en la comisión (2313)
 - ⚠️ Salir con pérdida: avisa, pero no pide autorización (2313)
+
+## Repaso 1.0.131, 11 de agosto
+- ⚠️ Cuentas del viaje: ya existen y la caja cuadra, pero deja un faltante falso (2343)
+- ⚠️ Costo del viaje: reparto exacto, pero baja el mayoreo mínimo solo (2343)
+- ✅ Viaje combinado: paradas, pesadas y odómetro (2343)
+- ✅ El día de viaje cuenta como trabajado (2343)
+- ⚠️ Simulador de compra: exacto, pero acepta tasa y plazo vacíos (2343)
+- ⚠️ Simulador de venta: no avisa la deuda del vehículo (2343)
+- ⬜ Quitar un faltante equivocado: no hay botón (2343)

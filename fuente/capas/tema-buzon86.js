@@ -3602,3 +3602,22 @@ j86Lee = function () {
   try { if (r) (S.log || []).forEach(function (l) { if (l && l.c != null && !l.cn) { var c = cl(+l.c); if (c) l.cn = c.n; } }); } catch (e) {}
   return r;
 };
+
+/* 199) (dueño 99 #1-3) En el costo del viaje, el mayoreo propuesto venía con pérdida (240 con la caja a 273.73) y para subirlo eran
+         36 toques de $5. Ahora la propuesta nunca baja del costo, y el número grande se puede tocar para escribir la cantidad. */
+var _lpSt86 = lpSt;
+lpSt = function (c) {
+  var l = _lpSt86.apply(this, arguments);
+  try {
+    if (l && !l.mFix86 && c) { l.mFix86 = 1; var k = cC(c), cR = num(k.costoCaja), cM = num(k.costoKgM);
+      if (cR > 0 && num(l.mR) < cR) l.mR = String(Math.ceil(cR / 5) * 5);
+      if (cM > 0 && num(l.mM) < cM) l.mM = String(Math.ceil(cM * 2) / 2); }
+  } catch (e) {}
+  return l;
+};
+var _bP86 = bigPrecio;
+bigPrecio = function (tit, cost, key) {
+  var h = _bP86.apply(this, arguments);
+  try { h = h.replace(/<div class="cnt" style="([^"]*)">([^<]*)<\/div>/, function (m, st, v) { return '<input class="cnt" style="' + st + ';width:170px;text-align:center;border:2px solid var(--line,#ccc);border-radius:12px" type="number" inputmode="decimal" step="any" min="0" aria-label="' + esc(String(tit).replace(/<[^>]+>/g, '')) + '" data-bind="lp.' + key + '" value="' + esc(String(num((S.lp || {})[key]))) + '">'; }); } catch (e) {}
+  return h;
+};

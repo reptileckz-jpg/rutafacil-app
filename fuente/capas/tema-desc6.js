@@ -150,7 +150,7 @@ function pistasT6(c, a, hoy) {
     }
     if ((S.cajasMov || []).some(function (m) { return m && /Faltaron vacías al regresar/.test(m.t) && m.f >= iso(new Date(TODAY.getTime() - 7 * 864e5)); })) P.push('Esta semana faltaron vacías al recibir una ruta: pregúntale al chofer.');
   } catch (e) {}
-  if (!P.length) P.push('Cuenta las vacías de la bodega (Bodega → Taras → Conteo) y revisa lo que deben los clientes en sus fichas.');
+  if (!P.length) P.push('Cuenta las vacías de la bodega (Bodega → "Comprar cajas o ajustar el conteo" → "Ajuste por conteo") y revisa lo que deben los clientes en sus fichas.');
   return P;
 }
 function pistas6(P) { return card6('💡 Pistas', P.map(function (t) { return '<div style="font-size:15px;margin-top:4px">• ' + esc(t) + '</div>'; }).join(''), 'note'); }

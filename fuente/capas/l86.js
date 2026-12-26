@@ -37,7 +37,7 @@ function tarasCard86(){if(S.role!=='admin'||S.encOn||S.tab.admin!=='bodega')retu
  d.innerHTML='<b style="font-size:18px">Las taras no cuadran: '+(d0>0?'sobran ':'faltan ')+Math.abs(d0)+'</b><div style="font-size:15px;margin-top:4px">Por lugares la app cuenta <b>'+Math.round(w.tot)+'</b> (bodega, camiones y las que deben los clientes: <b>'+cliT+'</b>). Con los movimientos registrados deberían ser <b>'+esp+'</b>.</div>'
   +'<div class="lbl" style="margin-top:6px">Lo más común: al importar o dar de alta clientes con "taras que debe", esas taras no se habían registrado como saldo inicial. Si ya contaste la bodega y lo que deben los clientes está bien, toca el botón.</div>'
   +'<button class="btn" style="margin-top:10px;min-height:54px" data-act="tar86">Lo de ahora está bien: registrar '+(d0>0?'+':'')+d0+' como saldo inicial</button>'
-  +'<div class="lbl" style="margin-top:6px">Si no, revisa: Bodega → Taras → "Conteo" (las vacías), y la ficha de cada cliente (las que debe).</div>';m.prepend(d)}
+  +'<div class="lbl" style="margin-top:6px">Si no, revisa: Bodega → "Comprar cajas o ajustar el conteo" → "Ajuste por conteo" (las vacías), y la ficha de cada cliente (las que debe).</div>';m.prepend(d)}
 window.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-act="tar86"]');if(!b)return;e.stopImmediatePropagation();var d0=tarasDif86();if(!d0)return;
  S.cajasMov=S.cajasMov||[];S.cajasMov.push({t:'Saldo inicial de taras (taras que ya debían clientes / ajuste)',f:iso(TODAY),n:d0,ini86:1});S.hist.push({t:fmtF(iso(TODAY))+' '+hhmm(),q:quien(),x:'Registró '+(d0>0?'+':'')+d0+' taras como saldo inicial (ya cuadran)'});toast('Listo: las taras ya cuadran');render()},true);
 

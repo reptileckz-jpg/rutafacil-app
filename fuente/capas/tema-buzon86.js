@@ -3557,3 +3557,17 @@ var _rdPl86 = render;
 render = function () { var r = _rdPl86.apply(this, arguments); try { pl86Dom(document.body); } catch (e) {} return r; };
 var _tsPl86 = toast;
 toast = function (t) { var a = [].slice.call(arguments); if (typeof t === 'string') a[0] = pl86(t); return _tsPl86.apply(this, a); };
+
+/* 190) (dueño 96 #4) El aviso de taras decía "Cuéntalas en Bodega → Taras" y "Ir" llevaba a Existencias. Ahora dice el nombre real
+         y, al tocar Ir desde ese aviso, abre "Comprar cajas o ajustar el conteo" en "Ajuste por conteo". */
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('button,[data-act]'); if (!b || S.role !== 'admin') return;
+  var c = b.closest('.card,[role="alert"],li,details'); if (!c || String(c.textContent || '').indexOf('Ajuste por conteo') < 0 || !/^\s*Ir\b|Ver|Revisar/i.test(b.textContent || '')) return;
+  setTimeout(function () {
+    try {
+      if (S.tab && S.tab.admin !== 'bodega') return;
+      S.dOpen = S.dOpen || {}; S.dOpen.bzcj = true; S.cj = S.cj || {}; S.cj.tipo = 'conteo'; render();
+      setTimeout(function () { var d = document.querySelector('details[data-k="bzcj"]'); if (d) { d.open = true; try { d.scrollIntoView({ block: 'center' }); } catch (er) {} } }, 60);
+    } catch (er) {}
+  }, 80);
+}, true);

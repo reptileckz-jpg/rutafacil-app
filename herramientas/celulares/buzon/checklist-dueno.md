@@ -320,3 +320,15 @@
 - ⚠️ Nómina base + comisión: exacta, pero repite la comisión de ventas recuperadas (0308)
 - ⚠️ Recibo de pago: no explica los faltantes (0308)
 - ✅ Renta mensual pagada de la caja (0308)
+
+## Repaso 1.0.134, 23 de agosto
+- ✅ Recibir cierre con fruta mala y una caja menos (0439)
+- ⚠️ "Se vendieron y la app no las guardó": acepta que llegó un dinero que no llegó (0439)
+- ⚠️ Ganancia del mes: tres resultados distintos (0439)
+- ✅ Ventas del mes: Cuadre y Estadísticas iguales (0439)
+- ⚠️ Permiso para fiar: ya se puede pedir, pero la tarjeta no dice cuánto ni el límite (0439)
+- ⚠️ Gasto con foto negra: sigue sin aviso (0439)
+- ✅ Folio repetido con letra, guion o puntos (0439)
+- ✅ Banco: transferencias que no llegaron (0439)
+- ⚠️ Historial de cambios: guarda "Hoy" y pierde la fecha (0439)
+- ⚠️ Avisos urgentes: 237 juntos, los de hoy enterrados (0439)

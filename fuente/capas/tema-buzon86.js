@@ -2809,7 +2809,7 @@ vwPar = function (t) { var o = _vwP86.apply(this, arguments); try { if (o && t =
 var _aD86 = avDestino;
 avDestino = function (x) {
   var r = _aD86.apply(this, arguments);
-  try { if (/Pésala tú en la bodega|Contar bodega/.test(String(x || ''))) { r.t = 'bodega'; setTimeout(function () { try { marca78('[data-act="registrarcnt"]', 'Baja a "Contar bodega y merma"'); } catch (e) {} }, 150); } } catch (e) {}
+  try { if (/Pésala tú en la bodega|Contar bodega/.test(String(x || ''))) { r.t = 'bodega'; r.sel = '[data-act="registrarcnt"]'; }  /* 156 · (dueño 90 URGENTE) antes llamaba marca78 aquí; avDestino se usa al DIBUJAR cada aviso y marca78→toast→render lo repetía sin fin: la app se congelaba al abrir. Solo dice a dónde ir; 'Ir' hace el foco. */ } catch (e) {}
   return r;
 };
 
@@ -3213,3 +3213,13 @@ window.addEventListener('click', function (e) {
 /* 155) Textos largos a la derecha de un renglón ("33.6% hoy · 27.2% con el próximo", "0 kg de roatán · 0 kg de macho") se salían de la
          pantalla en celulares chicos: ahora pasan a otra línea. */
 (function () { try { var st = document.createElement('style'); st.textContent = '.card .row>b{white-space:normal}'; document.head.appendChild(st); } catch (e) {} })();
+
+/* 157) (chofer 2253 #1, dueño 91 #1) El permiso para pasarse del límite llegaba, pero "Revisar y guardar" volvía a decir
+         "Su límite es $333: cóbrale más de contado" (tema-ruta compara la deuda con el límite sin mirar el permiso). Con permiso
+         de hoy, ese mensaje ya no detiene la venta. */
+var _eVlp86 = entValida;
+entValida = function () {
+  var r = _eVlp86.apply(this, arguments);
+  try { if (r && /Su límite es |Pasa su límite|Tus clientes ya te deben/.test(String(r[1] || r)) && curCli() && (S.permOk || {})[curCli().id] === iso(TODAY)) { var c = curCli(); S.avPrecio = S.avPrecio || []; var t = 'Con tu permiso, ' + chofN(S.chofHoy) + ' puede fiarle a ' + c.n + ' arriba del límite (' + String(r[1] || r).replace(/:.*$/, '') + ').'; if (S.avPrecio.indexOf(t) < 0) S.avPrecio.push(t); return null; } } catch (e) {}
+  return r;
+};

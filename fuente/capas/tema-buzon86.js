@@ -3123,3 +3123,26 @@ chEstado92 = function (id) {
   } catch (e) {}
   return r;
 };
+
+/* 151) (1323 #7) Viaje: salieron 40 vacías, se llenaron 38 y las 2 que sobraron regresaban a la bodega sin que nadie las contara (si el
+         chofer se las quedaba, nadie se enteraba). Ahora, al llegar, al dueño le llega un aviso: "Regresan N vacías del viaje de X:
+         cuéntalas en la bodega". */
+var _vwA86 = vwAvanzar;
+vwAvanzar = function () {
+  var v = S.vw, k0 = v && v.k, vr = 0, q = v && v.quien;
+  try { if (v && k0 === 'reg') { var ll = sum(vwCajPars(v), function (p) { return num(p.cajas); }), tu = vwTarasUsa(v); vr = v.vacReg === '' ? Math.max(0, num(v.vacias) + tu - ll) : num(v.vacReg); } } catch (e) {}
+  var r = _vwA86.apply(this, arguments);
+  try {
+    if (k0 === 'reg' && vr > 0 && (!S.vw || S.vw.k !== 'reg')) {
+      var n = (q === ADM85 || q === 2) ? null : chofN(q);
+      if (n) { S.avPrecio = S.avPrecio || []; S.avPrecio.push('Regresan ' + vr + ' cajas vacías del viaje de ' + n + ' (salieron ' + num(v.vacias) + '): cuéntalas en la bodega'); }
+    }
+    /* (1323 #2) comida, casetas y otros gastos del viaje sin foto: aviso con la lista para pedirle los tickets */
+    if (k0 === 'reg' && (!S.vw || S.vw.k !== 'reg') && !(q === ADM85 || q === 2)) {
+      var G = (v.gx || []).filter(function (x) { return num(x.m) > 0; }).map(function (x) { return x.t + ' ' + money(num(x.m)) + (x.foto ? '' : ' (sin foto)'); });
+      if (num(v.comida) > 0) G.unshift('comida ' + money(num(v.comida)));
+      if (G.length) { S.avPrecio = S.avPrecio || []; S.avPrecio.push('Revisa los gastos del viaje de ' + chofN(q) + ': ' + G.join(', ') + '. Pídele los tickets.'); }
+    }
+  } catch (e) {}
+  return r;
+};

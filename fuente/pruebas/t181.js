@@ -38,7 +38,7 @@ for(const [nom,fn] of Object.entries(CASOS)){
   const fin=await ev(()=>S.tab.rep!=='cierre'||S.cierre.sent);if(fin)break;
   await ev(()=>{var m=document.querySelector('main');var oi=document.getElementById('odoIni181');if(oi&&!oi.value){oi.value='1000';oi.dispatchEvent(new Event('input',{bubbles:true}));oi.dispatchEvent(new Event('change',{bubbles:true}))}
    var b5=document.getElementById('efb500');var _x=0;if(b5&&!b5.closest('.wz-hide')&&!S.cierre.billOn){var ef=num(cierreRes().efectivo);b5.value=String(Math.floor(ef/500));b5.dispatchEvent(new Event('input',{bubbles:true}));b5.dispatchEvent(new Event('change',{bubbles:true}));var mo=document.getElementById('efbmon');if(mo){mo.value=String(r2(ef-Math.floor(ef/500)*500));mo.dispatchEvent(new Event('input',{bubbles:true}));mo.dispatchEvent(new Event('change',{bubbles:true}))}}
-   [...m.querySelectorAll('input')].forEach(function(i){if(!i.offsetParent||i.type==='file'||i.closest('.wz-hide'))return;if(!i.value){i.value='0';i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}))}})});
+   [...m.querySelectorAll('input')].forEach(function(i){if(!i.offsetParent||i.type==='file'||i.closest('.wz-hide'))return;if(!i.value){i.value=(i.type==='number'||/numeric|decimal/.test(i.inputMode||''))?'0':'Faltaron monedas de cambio';i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}))}})});
   await p.waitForTimeout(100);
   await ev(async()=>{var vis=[...document.querySelectorAll('[data-act]')].filter(x=>x.offsetParent&&!x.closest('.wz-hide'));
    var dlg=[...document.querySelectorAll('[role=dialog],[id$="ov"]')].filter(x=>x.offsetParent||getComputedStyle(x).position==='fixed');

@@ -2903,13 +2903,13 @@ desg = function (c, k) {
 var _cDd86 = cajasDonde;
 cajasDonde = function () {
   var w = _cDd86.apply(this, arguments);
-  try { var T = S.tarasProv || {}, t = 0; Object.keys(T).forEach(function (n) { t += Math.max(0, num(T[n])); }); if (t > 0) { w.pv = num(w.pv) + t; w.tot = num(w.tot) + t; w.pvN86 = Object.keys(T).filter(function (n) { return num(T[n]) > 0; }).map(function (n) { return n + ' ' + num(T[n]); }).join(', '); } } catch (e) {}
+  try { var T = S.tarasProv || {}, t = 0; Object.keys(T).forEach(function (n) { t += Math.max(0, num(T[n])); }); if (t > 0) { w.pvT86 = t; w.pvN86 = Object.keys(T).filter(function (n) { return num(T[n]) > 0; }).map(function (n) { return n + ' ' + num(T[n]); }).join(', '); } } catch (e) {}  /* no se suman al total: ya salieron de la cuenta como movimiento (si no, 'sobran' cajas) */
   return w;
 };
 var _cjC86 = cajasCard;
 cajasCard = function () {
   var h = _cjC86.apply(this, arguments);
-  try { var w = cajasDonde(); if (w.pvN86) h = h.replace('Con el proveedor (viaje en curso)', 'Con proveedores (' + esc(w.pvN86) + ')'); } catch (e) {}
+  try { var w = cajasDonde(); if (w.pvN86) h += '<div class="lbl" style="margin-top:6px">Además se quedaron ' + w.pvT86 + ' vacías con proveedores (' + esc(w.pvN86) + '). Ya se descontaron de tus cajas; cuando te las regresen, súmalas.</div>'; } catch (e) {}
   return h;
 };
 

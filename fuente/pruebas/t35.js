@@ -9,7 +9,7 @@ await ev(()=>{var bv=document.getElementById('bienv');if(bv)bv.remove();if(S.set
  S.role='admin';S.encOn=false;S.pinOk[pinKey()]=true;S.tutVisto={admin:true,rep:true};S.popVisto={admin:iso(TODAY)};S.cajaAyerSkip=true;S.tab.admin='inicio';render()});
 r=await ev(()=>{var c=document.querySelector('main [data-x="suel35"]');return c?c.innerText:''});ok(/Cuánto te conviene pagarte/.test(r),'después de la configuración, en Inicio se le ofrece la entrevista "💰 Mi sueldo"',r);
 await clic('suel35ab');
-r=await ev(()=>{var o=document.getElementById('wzov');return o?o.innerText:''});ok(/Mi sueldo/.test(r)&&/Paso 1 de/.test(r),'la entrevista va por pasos',r.slice(0,120));
+r=await ev(()=>{var o=document.getElementById('wzov');return o?o.innerText:''});ok(/Mi sueldo/.test(r)&&/Paso 1 (de|·)/.test(r),'la entrevista va por pasos',r.slice(0,120));
 /* llenar: casa 25,000 al mes; el negocio deja ~4,153/semana → 18,000 al mes */
 r=await ev(()=>{var d=S.wz.d;Object.assign(d,{pers:'4',desp:'8000',fuera:'2000',serv:'3000',renta:'5000',carro:'si',cgas:'2000',cseg:'6000',cserv:'6000',salud:'1000',deuda:'2000',ahorro:'1000',ganSem:'4153.846',frec:'quincenal'});var P=wzPasos();S.wz.p=P.length-1;render();return document.getElementById('wzov').innerText});
 ok(/Lo que necesita tu casa/.test(r)&&/\$25,000 al mes/.test(r)&&/\$18,000 al mes/.test(r)&&/Te sugiero \$7,200 cada quincena/.test(r),'resultado: necesita $25,000, el negocio deja $18,000, puede pagar $14,400 (20% de colchón) → te sugiero $7,200 cada quincena',r.slice(0,500));

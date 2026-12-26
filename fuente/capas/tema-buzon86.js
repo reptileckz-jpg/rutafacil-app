@@ -2745,7 +2745,12 @@ window.addEventListener('click', function (e) {
     var f = fp86(); if (!(f === 'trans' || (f === 'mixto' && S.d.mixT !== 'tarj'))) return; if (S.d.folio86) return;
     var v = window.__pnTest ? (window.__folio86 || '1234') : prompt('¿Cuáles son los últimos 4 números del folio o de la clave de rastreo del comprobante?\n(Pídele al cliente que te enseñe su comprobante)');
     v = String(v || '').replace(/\s/g, '');
-    if (v.length < 4) { e.preventDefault(); e.stopImmediatePropagation(); toast('Escribe al menos 4 números del comprobante de la transferencia'); return; }
+    if (v.length < 4 || (v.match(/\d/g) || []).length < 4) { e.preventDefault(); e.stopImmediatePropagation(); toast('Escribe al menos 4 números del comprobante de la transferencia (solo letras no sirve)'); return; }
+    /* 174 (chofer 0017 #1, dueño 94 #3) el mismo folio no se puede usar dos veces */
+    try { var fz = v.slice(-8).toUpperCase(), rep = null;
+      (S.log || []).forEach(function (l) { if (l && !l.anul && l.folio86 && String(l.folio86).toUpperCase() === fz) rep = rep || (cl(l.c) || {}).n || 'otro cliente'; });
+      (S.bancoMov || []).forEach(function (x) { if (x && x.folio86 && String(x.folio86).toUpperCase() === fz) rep = rep || 'otra transferencia'; });
+      if (rep) { e.preventDefault(); e.stopImmediatePropagation(); toast('Ese folio (…' + fz + ') ya se usó con ' + rep + '. Revisa el comprobante del cliente.'); (S.avPrecio = S.avPrecio || []).push('URGENTE: ' + chofN(S.chofHoy) + ' quiso usar otra vez el folio …' + fz + ' (ya usado con ' + rep + '). Revisa tu banco.'); return; } } catch (er) {}
     S.d.folio86 = v.slice(-8);
     var n0 = (S.log || []).length, b0 = (S.bancoMov || []).length, fo = v.slice(-8);
     setTimeout(function () { try { var l = (S.log || [])[S.log.length - 1]; if (S.log.length > n0 && l && !l.folio86) l.folio86 = fo;

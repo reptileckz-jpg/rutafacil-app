@@ -3300,3 +3300,17 @@ vwAvanzar = function () {
   try { (S.faltantes || []).slice(nF).forEach(function (f) { if (f && !f.txt && f.pend) { f.txt = 'Faltó efectivo del viaje (' + fCorta91(iso(TODAY)) + ')'; f.vj86 = 1; } }); } catch (e) {}
   return r;
 };
+
+/* 169) (dueño 93 #2) "Confirmar y guardar" el costo del viaje dejaba un mayoreo más barato que lo que cuesta la caja o el kilo
+         (240 con la caja a 277.73): el chofer podía vender con pérdida sin pedir permiso. Ahora no se guarda y dice cuánto cuesta. */
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="cvconfirm2"]'); if (!b) return;
+  try {
+    var c = cargaById(+b.dataset.id), l = S.lp; if (!c || !l) return; var k = cvCalc(c).k, M = [];
+    if (c.cajas && num(l.mR) > 0 && num(l.mR) < num(k.costoCaja) - 0.005) M.push('el mayoreo de la caja (' + money(num(l.mR)) + ') es menor a lo que te cuesta (' + f2(k.costoCaja) + ')');
+    if (c.kgM && num(l.mM) > 0 && num(l.mM) < num(k.costoKgM) - 0.005) M.push('el mayoreo del kilo de macho (' + f2(num(l.mM)) + ') es menor a lo que te cuesta (' + f2(k.costoKgM) + ')');
+    if (!M.length) return;
+    e.preventDefault(); e.stopImmediatePropagation(); S.modal = null;
+    toast('No se guardó: ' + M.join(' y ') + '. Sube el mayoreo en el paso "Precio de mayoreo".'); render();
+  } catch (er) {}
+}, true);

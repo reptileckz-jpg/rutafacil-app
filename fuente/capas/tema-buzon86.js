@@ -2899,9 +2899,9 @@ desg = function (c, k) {
 
 /* 137) (1223 #8) Las cajas vacías que se quedan con el proveedor sí se anotaban (en su ficha), pero en Bodega → Cajas "Con el
          proveedor" decía 0 y no contaban en el total. Ahora suman ahí, con el nombre de quién las tiene. */
-var _cD86 = cajasDonde;
+var _cDd86 = cajasDonde;
 cajasDonde = function () {
-  var w = _cD86.apply(this, arguments);
+  var w = _cDd86.apply(this, arguments);
   try { var T = S.tarasProv || {}, t = 0; Object.keys(T).forEach(function (n) { t += Math.max(0, num(T[n])); }); if (t > 0) { w.pv = num(w.pv) + t; w.tot = num(w.tot) + t; w.pvN86 = Object.keys(T).filter(function (n) { return num(T[n]) > 0; }).map(function (n) { return n + ' ' + num(T[n]); }).join(', '); } } catch (e) {}
   return w;
 };
@@ -3097,9 +3097,9 @@ render = function () {
 
 /* 149) (0912 #12) En Personal (y otras secciones) salía "🔔 50 pendientes" con los 50 renglones antes de la lista de empleados. Ahora
          salen los 3 más importantes (primero los urgentes) y un botón "Ver los otros N"; la lista de la sección queda a la vista. */
-var _pC86 = pendCard86;
+var _pCn86 = pendCard86;
 pendCard86 = function () {
-  var r = _pC86.apply(this, arguments);
+  var r = _pCn86.apply(this, arguments);
   try {
     var d = document.querySelector('[data-x="pnd86"]'); if (!d || d.dataset.c86) return r; d.dataset.c86 = 1;
     var it = d.querySelectorAll('button.it[data-act="avgo"]'); if (it.length <= 4 || S.pnd86all) return r;
@@ -3127,11 +3127,11 @@ chEstado92 = function (id) {
 /* 151) (1323 #7) Viaje: salieron 40 vacías, se llenaron 38 y las 2 que sobraron regresaban a la bodega sin que nadie las contara (si el
          chofer se las quedaba, nadie se enteraba). Ahora, al llegar, al dueño le llega un aviso: "Regresan N vacías del viaje de X:
          cuéntalas en la bodega". */
-var _vwA86 = vwAvanzar;
+var _vwA86r = vwAvanzar;
 vwAvanzar = function () {
   var v = S.vw, k0 = v && v.k, vr = 0, q = v && v.quien;
   try { if (v && k0 === 'reg') { var ll = sum(vwCajPars(v), function (p) { return num(p.cajas); }), tu = vwTarasUsa(v); vr = v.vacReg === '' ? Math.max(0, num(v.vacias) + tu - ll) : num(v.vacReg); } } catch (e) {}
-  var r = _vwA86.apply(this, arguments);
+  var r = _vwA86r.apply(this, arguments);
   try {
     if (k0 === 'reg' && vr > 0 && (!S.vw || S.vw.k !== 'reg')) {
       var n = (q === ADM85 || q === 2) ? null : chofN(q);

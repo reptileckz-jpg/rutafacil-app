@@ -314,3 +314,9 @@
 - ⚠️ Avisos urgentes: el de hoy queda en el lugar 62 de 87 (0230)
 - ⚠️ Ficha del cliente: botones de cobro letra por letra (0230)
 - ✅ Doble toque al guardar no duplica (0230)
+
+## Repaso 1.0.133, 21 de agosto
+- ✅ Salir con pérdida sin respuesta del dueño: 10 minutos (0308)
+- ⚠️ Nómina base + comisión: exacta, pero repite la comisión de ventas recuperadas (0308)
+- ⚠️ Recibo de pago: no explica los faltantes (0308)
+- ✅ Renta mensual pagada de la caja (0308)

@@ -17,7 +17,7 @@ window.addEventListener('click', function (e) {
     var i = document.getElementById('rcFM66'), v = i ? String(i.value).trim() : ''; if (v === '') return;
     var dev = sum(fm66Pend().filter(function (x) { return x.dev && !x.dev67; }), function (x) { return num(x.R); });
     var falt = Math.min(dev, Math.max(0, N - Math.max(0, Math.round(num(v)))));
-    if (falt > 0) setTimeout(function () { try { if (S.recep && S.recep.fm66 && !S.recep.fm69) { S.inv.vacias = Math.max(0, num(S.inv.vacias) - falt); S.recep.fm69 = falt; render(); } } catch (er) {} }, 0);
+    if (falt > 0) setTimeout(function () { try { var P = S.fm66P; if (P && P.d === iso(TODAY) && !P.fm69) { S.inv.vacias = Math.max(0, num(S.inv.vacias) - falt); P.fm69 = falt; render(); } } catch (er) {} }, 0);
   } catch (er) {}
 }, true);
 /* restaurar: otro día con movimiento hoy → no */

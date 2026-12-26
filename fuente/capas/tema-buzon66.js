@@ -27,7 +27,7 @@ window.addEventListener('click', function (e) {
     setTimeout(function () {
       try {
         var q = t; L.forEach(function (x) { var k = Math.min(num(x.R), q); x.ok66 = k; q -= k; });
-        S.recep = S.recep || {}; S.recep.fm66 = { debe: N, trajo: t };
+        /* 86 · 181 (dueño 95 #1) ya no se crea S.recep aquí: con S.recep puesto, "No, llegó diferente" ya no guardaba el conteo */ S.fm66P = { debe: N, trajo: t, ch: +ch, d: iso(TODAY) }; if (S.recep) S.recep.fm66 = S.fm66P;
         if (falt > 0) {
           var pr = num(S.precio && S.precio.R) || costoCajaAct(), m = r2(falt * pr);
           S.faltantes = S.faltantes || []; S.faltantes.push({ ch: +ch, m: m, fecha: iso(TODAY), desc: true, pend: true, fm66: 1, txt: 'No trajo ' + falt + ' cajas con fruta mala del cambio a cliente' });

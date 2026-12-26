@@ -3428,3 +3428,54 @@ function fn86Av(t, nm) {
   S.avPrecio.forEach(function (a, i) { if (typeof a === 'string' && a.indexOf(pre) === 0 && a.indexOf('(' + fCorta91(d) + ')') > 0 && /foto(s)? negra/.test(a)) j = i; });
   if (j >= 0) S.avPrecio[j] = tx; else S.avPrecio.push(tx);
 }
+
+/* 180) (dueño 94 #6, chofer 2253 confusas #1-2) Los permisos quedaban escondidos: la tarjeta salía 4 pantallas abajo en Inicio y en otras
+         secciones nada, mientras el chofer espera frente al cliente. Y la de fiar no decía cuánto quería fiar ni el límite.
+         Ahora: arriba de cualquier pantalla del dueño sale "🔔 X espera tu permiso" con un botón que lleva a la tarjeta; la tarjeta de
+         fiar va primero en Inicio y dice cuánto quiere fiar, cuánto debe y su límite. */
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="permpide"]'); if (!b || S.role !== 'rep') return;
+  var k = null; try { k = entregaCalc(); } catch (er) {} var n0 = (S.permisos || []).length;
+  setTimeout(function () { try { var p = (S.permisos || [])[n0]; if (p && k && k.c && +p.c === +k.c.id) { p.m86 = r2(num(k.quedaEntrega)); p.lim86 = r2(num(k.c.lim)); p.deb86 = r2(num(k.c.cred)); } } catch (er) {} }, 0);
+}, true);
+var _pH86p = permsHTML;
+permsHTML = function () {
+  var h = _pH86p.apply(this, arguments);
+  try {
+    if (!h) return h;
+    (S.permisos || []).filter(function (x) { return x && x.est === 'pend' && x.m86 != null; }).forEach(function (p) {
+      var c = cl(p.c); if (!c) return; var t = '<b>' + esc(c.n) + '</b></div>';
+      var add = '<div style="font-size:16px;margin-top:2px">Quiere fiarle <b>' + money(p.m86) + '</b>' + (p.lim86 > 0 ? ' · su límite es ' + money(p.lim86) : '') + '</div>';
+      var i = h.indexOf('quiere fiarle a <b>' + esc(c.n) + '</b>'); if (i < 0) return; var j = h.indexOf('<div class="lbl">', i); if (j < 0) return; h = h.slice(0, j) + add + h.slice(j);
+    });
+    h = h.replace('<div class="card alert" style="padding:10px 12px;border-width:2px">', '<div class="card alert" data-x="perm86" style="padding:10px 12px;border-width:2px">');
+  } catch (e) {}
+  return h;
+};
+function permEsp86() {
+  var d = iso(TODAY), o = [];
+  try {
+    (S.permisos || []).forEach(function (x) { if (x && x.est === 'pend' && (!x.f || x.f === d)) o.push(chofN(x.ch) + ': fiar a ' + ((cl(x.c) || {}).n || 'un cliente')); });
+    (S.mayPide || []).forEach(function (x) { if (x && x.est === 'pend' && x.f === d) o.push(chofN(x.ch) + ': mayoreo a ' + ((cl(x.c) || {}).n || 'un cliente')); });
+    (S.perdPide86 || []).forEach(function (x) { if (x && x.est === 'pend' && x.f === d && !x.usado) o.push(chofN(x.ch) + ': salir con pérdida'); });
+  } catch (e) {}
+  return o;
+}
+var _rdPe86 = render;
+render = function () {
+  var r = _rdPe86.apply(this, arguments);
+  try {
+    if (S.role !== 'admin' || document.getElementById('perm86b')) return r;
+    var L = permEsp86(); if (!L.length) return r; var m = document.querySelector('main'); if (!m) return r;
+    var en = S.tab && (S.tab.admin || 'inicio') === 'inicio';
+    if (en) { var pc = m.querySelector('[data-x="perm86"]'); if (pc && m.firstElementChild !== pc) m.insertBefore(pc, m.firstElementChild); if (pc) return r; }
+    var d = document.createElement('div'); d.id = 'perm86b'; d.className = 'card alert'; d.style.cssText = 'position:sticky;top:0;z-index:30;padding:10px 12px;border-width:2px';
+    d.innerHTML = '<b>🔔 Te están esperando (' + L.length + ')</b><div style="font-size:15px">' + L.map(esc).join('<br>') + '</div><button class="btn" style="margin-top:8px;min-height:52px" data-act="perm86ir">Ver y contestar</button>';
+    m.insertBefore(d, m.firstChild);
+  } catch (e) {}
+  return r;
+};
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="perm86ir"]'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
+  try { S.tab.admin = 'inicio'; render(); window.scrollTo(0, 0); var c = document.querySelector('[data-x="perm86"],[data-x="pp86"]'); if (c) c.scrollIntoView({ block: 'start' }); } catch (er) {}
+}, true);

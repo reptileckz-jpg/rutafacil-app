@@ -295,3 +295,8 @@
 - ⚠️ Ventas recuperadas: ticket repetido y sin nombre (0124)
 - ⚠️ Gasto con foto negra: ningún aviso (0124)
 - ⚠️ Folio repetido con una letra delante (0124)
+
+## Repaso 1.0.133, 18 de agosto
+- ✅ Viaje combinado: cuentas y faltante que se quita (0142)
+- ✅ Costo del viaje exacto (0142)
+- ⚠️ Mayoreo propuesto con pérdida; el aviso dura 1.8 s (0142)

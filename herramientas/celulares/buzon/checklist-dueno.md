@@ -285,3 +285,13 @@
 - ⚠️ Simulador de cambio de vehículo: cuentas bien, pero toma el viejo en 0 (0106)
 - ✅ Corregir la carga sin aviso falso (0106)
 - ✅ Ventas sin señal sin duplicar (0106)
+
+## Repaso 1.0.133, 17 de agosto
+- ✅ Permiso para salir con pérdida, contestando No (0124)
+- ✅ Transferencia que no llegó, cobrada al chofer (0124)
+- ✅ Comisión de la venta no guardada (0124)
+- ✅ Estadísticas abre en hoy (0124)
+- ✅ Avisos de permisos arriba en otras pantallas (0124)
+- ⚠️ Ventas recuperadas: ticket repetido y sin nombre (0124)
+- ⚠️ Gasto con foto negra: ningún aviso (0124)
+- ⚠️ Folio repetido con una letra delante (0124)

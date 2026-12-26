@@ -270,3 +270,12 @@
 - ✅ Pedir la caja con fruta mala al recibir (0039)
 - ✅ Pedir la vacía de venta rápida (0039)
 - ✅ Mayoreo autorizado sin aviso falso (0039)
+
+## Repaso 1.0.132, 14 de agosto
+- ✅ Nómina de la semana con extra y descuentos (0053)
+- ✅ Día de viaje de carga cuenta como trabajado (0053)
+- ✅ Aguinaldo calculado (0053)
+- ✅ Recibir con caja faltante, sin fruta mala (0053)
+- ⚠️ Contar bodega sin motivo: manda a tirar fruta (0053)
+- ⚠️ Aviso de taras lleva a otra sección (0053)
+- ⚠️ "Todo cuadra" aunque falte una caja (0053)

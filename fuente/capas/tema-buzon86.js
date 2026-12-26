@@ -1320,10 +1320,12 @@ fiCli = function () {
 /* 61) (0716 #3, 0729) Si el dueño paga la semana el sábado temprano y el chofer vende después ese mismo sábado, esa comisión se perdía
        (la semana ya quedó pagada hasta ese día). Ahora al pagar se guarda qué ventas ya se le pagaron; las que lleguen después de esos
        días se suman a la semana siguiente con su renglón "comisión que faltó de la semana pasada". */
+/* 203 (dueño 102 #1) las ventas sin id (recuperadas) se reconocen por cliente, ticket, total y hora: su comisión ya no se paga dos veces */
+function lk86(l) { return l ? (l.id || l._k || ('k|' + l.c + '|' + (l.folio107 || '') + '|' + num(l.total) + '|' + (l.h || l.hora || l.t || ''))) : ''; }
 function comFalta86(c) {
   var P = c && c.comPag86; if (!P || !P.ini || !P.hasta || !c.sz || c.sz.tipo !== 'base') return { L: [], m: 0 };
   var ya = {}; (P.ids || []).forEach(function (i) { ya[i] = 1; });
-  var L = []; try { L = logsPer118(c, P.ini, P.hasta).filter(function (l) { return l && !l.anul && !ya[l.id]; }); } catch (e) {}
+  var L = []; try { L = logsPer118(c, P.ini, P.hasta).filter(function (l) { return l && !l.anul && !ya[lk86(l)]; }); } catch (e) {}
   return { L: L, m: r2(sum(L, function (l) { return num(comDeLog(c, l)); })) };
 }
 var _szC86 = szCalc;
@@ -1341,7 +1343,7 @@ window.addEventListener('click', function (e) {
   var b = e.target.closest && e.target.closest('[data-act="pagarsz"]'); if (!b) return;
   try {
     var c = (S.choferes || []).filter(function (x) { return x.id === +b.dataset.id; })[0]; if (!c) return;
-    var P = periodo118(c), ids = []; try { ids = logsPer118(c, P.ini, P.hasta).map(function (l) { return l && l.id; }).filter(Boolean); } catch (er) {}
+    var P = periodo118(c), ids = []; try { ids = logsPer118(c, P.ini, P.hasta).map(function (l) { return l && lk86(l); }).filter(Boolean); } catch (er) {}
     var nuevo = { ini: P.ini, hasta: P.hasta, ids: ids };
     setTimeout(function () { if (fechaOk118(c.pagoHasta118) && c.pagoHasta118 >= P.ini) { c.comPag86 = nuevo; } }, 0);
   } catch (er) {}
@@ -3599,7 +3601,7 @@ folioNota107 = function () {
 var _jL86n = j86Lee;
 j86Lee = function () {
   var r = _jL86n.apply(this, arguments);
-  try { if (r) (S.log || []).forEach(function (l) { if (l && l.c != null && !l.cn) { var c = cl(+l.c); if (c) l.cn = c.n; } }); } catch (e) {}
+  try { if (r) (S.log || []).forEach(function (l, i) { if (l && l.c != null && !l.cn) { var c = cl(+l.c); if (c) l.cn = c.n; } if (l && !l.id) l.id = 'j86_' + Date.now().toString(36) + '_' + i; }); } catch (e) {}
   return r;
 };
 

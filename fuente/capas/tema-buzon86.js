@@ -3109,3 +3109,17 @@ pendCard86 = function () {
   return r;
 };
 window.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-act="pnd86all"]'); if (!b) return; e.stopImmediatePropagation(); var d = b.closest('[data-x="pnd86"]'); if (d) { d.querySelectorAll('button.it').forEach(function (x) { x.style.display = ''; }); b.remove(); } }, true);
+
+/* 150) (1143 #3) Después de recibir el cierre del dueño, Rutas seguía diciendo "mandó su cierre · Recibir su cierre": se leía la copia
+         de la nube y no la ruta guardada del dueño (arSt), que sí lo tenía recibido. */
+var _chE86 = chEstado92;
+chEstado92 = function (id) {
+  var r = _chE86.apply(this, arguments);
+  try {
+    if (r && r.rec && +id === +ADM85) {
+      var hoy = iso(TODAY), a = [S.arSt, +S.chofHoy === +ADM85 ? S : null].filter(function (x) { return x && x.cierreReg != null && (x === S || x.rutaDia80 === hoy); })[0];
+      if (a) { delete r.rec; r.t = '✓ cierre recibido'; }
+    }
+  } catch (e) {}
+  return r;
+};

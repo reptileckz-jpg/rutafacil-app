@@ -239,7 +239,7 @@
 - ✅ Fruta pasada de tiempo: se tira y cuenta como merma (2313)
 - ✅ Abonar de más a un préstamo: ya no lo acepta (2313)
 - ✅ Faltantes viejos con "Descontárselo" (2313)
-- ⚠️ "Se vendieron y la app no las guardó": no cuenta en Estadísticas ni en la comisión (2313)
+- ⚠️ "Se vendieron y la app no las guardó": ya cuenta en Estadísticas; falta la comisión, 1.0.132 (0017)
 - ⚠️ Salir con pérdida: avisa, pero no pide autorización (2313)
 
 ## Repaso 1.0.131, 11 de agosto
@@ -250,3 +250,14 @@
 - ⚠️ Simulador de compra: exacto, pero acepta tasa y plazo vacíos (2343)
 - ⚠️ Simulador de venta: no avisa la deuda del vehículo (2343)
 - ⬜ Quitar un faltante equivocado: no hay botón (2343)
+
+## Repaso 1.0.132, 12 de agosto
+- ✅ Abrir con avisos de pesar la carga: ya no se congela (0017)
+- ✅ Permiso para pasarse del límite de crédito (0017)
+- ✅ Foto negra en la revisión: avisa al dueño (0017)
+- ✅ Dos vueltas el mismo día sin mezclarse (0017)
+- ✅ Transferencia que no llegó: pasa a deuda del cliente (0017)
+- ✅ Agosto igual en Estadísticas y Cuadre (0017)
+- ⚠️ Folio de transferencia: acepta letras y repetidos (0017)
+- ⚠️ Estadísticas no abre en hoy (0017)
+- ⚠️ Aviso falso de gasolina después de un viaje (0017)

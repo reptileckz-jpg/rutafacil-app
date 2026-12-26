@@ -37,7 +37,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   if(fl.length){window._faltaSel=fl[0][1];toast('Falta contar: '+fl.map(function(x){return {R:'cajas de roatán',M:'kilos de macho',V:'cajas vacías'}[x[0]]}).join(', ')+' (si no hay, escribe 0)');render();return}
   var d=recDifs(S.cierre.res,c);
   if(d.dR<0||d.dM<0||d.dV<0){S._recC=c;var m=recFaltaMonto(d);
-   abrirModal('Faltan '+recFaltaTxt(d),'Según la app debían regresar <b>'+Math.max(0,S.cierre.res.reg)+' cajas, '+Math.max(0,S.cierre.res.regK)+' kg y '+S.cierre.res.V+' vacías</b>.<br>¿Qué fue?',
+   abrirModal(pl86('Faltan '+recFaltaTxt(d)),'Según la app debían regresar <b>'+Math.max(0,S.cierre.res.reg)+' cajas, '+Math.max(0,S.cierre.res.regK)+' kg y '+S.cierre.res.V+' vacías</b>.<br>¿Qué fue?',
     [['Faltante de '+esc(chofN(S.chofHoy))+' ('+money(m)+')','recfal',' data-m="chofer"'],['Merma (se maltrató o se tiró)','recfal',' data-m="merma"',' sec']]);return}
   recAplicar(c,'');render();return}
  if(a==='recfal'){e.stopImmediatePropagation();var c2=S._recC;S.modal=null;S._recC=null;if(c2&&!S.recep)recAplicar(c2,D.m);render();return}

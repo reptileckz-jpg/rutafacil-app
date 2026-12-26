@@ -25,7 +25,7 @@ await ev(()=>{S.tab.admin='inicio';render()});r=await ev(()=>!!document.querySel
 r=await ev(()=>{document.querySelector('[data-act="cu82open"]').click();document.querySelector('[data-act="cu82d"][data-v="ayer"]').click();var t=document.getElementById('cu82').innerText;return t});
 ok(/Falta recibir el efectivo de Chofer Uno/.test(r)&&/salieron 10 cajas/.test(r)&&/Falta contar/.test(r),'ayer: falta recibir el efectivo y contar lo que regresó',r.slice(0,400));
 r=await ev(()=>{var e=S.rutasHist[S.rutasHist.length-1];e.cierreReg82={rec:1900};e.recep82={dR:1,dM:0,dV:0};render();return document.getElementById('cu82').innerText});
-ok(/faltan \$100/.test(r)&&/faltaron 1 cajas/.test(r)&&/no cuadra/.test(r),'con lo recibido: marca en rojo los $100 y la caja que faltaron',r.slice(0,500));
+ok(/faltan \$100/.test(r)&&/falt(aron 1 cajas|ó 1 caja|aron 1 caja)/.test(r)&&/no cuadra/.test(r),'con lo recibido: marca en rojo los $100 y la caja que faltaron',r.slice(0,500));
 await ev(()=>{S.cu82=null;render()});
 // recontar bodega
 await ev(()=>{S.tab.admin='bodega';S.inv.verdes=30;S.cnt.rv='';render()});

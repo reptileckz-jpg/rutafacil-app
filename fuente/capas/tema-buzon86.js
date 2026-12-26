@@ -3487,7 +3487,7 @@ function tr86Atoradas() {
   var n = 0;
   try {
     (S.bancoMov || []).forEach(function (x) {
-      if (!x || x.t !== 'Transferencia' || x.pend79 !== 'no' || x.falt81 || x.cli86 || x.atr86) return;
+      if (!x || x.t !== 'Transferencia' || x.pend79 !== 'no' || x.falt81 || x.cli86 || x.atr86) return; if (!(x.conf79 && x.conf79.f && x.conf79.f < iso(TODAY))) return; /* solo las de días pasados: hoy el dueño todavía está contestando */
       var q = String(x.n || '').split(' · '), chn = q[q.length - 1], c = (S.choferes || []).filter(function (z) { return z && z.n === chn; })[0]; if (!c) return;
       x.atr86 = iso(TODAY); x.falt81 = 1; n++;
       S.faltantes = S.faltantes || []; S.faltantes.push({ ch: +c.id, m: r2(num(x.m)), fecha: iso(TODAY), desc: true, pend: true, txt: 'Transferencia que no llegó: ' + money(x.m) + ' (' + q[0] + ')' });
@@ -3553,8 +3553,10 @@ function pl86Dom(root) {
     while ((n = w.nextNode())) { var v = n.nodeValue; if (v && PL86T.test(v)) { var t = pl86(v); if (t !== v) n.nodeValue = t; } }
   } catch (e) {}
 }
-var _rdPl86 = render;
-render = function () { var r = _rdPl86.apply(this, arguments); try { pl86Dom(document.body); } catch (e) {} return r; };
+/* sin vigilar toda la pantalla (eso rompía el "no redibujar mientras escribes"): se corrige en los avisos, ventanas, historial y lo que se dibuja de Inicio y Bodega */
+if (typeof abrirModal === 'function') { var _amPl86 = abrirModal; abrirModal = function (t, b) { var a = [].slice.call(arguments); if (typeof t === 'string') a[0] = pl86(t); if (typeof b === 'string') a[1] = pl86(b); return _amPl86.apply(this, a); }; }
+if (typeof exist65 === 'function') { var _exPl86 = exist65; exist65 = function () { var d = _exPl86.apply(this, arguments); try { if (d && d.nodeType) pl86Dom(d); else if (typeof d === 'string') d = pl86(d); } catch (e) {} return d; }; }
+if (typeof recFaltaTxt === 'function') { var _rfPl86 = recFaltaTxt; recFaltaTxt = function () { return pl86('Faltan ' + _rfPl86.apply(this, arguments)).replace(/^Falta(n)? /, ''); }; }
 var _tsPl86 = toast;
 toast = function (t) { var a = [].slice.call(arguments); if (typeof t === 'string') a[0] = pl86(t); return _tsPl86.apply(this, a); };
 

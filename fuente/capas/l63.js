@@ -120,7 +120,7 @@ function tkCuantos(){var g=(nbRGet(+S.chofHoy,'gch')||S.gch||[]).filter(function
 /* rcHTML: pasó a tema-sueltas.js */
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-act="rctk"]');if(!b||!S.rcv)return;e.stopImmediatePropagation();S.rcv.tk=!S.rcv.tk;render()},true);
 window.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-act="rcfin"]');if(!b||!S.rcv)return;var n=tkCuantos();if(!n)return;var ok=!!S.rcv.tk,ch=+S.chofHoy;
- setTimeout(function(){try{S.hist.push({t:fmtF(iso(TODAY))+' '+hhmm(),q:quien(),x:chofN(ch)+(ok?' entregó sus '+n+' tickets':' NO entregó sus '+n+' tickets')});actAdd(ch,ok?'Entregó sus '+n+' tickets':'No entregó sus '+n+' tickets')}catch(er){}},0)},true);
+ setTimeout(function(){try{S.hist.push({t:fmtF(iso(TODAY))+' '+hhmm(),q:quien(),x:pl86(chofN(ch)+(ok?' entregó sus '+n+' tickets':' NO entregó sus '+n+' tickets'))});actAdd(ch,pl86(ok?'Entregó sus '+n+' tickets':'No entregó sus '+n+' tickets'))}catch(er){}},0)},true);
 
 /* ---------- 19 · textos del tutorial al día ---------- */
 try{

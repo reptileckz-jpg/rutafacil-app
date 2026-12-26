@@ -3719,3 +3719,21 @@ window.addEventListener('click', function (e) {
     x.logI = j;
   } catch (er) {}
 }, true);
+
+/* 207) (dueño 103 #4 y #5, chofer 0440 #1, 0503 #2) Varios avisos y el historial guardaban "Hoy lunes" en lugar de la fecha. Al otro
+         día ya no se sabía de cuándo eran, y un aviso de hoy quedaba idéntico al de otro día (la lista no guarda dos textos iguales):
+         el gasto con foto negra repetido no avisaba. Ahora lo nuevo se guarda con su fecha real ("lun 23 ago"). */
+function fe86(t) {
+  var d = fCorta91(iso(TODAY));
+  return String(t).replace(/\b(Hoy|Ayer) (lunes|martes|miércoles|jueves|viernes|sábado|domingo)\b/g, function (m, w) {
+    if (w === undefined) return m; return m.indexOf('Ayer') === 0 ? (function () { var a = new Date(TODAY.getTime()); a.setDate(a.getDate() - 1); return fCorta91(iso(a)); })() : d;
+  });
+}
+var _rdFe86 = render;
+render = function () {
+  try {
+    var A = S.avPrecio; if (A && A.length !== S.fe86a) { for (var i = Math.max(0, S.fe86a == null ? A.length : S.fe86a); i < A.length; i++) if (typeof A[i] === 'string') A[i] = fe86(A[i]); S.fe86a = A.length; }
+    var H = S.hist; if (H && H.length !== S.fe86h) { for (var j = Math.max(0, S.fe86h == null ? H.length : S.fe86h); j < H.length; j++) { var h = H[j]; if (h && typeof h.t === 'string') { if (!h.f) h.f = iso(TODAY); h.t = fe86(h.t); } } S.fe86h = H.length; }
+  } catch (e) {}
+  return _rdFe86.apply(this, arguments);
+};

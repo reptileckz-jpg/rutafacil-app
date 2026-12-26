@@ -2759,7 +2759,8 @@ falt81HTML = function () {
 var _rdMz86 = render;
 render = function () {
   var r = _rdMz86.apply(this, arguments);
-  try { if (S.modal && document.getElementById('wzov')) { var d = document.querySelector('[role="dialog"]'); var o = d && d.parentElement; if (o && o.style && o.style.zIndex === '80') o.style.zIndex = '96'; } } catch (e) {}
+  /* (1401 #6) también encima de las otras ventanas (recepción, pagos): "¿Seguro?" salía abajo de ellas */
+  try { if (S.modal) { var t = S.modal.t, d = Array.prototype.filter.call(document.querySelectorAll('[role="dialog"]'), function (x) { return x.getAttribute('aria-label') === String(t); })[0]; var o = d && d.parentElement; if (o && o.style && o.style.zIndex === '80') o.style.zIndex = '120'; } } catch (e) {}
   return r;
 };
 

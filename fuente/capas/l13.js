@@ -41,7 +41,7 @@ setInterval(function(){try{if(mayVencer())render()}catch(e){}},15000);
 /* entValida: pasó a tema-ruta.js */
 /* tarjeta de precio del chofer: botón para pedir permiso y su estado */
 function mayNotaHTML(){var c=curCli(),d=S.d;if(!c||!d)return '';
- if(c.mayNo)return '<div class="lbl" style="margin-top:6px">A este cliente no se le da mayoreo.</div>';
+ if(c.mayNo)return '<div class="lbl" style="margin-top:6px">'+(c.mayRev?'A este cliente no se le puede dar mayoreo por ahora: está en revisión del administrador.':'A este cliente no se le da mayoreo.')+'</div>';
  var p=mayPideDe(c.id),x,ch=chofById(S.chofHoy);if(!mayNecesitaPerm(c,d)&&!(p&&ch&&ch.mayPerm&&(p.est==='no'||p.est==='tiempo')))return '';
  if(!p)x='<b>Necesitas permiso del administrador para el mayoreo</b><div class="lbl">Escribe el precio y pide permiso. Si no contesta en 5 minutos, se vende a precio normal.</div><button class="btn sm" style="margin-top:8px" data-act="maypide">Pedir permiso</button>';
  else if(p.est==='pend')x='<b>Esperando permiso del administrador</b><div class="mayreloj" data-mayt="'+p.t+'">'+mayRelojTxt(p.t)+'</div><div class="lbl">Si no contesta antes de que llegue a 0:00, se vende a precio normal.</div>';

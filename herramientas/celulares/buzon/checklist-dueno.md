@@ -92,7 +92,8 @@
 ## Avisos y ajustes
 - ⚠️ Pendientes y avisos urgentes (0812, 0841)
 - ✅ Menú y "Así se hace" (1230)
-- ⚠️ Letra grande y modo oscuro: poco contraste en unos textos (0912)
+- ⚠️ Letra grande: falta Bodega, Gastos y Préstamos, 1.0.131 (2313)
+- ⚠️ Modo oscuro: no se leen los vehículos, 1.0.131 (2313)
 - ⚠️ Precios: uno escrito sin confirmar ya se cobra (2024); Ajustes rechaza valores imposibles (1736)
 ## El dueño reparte
 - ✅ Armar su ruta con su propio cliente (1522); el conteo sale doble
@@ -182,7 +183,7 @@
 - ✅ Pagar varias semanas atrasadas con adelanto y arrastre (0755)
 - ✅ Cliente "Cerrado" pasa a la ruta de mañana, también en segunda vuelta: 1.0.127 (1053)
 - ⚠️ Cerrar la app a la fuerza después de un abono: 4 de 8 mal en la 1.0.125 (0808)
-- ⚠️ Venta sin señal y cierre a la fuerza: a 0.5, 0.8 y 1 s ya se guarda; al instante se pierde, 1.0.129 (1237)
+- ⚠️ Venta sin señal y cierre a la fuerza: al instante se pierde, a 1.3 s se guarda, 1.0.131 (2313)
 - ⚠️ Recibir un cierre con dinero de más y cajas de menos: ya no le cobra al chofer, pero la venta no se cuenta (1143)
 - ✅ Cobrarle a un empleado con "Extra" y signo menos: se lo suma (0839) → arreglado en 1.0.131 (2254)
 - ✅ Pagar la semana después de recibir el último cierre (0839)
@@ -233,3 +234,10 @@
 - ⚠️ URGENTE Abrir la app con el aviso "Pésala tú en la bodega": la 1.0.131 se congela y no deja entrar (2225)
 - ⚠️ Venta "la app no la guardó": cuenta en Cuadre y no en Estadísticas (2254)
 - ⚠️ Gasto rechazado al recibir: se cobra al chofer, pero sigue restando de la ganancia (2254)
+
+## Repaso 1.0.131, 10 de agosto
+- ✅ Fruta pasada de tiempo: se tira y cuenta como merma (2313)
+- ✅ Abonar de más a un préstamo: ya no lo acepta (2313)
+- ✅ Faltantes viejos con "Descontárselo" (2313)
+- ⚠️ "Se vendieron y la app no las guardó": no cuenta en Estadísticas ni en la comisión (2313)
+- ⚠️ Salir con pérdida: avisa, pero no pide autorización (2313)

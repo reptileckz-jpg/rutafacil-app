@@ -332,3 +332,10 @@
 - ✅ Banco: transferencias que no llegaron (0439)
 - ⚠️ Historial de cambios: guarda "Hoy" y pierde la fecha (0439)
 - ⚠️ Avisos urgentes: 237 juntos, los de hoy enterrados (0439)
+
+## Repaso 1.0.134, 24 de agosto
+- ⚠️ Corregir una venta de otra vuelta: cambia la venta de otro cliente, GRAVE (0502)
+- ⚠️ Gasolina y km por litro: cálculo mal de raíz y aviso falso (0502)
+- ⚠️ Servicios y desgaste por km: no aprende del gasto real (0502)
+- ✅ Registrar llantas: sale exacto de la caja (0502)
+- ⚠️ Historial de servicios del vehículo: no se ve (0502)

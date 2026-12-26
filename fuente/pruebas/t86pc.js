@@ -11,6 +11,10 @@ let r=await p.evaluate(async()=>{S.role='rep';S.chofHoy=S.choferes.filter(x=>x.p
 ok(!r.malo||r.c,'canceló el aviso',r);
 ok(!r.malo||r.cx,'se abre "¿Cuánto cargaste?"',r);
 ok(!r.malo||r.urg===1,'si vende sin cargar más, URGENTE al dueño',r);
+r=await p.evaluate(async()=>{var bt=document.querySelector('[data-act="cxsave"]');S.extras=S.extras.filter(x=>!x.perd86);S.cx={R:'1',M:'0',foto:'x'};bt.click();await new Promise(r=>setTimeout(r,50));var x=S.extras[S.extras.length-1];var av0=(S.avPrecio||[]).length;
+ x.R=6;S.log.push({id:'a3',c:S.cli[2].id,R:1,total:450,pago:450});render();render();
+ return {malo:!!x.perd86,c:x.perd86c,u:x.perd86u,urg:(S.avPrecio||[]).slice(av0).filter(a=>/dijo que iba a cargar más/.test(a)).length}});
+ok(!r.malo||(r.urg===0&&r.u==='cargo'),'si corrige la misma carga hacia arriba, ya no manda el URGENTE falso',r);
 r=await p.evaluate(()=>{S.stops=S.stops.map(s=>Object.assign({},s,{done:true}));S.sv=[];var v=perdV2_86();return {v:!!v}});
 ok(r.v,'en la calle (todos entregados) también calcula',r);
 ok(!errs.length,'sin errores',errs);console.log(nOK+' OK · '+nF+' FAIL');await b.close()})();

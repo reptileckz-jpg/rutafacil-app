@@ -1267,6 +1267,7 @@ function rhGuarda86() {
 var _rdRh86 = render;
 render = function () { try { if (rhGuarda86() && typeof nbEmpuja === 'function') setTimeout(nbEmpuja, 0); } catch (e) {} return _rdRh86.apply(this, arguments); };
 
+function carT86() { try { return num(S.salida && S.salida.R) + num(S.salida && S.salida.M) / 20 + sum(S.extras || [], function (e) { return num(e.R) + num(e.M) / 20; }); } catch (e) { return 0; } }
 /* 58) (0755 #1, 0742, 0729) La segunda vuelta real no pasa por "sviniciar": es "Iniciar otra vuelta" / "Cargar más" → "¿Cuánto
        cargaste?" → "Guardar lo que cargué" (cxsave). El aviso de pérdida (52) nunca corría. Ahora, después de guardar la carga, se
        calcula con lo que trae en el camión y los clientes que faltan; si pierde o casi no deja, se le avisa al chofer y al dueño le
@@ -1280,7 +1281,7 @@ window.addEventListener('click', function (e) {
       var x = S.extras[S.extras.length - 1]; if (x.perd86) return;
       var v = perdV2_86(); if (!v || !v.malo) return; x.perd86 = 1;
       /* 72) (1053 #1, 1053 b1) ahora deja arrepentirse: Cancelar = cargar más (la carga ya guardada se queda y se suma lo nuevo) */
-      if (!confirm('⚠️ ' + perdTit86(v) + ' (con lo que cargaste).\n\n' + perdTxt86(v) + '\n\nAceptar = salgo así (le llega aviso al administrador)\nCancelar = cargo más cajas')) { x.perd86c = 1; (S.avPrecio = S.avPrecio || []).push(chofN(S.chofHoy) + ': su carga de otra vuelta salía con pérdida y dijo que va a cargar más (' + hhmm() + ').'); x.perdN86 = (S.log || []).length; x.perdE86 = (S.extras || []).length; S.cx = { R: '', M: '', foto: null, k: 'carga' }; toast('Escribe cuántas cajas más cargas'); render(); return; }
+      if (!confirm('⚠️ ' + perdTit86(v) + ' (con lo que cargaste).\n\n' + perdTxt86(v) + '\n\nAceptar = salgo así (le llega aviso al administrador)\nCancelar = cargo más cajas')) { x.perd86c = 1; x.perdC86 = carT86(); (S.avPrecio = S.avPrecio || []).push(chofN(S.chofHoy) + ': su carga de otra vuelta salía con pérdida y dijo que va a cargar más (' + hhmm() + ').'); x.perdN86 = (S.log || []).length; x.perdE86 = (S.extras || []).length; S.cx = { R: '', M: '', foto: null, k: 'carga' }; toast('Escribe cuántas cajas más cargas'); render(); return; }
       avUno86('URGENTE: ' + chofN(S.chofHoy) + ' cargó más y salió (' + fCorta91(iso(TODAY)) + ' ' + hhmm() + ') con ' + v.cajas + ' caja' + (v.cajas === 1 ? '' : 's') + (v.kg ? ' y ' + n65(v.kg) + ' kg' : '') + ': ' + (v.gana < 0 ? 'sale con pérdida (' + money(v.gana) + ').' : 'casi no deja ganancia (~' + money(v.gana) + ').'));
       render();
     } catch (er) {}
@@ -1795,6 +1796,7 @@ render = function () {
         if (!x || !x.perd86c || x.perd86u) return;
         if (x.perdN86 == null) { x.perdN86 = (S.log || []).length; x.perdE86 = (S.extras || []).length; return; }
         if ((S.extras || []).length > x.perdE86) { x.perd86u = 'cargo'; return; }
+        if (x.perdC86 != null && carT86() > x.perdC86 + 0.01) { x.perd86u = 'cargo'; return; }  /* 160 (2253 #3) corrigió la misma carga hacia arriba o la salida: sí cargó más */
         if ((S.log || []).length > x.perdN86) {
           x.perd86u = 1;
           avUno86('URGENTE: ' + chofN(S.chofHoy) + ' dijo que iba a cargar más porque su otra vuelta salía con pérdida, pero salió así y ya vendió (' + fCorta91(iso(TODAY)) + ' ' + hhmm() + ').');

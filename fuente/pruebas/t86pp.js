@@ -1,6 +1,6 @@
 /* 86 · 171 · salir con pérdida pide permiso al dueño; con su "sí" sale; sin respuesta, a los 10 minutos */
 const {chromium}=require('playwright');(async()=>{let nOK=0,nF=0;const ok=(c,m,x)=>{c?nOK++:nF++;console.log((c?'OK   ':'FAIL ')+m+(x!==undefined?' '+JSON.stringify(x).slice(0,300):''))};
-const b=await chromium.launch();const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());await p.addInitScript(()=>{window.__pnTest=1});
+const b=await chromium.launch();const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());await p.addInitScript(()=>{window.__pnTest=1;window.__pp86Test=1});
 await p.goto('file:///mnt/user-data/outputs/prototipo-platanos.html');await p.waitForTimeout(700);
 let r=await p.evaluate(()=>{S.role='rep';var ch=S.choferes.filter(c=>c.puesto==='chofer')[0];S.chofHoy=ch.id;S.salida.ok=false;S.salida.R=1;S.salida.M=0;S.inv.reparto=0;S.inv.repartoKg=0;S.vehHoy=S.veh[0].id;S.stops=S.cli.slice(0,3).map(c=>({c:c.id,done:false}));S.log=[];S.perdPide86=[];window.salFalta124=function(){return ''};S.inspR={ok:true,veh:String(S.vehHoy)};
  var v=perd86();var bt=document.createElement('button');bt.dataset.act='iniciar';document.body.appendChild(bt);window.__bt=bt;for(var i=0;i<3&&!S.perdPide86.length;i++){S.modal=null;bt.click()}var t0=S.toast;

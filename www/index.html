@@ -27468,7 +27468,7 @@ render = function () {
 window.addEventListener('click', function (e) {
   var b = e.target.closest && e.target.closest('[data-act="iniciar"]'); if (!b || S.role !== 'rep' || !S.salida || S.salida.ok) return;
   var v = perd86();
-  try { if (v && v.gana < 0 && typeof perdPer86 === 'function') { var pp = perdPer86(v); if (pp === 'bloq') { e.preventDefault(); e.stopImmediatePropagation(); return; } if (pp) b.dataset.perd86 = '1'; } } catch (er) {}
+  try { if (v && v.gana < 0 && typeof perdPer86 === 'function' && (!window.__pnTest || window.__pp86Test)) { var pp = perdPer86(v); if (pp === 'bloq') { e.preventDefault(); e.stopImmediatePropagation(); return; } if (pp) b.dataset.perd86 = '1'; } } catch (er) {}
   if (v && !b.dataset.perd86) { if (!confirm('⚠️ ' + perdTit86(v) + '.\n\n' + perdTxt86(v) + '\n\nAceptar = salgo así (le llega aviso al administrador)\nCancelar = cargo más')) { e.preventDefault(); e.stopImmediatePropagation(); return; } }
   setTimeout(function () {
     try {

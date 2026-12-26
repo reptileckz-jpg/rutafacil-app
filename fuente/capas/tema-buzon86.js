@@ -385,6 +385,7 @@ render = function () {
 window.addEventListener('click', function (e) {
   var b = e.target.closest && e.target.closest('[data-act="iniciar"]'); if (!b || S.role !== 'rep' || !S.salida || S.salida.ok) return;
   var v = perd86();
+  try { if (v && v.gana < 0 && typeof perdPer86 === 'function') { var pp = perdPer86(v); if (pp === 'bloq') { e.preventDefault(); e.stopImmediatePropagation(); return; } if (pp) b.dataset.perd86 = '1'; } } catch (er) {}
   if (v && !b.dataset.perd86) { if (!confirm('⚠️ ' + perdTit86(v) + '.\n\n' + perdTxt86(v) + '\n\nAceptar = salgo así (le llega aviso al administrador)\nCancelar = cargo más')) { e.preventDefault(); e.stopImmediatePropagation(); return; } }
   setTimeout(function () {
     try {
@@ -3315,5 +3316,56 @@ window.addEventListener('click', function (e) {
     if (!M.length) return;
     e.preventDefault(); e.stopImmediatePropagation(); S.modal = null;
     toast('No se guardó: ' + M.join(' y ') + '. Sube el mayoreo en el paso "Precio de mayoreo".'); render();
+  } catch (er) {}
+}, true);
+
+/* 171) (dueño 91 #4, 92 #3, chofer 2314 #2) Regla del dueño: salir con pérdida (la carga no cubre gasolina y desgaste) pide permiso.
+         Al tocar "Iniciar" se le manda la pregunta al administrador y el chofer espera. El dueño contesta en Inicio "Sí, que salga" o
+         "No, que cargue más". Si en 10 minutos no contesta, el chofer ya puede salir (y al dueño le llega que salió sin respuesta). */
+if (NB_SH.indexOf('perdPide86') < 0) NB_SH.push('perdPide86');
+try { if (B44.arr.indexOf('perdPide86') < 0) B44.arr.push('perdPide86'); } catch (e) {}
+var PERD_MIN86 = 10;
+function perdPideDe86(ch) { var d = iso(TODAY); return (S.perdPide86 || []).filter(function (x) { return x && +x.ch === +ch && x.f === d && !x.usado; }).slice(-1)[0] || null; }
+function perdPer86(v) {
+  var ch = +S.chofHoy, q = perdPideDe86(ch), ahora = Date.now();
+  if (q && q.cajas !== v.cajas) { q.usado = 'cambio'; q = null; }  /* cambió la carga: se pregunta de nuevo */
+  if (!q) {
+    S.perdPide86 = S.perdPide86 || [];
+    q = { id: ahora, ch: ch, f: iso(TODAY), t: ahora, est: 'pend', cajas: v.cajas, kg: v.kg || 0, gana: r2(v.gana), min: v.min };
+    S.perdPide86.push(q);
+    (S.avPrecio = S.avPrecio || []).push('URGENTE: ' + chofN(ch) + ' quiere salir con ' + v.cajas + ' caja' + (v.cajas === 1 ? '' : 's') + ': la vuelta pierde ~' + money(-v.gana) + '. Contesta en Inicio si sale así o carga más (si no contestas en ' + PERD_MIN86 + ' minutos, podrá salir).');
+    try { nbEmpuja(); } catch (e) {}
+    abrirModal('Pide permiso para salir', 'Con lo que llevas la vuelta <b>pierde ~' + money(-v.gana) + '</b>' + (v.min != null ? ' (para no perder hacen falta ' + v.min + ' cajas)' : '') + '.<br><br>Ya se le preguntó al administrador. Espera su respuesta o carga más cajas. Si en ' + PERD_MIN86 + ' minutos no contesta, podrás salir.', []);
+    render(); return 'bloq';
+  }
+  if (q.est === 'ok') { q.usado = 'ok'; return 'ok'; }
+  if (q.est === 'no') { toast('El administrador dijo que cargues más antes de salir.'); return 'bloq'; }
+  var falta = Math.ceil((q.t + PERD_MIN86 * 60000 - ahora) / 60000);
+  if (falta > 0) { toast('Esperando el permiso del administrador. Si no contesta, podrás salir en ' + falta + ' minuto' + (falta === 1 ? '' : 's') + '.'); return 'bloq'; }
+  q.usado = 'tarde'; (S.avPrecio = S.avPrecio || []).push('URGENTE: ' + chofN(ch) + ' salió con pérdida (~' + money(-q.gana) + ') sin tu respuesta: pasaron ' + PERD_MIN86 + ' minutos.');
+  return 'tarde';
+}
+var _rdPp86 = render;
+render = function () {
+  var r = _rdPp86.apply(this, arguments);
+  try {
+    if (S.role !== 'admin' || !S.tab || (S.tab.admin && S.tab.admin !== 'inicio') || document.querySelector('[data-x="pp86"]')) return r;
+    var d = iso(TODAY), L = (S.perdPide86 || []).filter(function (x) { return x && x.f === d && x.est === 'pend' && !x.usado; }); if (!L.length) return r;
+    var m = document.querySelector('main'); if (!m) return r;
+    var h = L.map(function (x) { return '<div class="card alert" data-x="pp86" style="border-left:4px solid #b91c1c"><b>🚚 ' + esc(chofN(x.ch)) + ' quiere salir con pérdida</b><div style="margin-top:4px">Lleva ' + x.cajas + ' caja' + (x.cajas === 1 ? '' : 's') + (x.kg ? ' y ' + n65(x.kg) + ' kg' : '') + ': la vuelta pierde ~' + money(-x.gana) + (x.min != null ? '. Para no perder hacen falta ' + x.min + ' cajas' : '') + '.</div><div class="lbl">Si no contestas, podrá salir a las ' + new Date(x.t + PERD_MIN86 * 60000).toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit' }) + '.</div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn" style="flex:1;min-height:52px" data-act="pp86ok" data-id="' + x.id + '">Sí, que salga</button><button class="btn sec" style="flex:1;min-height:52px" data-act="pp86no" data-id="' + x.id + '">No, que cargue más</button></div></div>'; }).join('');
+    var w = document.createElement('div'); w.innerHTML = h; var first = m.querySelector('.card');
+    Array.prototype.slice.call(w.children).reverse().forEach(function (c) { if (first) first.before(c); else m.prepend(c); });
+  } catch (e) {}
+  return r;
+};
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-act="pp86ok"],[data-act="pp86no"]'); if (!b || S.role !== 'admin') return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  try {
+    var x = (S.perdPide86 || []).filter(function (z) { return z && String(z.id) === b.dataset.id; })[0]; if (!x || x.est !== 'pend') return;
+    var si = b.dataset.act === 'pp86ok'; x.est = si ? 'ok' : 'no'; x.r = { f: iso(TODAY), h: hhmm(), q: quien() };
+    S.rutaAv = S.rutaAv || {}; S.rutaAv[x.ch] = (S.rutaAv[x.ch] || []).concat([si ? 'El administrador te dio permiso de salir con ' + x.cajas + ' caja' + (x.cajas === 1 ? '' : 's') + '. Toca "Iniciar".' : 'El administrador dice que cargues más antes de salir.']);
+    S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: quien(), x: (si ? 'Dio permiso a ' : 'No dio permiso a ') + chofN(x.ch) + ' de salir con pérdida (' + x.cajas + ' cajas)' });
+    toast(si ? 'Listo: ya puede salir' : 'Listo: le pediste que cargue más'); try { nbEmpuja(); } catch (er) {} render();
   } catch (er) {}
 }, true);

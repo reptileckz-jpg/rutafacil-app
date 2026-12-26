@@ -346,3 +346,8 @@
 - ⚠️ Gasto no aceptado: el Cuadre lo sigue restando (0516)
 - ⚠️ Gasolina que no cabe: el aviso existe, pero no se ve al recibir (0516)
 - ⚠️ Corregir o perdonar una deuda: no existe (0516)
+
+## Repaso 1.0.134, 26 de agosto
+- ✅ Asistente de vacaciones y anular gasto del encargado (0544)
+- ⚠️ Encargado: ve costos y deudas, y baja límites sin permiso (0544)
+- ⚠️ Efectivo que se le deja al encargado: no se ve ni se usa (0544)

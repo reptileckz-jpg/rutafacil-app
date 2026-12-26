@@ -307,3 +307,10 @@
 - ⚠️ Permiso para fiar: sin botón si ya pasó el límite; la tarjeta no dice el monto (0207)
 - ⚠️ Sueldo del viaje contado dos veces (0207)
 - ⚠️ Ticket repetido en tres ventas (0207)
+
+## Repaso 1.0.133, 20 de agosto
+- ⚠️ Gastos fijos atrasados: bien con "Ya lo pagué"; "Pagar del banco" borra los demás meses (0230)
+- ✅ Corrección de una entrega ya cobrada: el dueño decide (0230)
+- ⚠️ Avisos urgentes: el de hoy queda en el lugar 62 de 87 (0230)
+- ⚠️ Ficha del cliente: botones de cobro letra por letra (0230)
+- ✅ Doble toque al guardar no duplica (0230)

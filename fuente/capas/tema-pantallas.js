@@ -156,7 +156,7 @@ window.addEventListener('click',function(e){var b=e.target.closest&&e.target.clo
 function inicio92(){if(!adm92()||S.tab.admin!=='inicio')return;var m=document.querySelector('main');if(!m||m.dataset.v92)return;m.dataset.v92='1';var hoy=iso(TODAY);
  var q=function(s){return m.querySelector(s)},kids=function(){return [].slice.call(m.children)},porTxt=function(re){return kids().filter(function(x){return re.test((x.textContent||'').trim())})};
  /* fuera de Inicio (cada cosa queda en su sección) */
- ['[data-x="rt81e"]','[data-x="cob91c"]','[data-key="hoytoca"]','[data-k="hoyq"]','[data-k="avinfo"]','[data-key="mayrev"]','[data-key="limrev"]','[data-key="chburo"]','[data-k="lunes"]','[data-act="vermeta"]','[data-x="pnd86"]'].forEach(function(s){var e=q(s);if(e)e.remove()});
+ ['[data-x="rt81e"]','[data-x="cob91c"]','[data-key="hoytoca"]','[data-k="hoyq"]','[data-k="avinfo"]','[data-key="limrev"]','[data-key="chburo"]','[data-k="lunes"]','[data-act="vermeta"]','[data-x="pnd86"]'].forEach(function(s){var e=q(s);if(e)e.remove()});
  var c68=q('[data-x="cuadra68"]');if(c68){if(/^\s*✓/.test(c68.textContent)||/Todo cuadra/.test(c68.textContent.slice(0,40)))c68.remove()}
  porTxt(/^Cierre \d+ de .* entregado$/).forEach(function(e){if(e.parentNode===m)e.remove()});
  porTxt(/^Por atender/).concat(porTxt(/^Fruta para los próximos días/),porTxt(/^Hoy de un vistazo/)).forEach(function(e){if(e.parentNode===m)e.remove()});

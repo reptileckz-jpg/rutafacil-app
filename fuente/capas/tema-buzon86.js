@@ -2754,7 +2754,7 @@ window.addEventListener('click', function (e) {
     S.d.folio86 = v.slice(-8);
     var n0 = (S.log || []).length, b0 = (S.bancoMov || []).length, fo = v.slice(-8);
     setTimeout(function () { try { var l = (S.log || [])[S.log.length - 1]; if (S.log.length > n0 && l && !l.folio86) l.folio86 = fo;
-      (S.bancoMov || []).slice(b0).forEach(function (x) { if (x && x.t === 'Transferencia' && !x.folio86) { x.folio86 = fo; x.n = (x.n || '') + ' · folio …' + fo; } }); } catch (er) {} }, 60);
+      (S.bancoMov || []).slice(b0).forEach(function (x) { if (x && x.t === 'Transferencia' && !x.folio86) { x.folio86 = fo; x.n = fol86N(x.n, fo); } }); } catch (er) {} }, 60);
   } catch (er) {}
 }, true);
 
@@ -3389,3 +3389,16 @@ logsPer118 = function (c, ini, hasta) {
   } catch (e) {}
   return L;
 };
+
+/* 175) (dueño 94 #2) El folio se ponía al final del texto de la transferencia ("Cliente · Chofer · folio …1234") y varias partes de la app
+         toman el último pedazo como el nombre del chofer: "No llegó" decía "se le cobra a folio …aaaa" y no encontraba al chofer.
+         Ahora el folio va antes del chofer, y las que ya estaban guardadas se acomodan solas (sin perder nada). */
+function fol86N(n, fo) {
+  var q = String(n || '').split(' · ').filter(function (p) { return !/^folio …/.test(p); }); var ch = q.length > 1 ? q.pop() : null;
+  q.push('folio …' + fo); if (ch != null) q.push(ch); return q.join(' · ');
+}
+function fol86Arregla() {
+  try { (S.bancoMov || []).forEach(function (x) { if (!x || !x.folio86 || typeof x.n !== 'string') return; var q = x.n.split(' · '); if (q.length > 1 && /^folio …/.test(q[q.length - 1])) { q.pop(); x.n = fol86N(q.join(' · '), x.folio86); } }); } catch (e) {}
+}
+var _rdFo86 = render;
+render = function () { try { if (S.role === 'admin') fol86Arregla(); } catch (e) {} return _rdFo86.apply(this, arguments); };

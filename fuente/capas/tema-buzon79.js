@@ -198,7 +198,10 @@ function u79Cierre() {
   if (S.role !== 'rep' || !S.cierre || !S.cierre.sent || S.cierre.g79) return; S.cierre.g79 = 1;
   var g = num(gchTot()) + num(recTot()), c = efe81();
   try { var lt = sum(S.recs || [], function (r) { return num(r.litros || r.lt || r.l); }), km = num(S.cierre.odo) - num(S.cierre.odoIni);
-    if (lt > 5 && km >= 0 && km / lt < 2) u79Push(chofN(S.chofHoy) + ' cargó ' + lt + ' litros y solo recorrió ' + km + ' km hoy (' + (Math.round(km / lt * 10) / 10) + ' km por litro; lo normal es 6 a 12). Revisa ese ticket de gasolina.');
+    /* 86 · 208 (dueño 104 #2, chofer 0503 #3) si el tanque subió, los litros que cupieron no son sospechosos: se compara con lo que subió */
+    var cap86 = 0, sube86 = 0; try { var vh86 = vehHoy(); cap86 = num(vh86 && vh86.capL) || 0; sube86 = cap86 * Math.max(0, (TANK[S.cierre.tank] || 0) - (TANK[S.cierre.tankIni] || 0)); } catch (er) {}
+    var cabe86 = cap86 > 0 ? sube86 + km / 4 + 5 : 0;
+    if (lt > 5 && km >= 0 && km / lt < 2 && !(cap86 > 0 && lt <= cabe86)) u79Push(chofN(S.chofHoy) + ' cargó ' + lt + ' litros y solo recorrió ' + km + ' km hoy (' + (Math.round(km / lt * 10) / 10) + ' km por litro; lo normal es 6 a 12). Revisa ese ticket de gasolina.');
   } catch (e) {}
   if (g > c + 0.5) u79Push(chofN(S.chofHoy) + ' cierra con más gastos (' + money(g) + ') que lo que cobró en efectivo (' + money(c) + '): pide que le regreses ' + money(g - c) + '. Revisa sus tickets antes de dárselo.');
 }

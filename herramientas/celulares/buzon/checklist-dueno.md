@@ -279,3 +279,9 @@
 - ⚠️ Contar bodega sin motivo: manda a tirar fruta (0053)
 - ⚠️ Aviso de taras lleva a otra sección (0053)
 - ⚠️ "Todo cuadra" aunque falte una caja (0053)
+
+## Repaso 1.0.132, 16 de agosto
+- ⚠️ GRAVE Transferencia que no llegó, cobrada al chofer: no se le cobra a nadie (0106)
+- ⚠️ Simulador de cambio de vehículo: cuentas bien, pero toma el viejo en 0 (0106)
+- ✅ Corregir la carga sin aviso falso (0106)
+- ✅ Ventas sin señal sin duplicar (0106)

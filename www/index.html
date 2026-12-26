@@ -16378,7 +16378,7 @@ var _t25=toast;toast=function(t){if(/no cuadra/.test(t||'')&&['admin','cont'].in
 var _tq25=toast;toast=function(t){var m=/^⚠ Algo no cuadra: Todas las cajas están contadas/.test(t||'');if(m){try{var x=cuentasRevisar().filter(function(y){return y.n==='Todas las cajas están contadas'})[0];if(x&&x.det)t='⚠ Las cajas no cuadran. '+x.det+'. Revísalo en Estadísticas.'}catch(e){}}return _tq25.call(this,t)};
 
 /* toast · de l45 */
-var _toast45=toast;toast=function(t){var r=_toast45.apply(this,arguments);try{if(FALTA_RE.test(String(t||'')))setTimeout(function(){marcaFalta(primerVacio())},40)}catch(e){}return r};
+var _toast45=toast;toast=function(t){var r=_toast45.apply(this,arguments);try{if(FALTA_RE.test(String(t||''))){/* 86 · 187 (chofer 0040 #3, dueño 96 #1) si ya se dijo qué marcar (la foto, el motivo) no se brinca a la primera casilla vacía */var fs=window._faltaSel;if(fs||/foto|por qué no cuadra/i.test(String(t))){if(fs)setTimeout(function(){try{var el=document.querySelector(fs);if(el){el.scrollIntoView({block:'center'});marcaFalta(el)}}catch(er){}window._faltaSel=null},60)}else setTimeout(function(){marcaFalta(primerVacio())},40)}}catch(e){}return r};
 
 /* toast · de l46 */
 var _toast46=toast;toast=function(t){if(typeof MODO!=='undefined'&&MODO==='vacio'&&typeof t==='string'){TXT_DEMO.forEach(function(r){t=t.replace(r[0],r[1])})}return _toast46.call(this,t)};

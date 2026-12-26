@@ -3421,6 +3421,7 @@ function fn86Nom(t, nm) {
   return /^[a-z]{2,4}F?$/i.test(nm || '') ? 'una foto' : String(nm || 'una foto');
 }
 function fn86Av(t, nm) {
+  if (/^(gch|cambio|gsf|cbx)/i.test(String(nm || ''))) return; /* 184 (dueño 95 #5) el gasto y el cambio de fruta ya tienen su propio aviso con lo de la foto */
   var d = iso(TODAY), ch = S.chofHoy, n = fn86Nom(t, nm); S.fn86 = S.fn86 && S.fn86.d === d && +S.fn86.ch === +ch ? S.fn86 : { d: d, ch: ch, L: [] };
   if (S.fn86.L.indexOf(n) < 0) S.fn86.L.push(n);
   var pre = 'URGENTE: ' + chofN(ch) + ' subió ', L = S.fn86.L, tx = pre + (L.length === 1 ? 'una foto negra' : L.length + ' fotos negras') + ' hoy (' + fCorta91(d) + '): ' + L.join(', ') + '. No se ve nada: pídele que las tome otra vez.';

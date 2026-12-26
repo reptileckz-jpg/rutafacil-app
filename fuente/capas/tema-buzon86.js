@@ -3479,3 +3479,23 @@ window.addEventListener('click', function (e) {
   var b = e.target.closest && e.target.closest('[data-act="perm86ir"]'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation();
   try { S.tab.admin = 'inicio'; render(); window.scrollTo(0, 0); var c = document.querySelector('[data-x="perm86"],[data-x="pp86"]'); if (c) c.scrollIntoView({ block: 'start' }); } catch (er) {}
 }, true);
+
+/* 182) (dueño 97 #1) Las transferencias que ya quedaron en "No llegó" con "se le cobra al chofer" pero sin cobrarse a nadie (el folio
+         tapaba el nombre del chofer) se cobran ahora, una sola vez, con aviso al dueño y al chofer. */
+function tr86Atoradas() {
+  var n = 0;
+  try {
+    (S.bancoMov || []).forEach(function (x) {
+      if (!x || x.t !== 'Transferencia' || x.pend79 !== 'no' || x.falt81 || x.cli86 || x.atr86) return;
+      var q = String(x.n || '').split(' · '), chn = q[q.length - 1], c = (S.choferes || []).filter(function (z) { return z && z.n === chn; })[0]; if (!c) return;
+      x.atr86 = iso(TODAY); x.falt81 = 1; n++;
+      S.faltantes = S.faltantes || []; S.faltantes.push({ ch: +c.id, m: r2(num(x.m)), fecha: iso(TODAY), desc: true, pend: true, txt: 'Transferencia que no llegó: ' + money(x.m) + ' (' + q[0] + ')' });
+      S.rutaAv = S.rutaAv || {}; S.rutaAv[c.id] = (S.rutaAv[c.id] || []).concat(['Se te anotó un faltante de ' + money(x.m) + ' por la transferencia que no llegó (' + q[0] + ').']);
+      S.hist.push({ t: fmtF(iso(TODAY)) + ' ' + hhmm(), q: 'La app', x: 'Faltante de ' + c.n + ' por ' + money(x.m) + ': transferencia que no llegó (' + q[0] + '), que no se había cobrado' });
+      (S.avPrecio = S.avPrecio || []).push('Se le anotó a ' + c.n + ' un faltante de ' + money(x.m) + ' por la transferencia de ' + q[0] + ' que no llegó (no se había cobrado a nadie).');
+    });
+  } catch (e) {}
+  return n;
+}
+var _rdTa86 = render;
+render = function () { try { if (S.role === 'admin') { fol86Arregla(); tr86Atoradas(); } } catch (e) {} return _rdTa86.apply(this, arguments); };

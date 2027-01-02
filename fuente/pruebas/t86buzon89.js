@@ -60,6 +60,7 @@ r=await p.evaluate(()=>{window.__seq89=[];var b=document.createElement('button')
 await p.fill('#b89in','450');await p.click('#b89ov [data-b89="si"]');await p.waitForTimeout(80);
 r=await p.evaluate(()=>({ventana:!!document.getElementById('b89ov'),seq:window.__seq89}));
 ok(r.ventana&&r.seq.length===0,'doble: la segunda pregunta sale sin registrar todavía',r);
+await p.waitForTimeout(900); /* una persona lee la segunda pregunta; dos toques en el mismo lugar en menos de medio segundo se toman como uno */
 await p.click('#b89ov [data-b89="si"]');await p.waitForTimeout(80);
 r=await p.evaluate(()=>window.__seq89);
 ok(r.length===1&&r[0]==='450','doble: prompt + confirm en orden, registro una vez',r);

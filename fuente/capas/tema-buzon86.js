@@ -1330,6 +1330,8 @@ function comFalta86(c) {
   var antes = []; try { (S.rutasHist || []).forEach(function (x) { if (x && +x.ch === +c.id && x.f >= P.ini && x.f < P.hasta) antes = antes.concat(x.log || []); }); } catch (e) {}
   /* 216 (dueño 108, chofer 0650 #3) las recuperadas que ya estaban antes del pago (de días anteriores al último) no traían número cuando se pagó: se toman como pagadas */
   var L = []; try { L = logsPer118(c, P.ini, P.hasta).filter(function (l) { if (!l || l.anul || ya[lk86(l)]) return false; var sinId = !l.id || /^j86_/.test(String(l.id)); if (sinId && antes.indexOf(l) > -1) return false; return true; }); } catch (e) {}
+  /* unión Pecas (92): la misma venta guardada dos veces (cierre parcial y final, mismo id) cuenta una sola vez */
+  var vis86 = {}; L = L.filter(function (l) { if (!l.id) return true; var k = String(l.id); if (vis86[k]) return false; vis86[k] = 1; return true; });
   return { L: L, m: r2(sum(L, function (l) { return num(comDeLog(c, l)); })) };
 }
 var _szC86 = szCalc;

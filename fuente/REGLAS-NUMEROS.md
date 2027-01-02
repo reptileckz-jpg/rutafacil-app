@@ -46,6 +46,8 @@ Las dio Ricardo el 18 de noviembre de 2026, después de que un segundo cierre bo
   - `cuadreDia121`, `cuadreRango121`: Cuadre del día, semana, mes y año.
   - `szCalc`: sueldos.
   - `hist82`: Estadísticas.
+  - **Ganancia (una sola cuenta):** ventas − costo de la fruta − gastos − sueldos − merma − desgaste, sin porcentaje fijo. La hace `cuadreDia121`; `hist82` toma cada día de ahí (`tema-buzon108.js`). Inicio, Cuadre y Estadísticas dan la misma cifra (`t86buzon108`).
+  - **Sueldo por viaje de carga:** se paga aparte por defecto; se cambia en Personal → Sueldos (`S.cfg.sdViaje`, `tema-buzon109.js`, `t86buzon109`). Cada viaje guarda la regla con la que se hizo.
   - `rutasDia120`: todos los cierres de un día.
 - Código nuevo: funciones de números aparte de las que arman HTML.
 

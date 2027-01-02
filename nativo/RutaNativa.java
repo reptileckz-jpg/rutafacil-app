@@ -56,6 +56,7 @@ import java.io.OutputStream;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.Executor;
+import org.json.JSONObject;
 
 /* Cosas del celular que la app web no puede hacer sola:
    huella, mandar una imagen directo a un WhatsApp, imprimir por Bluetooth y guardar archivos en Descargas. */
@@ -876,5 +877,88 @@ public class RutaNativa extends Plugin {
         o.put("lista", lista);
         o.put("borrados", borrados);
         call.resolve(o);
+    }
+
+    /* Buzón 100: mapa nativo en la misma capa que su interfaz (ventanita y grande).
+       La web pasa los pines/ruta ya calculados; aquí solo se abre la pantalla nativa. */
+    /* Buzón 102: ventanita NATIVA embebida en la pantalla de ruta (VentanitaNativa).
+       La web pasa el rectángulo reservado en px CSS + dpr + scroll CSS; aquí se convierte
+       a px Android y la vista nativa se sincroniza con el scroll del WebView en Android,
+       sin puente JS por cuadro. No mueve dinero: solo dibuja pines ya calculados. */
+    @PluginMethod
+    public void mapaEmbebidoMostrar(PluginCall call) {
+        try {
+            double dpr = call.getDouble("dpr", 1.0);
+            if (dpr <= 0) dpr = 1.0;
+            JSONObject cfg = new JSONObject();
+            cfg.put("x", Math.round(call.getDouble("x", 0.0) * dpr));
+            cfg.put("y", Math.round((call.getDouble("y", 0.0) + call.getDouble("scrollY", 0.0)) * dpr));
+            cfg.put("w", Math.round(call.getDouble("w", 0.0) * dpr));
+            cfg.put("h", Math.round(call.getDouble("h", 0.0) * dpr));
+            cfg.put("clipArriba", Math.round(call.getDouble("clipArriba", 0.0) * dpr));
+            cfg.put("clipAbajo", Math.round(call.getDouble("clipAbajo", 100000.0) * dpr));
+            cfg.put("json", call.getString("json", "{}"));
+            cfg.put("oscuro", Boolean.TRUE.equals(call.getBoolean("oscuro", false)));
+            cfg.put("id", call.getString("id", ""));
+            VentanitaNativa.de(getActivity(), getBridge().getWebView())
+                .mostrar(cfg, motivo -> {
+                    JSObject o = new JSObject();
+                    o.put("motivo", motivo);
+                    notifyListeners("mapaEmbebidoFallo", o);
+                });
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("No se pudo mostrar la ventanita nativa: " + e.getMessage());
+        }
+    }
+
+    @PluginMethod
+    public void mapaEmbebidoOcultar(PluginCall call) {
+        try {
+            VentanitaNativa v = VentanitaNativa.actual();
+            if (v != null) v.ocultar();
+            call.resolve();
+        } catch (Exception e) { call.reject(e.getMessage()); }
+    }
+
+    @PluginMethod
+    public void mapaEmbebidoEstado(PluginCall call) {
+        try {
+            VentanitaNativa v = VentanitaNativa.actual();
+            JSObject o = new JSObject();
+            o.put("estado", v != null ? v.estado().toString() : "sin ventanita");
+            call.resolve(o);
+        } catch (Exception e) { call.reject(e.getMessage()); }
+    }
+
+    @Override public void handleOnPause() {
+        super.handleOnPause();
+        VentanitaNativa v = VentanitaNativa.actual();
+        if (v != null) v.alPausar();
+    }
+    @Override public void handleOnResume() {
+        super.handleOnResume();
+        VentanitaNativa v = VentanitaNativa.actual();
+        if (v != null) v.alReanudar();
+    }
+    @Override public void handleOnDestroy() {
+        VentanitaNativa v = VentanitaNativa.actual();
+        if (v != null) v.alDestruir();
+        super.handleOnDestroy();
+    }
+
+    @PluginMethod
+    public void mapaNativo(PluginCall call) {
+        try {
+            Intent i = new Intent(getContext(), MapaNativoActivity.class);
+            i.putExtra("json", call.getString("json", "{}"));
+            i.putExtra("oscuro", Boolean.TRUE.equals(call.getBoolean("oscuro", false)));
+            i.putExtra("titulo", call.getString("titulo", "Mapa"));
+            i.putExtra("modo", call.getString("modo", "grande"));
+            getActivity().startActivity(i);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("No se pudo abrir el mapa nativo: " + e.getMessage());
+        }
     }
 }

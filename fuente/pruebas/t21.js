@@ -1,4 +1,4 @@
-/* 21 · al entregar a todos: tarjeta "Terminaste tu ruta: regresa a la bodega" + Google Maps se abre solo UNA vez.
+/* 21 · al entregar a todos: tarjeta "Terminaste tu ruta: regresa a la bodega" (Google Maps ya no se abre solo: buzon87).
    22 · el administrador ve en "Hoy" cuando el chofer ya llegó a la bodega (GPS) con lo que trae. */
 const {chromium}=require('playwright');let nOK=0,nF=0;const ok=(c,m,x)=>{c?nOK++:nF++;console.log((c?'OK   ':'FAIL ')+m+(x!==undefined?' '+JSON.stringify(x).slice(0,350):''))};
 (async()=>{const b=await chromium.launch();const errs=[];
@@ -15,10 +15,10 @@ ok(!r.card,arch+' · con un cliente pendiente no sale "Terminaste"',r);
 /* entrega al último: nota → "Seguir con la ruta" */
 r=await ev(async()=>{var c=S.cli.filter(x=>!x.oculto);S.stops[1].done=true;S.log.push({c:c[1].id,R:1,M:0,pr:275,total:275,pago:275,abono:0,V:0});S.nota={total:275,pago:275,abono:0,recibio:'x',items:[]};S.tab.rep='nota';render();
  document.querySelector('[data-act="notaseguir"]').click();await new Promise(r=>setTimeout(r,60));var d=document.querySelector('[data-x="fin21"]');return {ab:__abiertos.slice(),tab:S.tab.rep,card:d?d.innerText:'',mapa:!!document.querySelector('[data-x="fin21mapa"]')}});
-ok(r.ab.length===1&&/destination=19.52,-96.93/.test(r.ab[0]),arch+' · al tocar "Seguir con la ruta" tras la última entrega se abre Google Maps a la bodega',r);
+ok(r.ab.length===0,arch+' · al tocar "Seguir con la ruta" tras la última entrega Google Maps NO se abre solo (buzon87: se abre con el botón "Cómo llegar")',r);
 ok(r.tab==='ruta'&&/Terminaste tu ruta: regresa a la bodega/.test(r.card)&&r.mapa&&/Ya llegué: hacer mi cierre/.test(r.card),arch+' · arriba sale "🏁 Terminaste tu ruta" con "Cómo llegar" y "Ya llegué: hacer mi cierre"',r);
 r=await ev(async()=>{S.tab.rep='nota';render();document.querySelector('[data-act="notaseguir"]').click();await new Promise(r=>setTimeout(r,60));return __abiertos.length});
-ok(r===1,arch+' · Google Maps NO se vuelve a abrir solo (solo una vez)',r);
+ok(r===0,arch+' · Google Maps sigue sin abrirse solo',r);
 r=await ev(()=>{S.pos={lat:19.5201,lng:-96.9301};render();var d=document.querySelector('[data-x="fin21"]');return d?d.innerText:''});
 ok(/Ya estás en la bodega/.test(r),arch+' · ya cerca de la bodega dice "✓ Ya estás en la bodega"',r);
 r=await ev(()=>{document.querySelector('[data-act="fin21ci"]').click();return S.tab.rep});

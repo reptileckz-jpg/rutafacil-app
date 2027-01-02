@@ -76,6 +76,7 @@ jobs:
         if: env.PRUEBAS == '1'
         env:
           PN_FB_PRUEBAS: ${{ secrets.PN_FB_PRUEBAS }}
+          MAPS_KEY_PRUEBAS: ${{ secrets.MAPS_KEY_PRUEBAS }}
         run: |
           # la configuración web de la nube de pruebas no es secreta (como la de la real en l28.js): va en herramientas/celulares/nube-pruebas.json.
           # El secreto PN_FB_PRUEBAS, si está y es válido, la reemplaza.
@@ -95,8 +96,8 @@ jobs:
           '
           sed -i 's#<script src="firebase.js"></script>#<script src="pruebas-cfg.js"></script><script src="firebase.js"></script>#' www/index.html
           grep -c 'pruebas-cfg.js' www/index.html
-          # sin Google Maps nativo (la llave es solo para la app real): mapas de siempre
-          echo "window.PN_GMAPS=false" > www/mapas-cfg.js
+          # Google Maps en la de pruebas: con su propia llave (secreto MAPS_KEY_PRUEBAS, nunca la de la app real). Si no está, mapas de siempre.
+          if [ -n "$MAPS_KEY_PRUEBAS" ]; then echo "window.PN_GMAPS=true" > www/mapas-cfg.js; else echo "window.PN_GMAPS=false" > www/mapas-cfg.js; echo "::warning::No está el secreto MAPS_KEY_PRUEBAS: la app de pruebas usa los mapas de siempre."; fi
 
       - name: Reglas a la nube de PRUEBAS (las mismas de la real)
         if: env.PRUEBAS == '1'
@@ -126,20 +127,24 @@ jobs:
       - name: Partes nativas (huella, WhatsApp, impresora Bluetooth, Descargas, escáner, GPS, avisos push)
         env:
           MAPS_KEY: ${{ secrets.MAPS_KEY }}
+          MAPS_KEY_PRUEBAS: ${{ secrets.MAPS_KEY_PRUEBAS }}
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
           D=android/app/src/main/java/com/rutafacil/app
-          cp nativo/RutaNativa.java nativo/MainActivity.java nativo/RutaAdmin.java nativo/RutaGps.java nativo/RutaArranque.java $D/
+          cp nativo/RutaNativa.java nativo/MainActivity.java nativo/RutaAdmin.java nativo/RutaGps.java nativo/RutaArranque.java nativo/MapaNativoActivity.java nativo/VentanitaNativa.java $D/
           mkdir -p android/app/src/main/res/xml && cp nativo/ruta_admin.xml android/app/src/main/res/xml/
           G=android/app/build.gradle
-          sed -i '0,/dependencies {/s//dependencies {\n    implementation "androidx.biometric:biometric:1.1.0"\n    implementation "com.google.android.gms:play-services-code-scanner:16.1.0"\n    implementation "com.google.android.gms:play-services-location:21.3.0"\n    implementation "com.google.firebase:firebase-messaging:24.1.0"/' $G
+          sed -i '0,/dependencies {/s//dependencies {\n    implementation "androidx.biometric:biometric:1.1.0"\n    implementation "com.google.android.gms:play-services-code-scanner:16.1.0"\n    implementation "com.google.android.gms:play-services-location:21.3.0"\n    implementation "com.google.android.gms:play-services-maps:19.0.0"\n    implementation "com.google.firebase:firebase-messaging:24.1.0"/' $G
           grep -n "biometric\|code-scanner\|play-services-location" $G
+          grep -q "play-services-maps:19.0.0" $G
           M=android/app/src/main/AndroidManifest.xml
           sed -i 's#</manifest>#    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />\n    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />\n    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />\n    <uses-permission android:name="android.permission.USE_BIOMETRIC" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />\n    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />\n    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />\n    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />\n    <queries><package android:name="com.whatsapp" /><package android:name="com.whatsapp.w4b" /><intent><action android:name="android.media.action.IMAGE_CAPTURE" /></intent><intent><action android:name="android.intent.action.MAIN" /></intent></queries>\n</manifest>#' $M
           sed -i 's#</application>#    <receiver android:name=".RutaAdmin" android:exported="true" android:permission="android.permission.BIND_DEVICE_ADMIN"><meta-data android:name="android.app.device_admin" android:resource="@xml/ruta_admin" /><intent-filter><action android:name="android.app.action.DEVICE_ADMIN_ENABLED" /></intent-filter></receiver>\n    <service android:name=".RutaGps" android:exported="false" android:foregroundServiceType="location" />\n    <receiver android:name=".RutaArranque" android:exported="true"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /><action android:name="android.intent.action.QUICKBOOT_POWERON" /><action android:name="android.intent.action.MY_PACKAGE_REPLACED" /><action android:name="android.intent.action.ACTION_SHUTDOWN" /><action android:name="android.intent.action.QUICKBOOT_POWEROFF" /></intent-filter></receiver>\n    <meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="barcode_ui" />\n    </application>#' $M
+          # mapa de Google a pantalla completa
+          sed -i 's#</application>#    <activity android:name=".MapaNativoActivity" android:screenOrientation="portrait" android:exported="false" android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode" android:theme="@style/AppTheme.NoActionBar" />\n    </application>#' $M
           if [ -n "$MAPS_KEY" ] && [ "$PRUEBAS" != "1" ]; then sed -i "s#</application>#    <meta-data android:name=\"com.google.android.geo.API_KEY\" android:value=\"$MAPS_KEY\" />\n    </application>#" $M; fi
-          # 51 · la de PRUEBAS no lleva la llave real, pero el plugin de Google Maps se cierra si no hay ninguna: una falsa (no se usa, PN_GMAPS=false)
-          if [ "$PRUEBAS" = "1" ]; then sed -i "s#</application>#    <meta-data android:name=\"com.google.android.geo.API_KEY\" android:value=\"sin-llave-pruebas\" />\n    </application>#" $M; fi
+          # 51 · la de PRUEBAS nunca lleva la llave real: usa el secreto MAPS_KEY_PRUEBAS; si no está, una falsa (el plugin se cierra si no hay ninguna; no se usa, PN_GMAPS=false)
+          if [ "$PRUEBAS" = "1" ]; then KP="${MAPS_KEY_PRUEBAS:-sin-llave-pruebas}"; sed -i "s#</application>#    <meta-data android:name=\"com.google.android.geo.API_KEY\" android:value=\"$KP\" />\n    </application>#" $M; fi
           # 132 · avisos push: el canal "avisos" es el de los push de Firebase; google-services.json sale del secreto (si no está, se arma igual sin push)
           sed -i "s#</application>#    <meta-data android:name=\"com.google.firebase.messaging.default_notification_channel_id\" android:value=\"avisos\" />\n    </application>#" $M
           if [ -n "$GOOGLE_SERVICES_JSON" ] && [ "$PRUEBAS" != "1" ]; then printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json; echo "google-services.json: sí (avisos push)"; else echo "google-services.json: no está el secreto GOOGLE_SERVICES_JSON (sin avisos push)"; fi
@@ -151,6 +156,14 @@ jobs:
 
       - name: Copiar la app web
         run: npx cap sync android
+
+      # la app no se voltea (después de "cap sync", como en la PC): MainActivity y el mapa a pantalla completa
+      - name: Siempre vertical
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          grep -q 'screenOrientation="portrait"[^>]*' <(tr '\n' ' ' < $M | grep -o '<activity[^>]*\.MainActivity"[^>]*>') || sed -i 's#android:name="\.MainActivity"#android:name=".MainActivity" android:screenOrientation="portrait"#' $M
+          test "$(grep -c 'screenOrientation="portrait"' $M)" = "2"
+          grep -q 'MapaNativoActivity' $M
 
       - name: Número de versión
         run: |
